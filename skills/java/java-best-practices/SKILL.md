@@ -1,0 +1,21 @@
+---
+name: java-best-practices
+description: >
+  Java 21 / Spring Boot 3 coding standards for generated code: structure,
+  persistence, error handling, testing and quality gates. Use before writing
+  or reviewing any Java code in this repository.
+---
+
+# Java best practices
+
+The full rule set is in `instructions/java/best_practices.md` (in this pack). Quick checklist before each commit:
+
+- [ ] Constructor injection only; no field injection; no static mutable state
+- [ ] Controllers thin; logic in application/domain; entities never leave the service layer
+- [ ] `BigDecimal` for money, `Instant`/`OffsetDateTime` for time, `UUID` for ids
+- [ ] Flyway migration for every schema change; `ddl-auto=validate`
+- [ ] No N+1, explicit `ORDER BY`, pagination on large reads
+- [ ] Errors mapped centrally to source status codes/body shape
+- [ ] No secrets/PII in code or logs
+- [ ] Tests: deterministic (injected `Clock`), AAA, one behaviour per test
+- [ ] `mvn -B verify` green, no skipped/disabled tests
