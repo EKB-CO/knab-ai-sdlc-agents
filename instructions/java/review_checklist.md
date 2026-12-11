@@ -37,7 +37,7 @@ Severity guide: 🚨 BLOCKING = bug / security / data loss / requirement not met
 
 ## 6. Tests and build
 - New/changed behaviour has meaningful assertions (not only "no exception"); edge/negative cases covered; no `Thread.sleep` flakiness.
-- `mvn -B verify` is green; any CI failure in `ci_failures.md` is 🚨 BLOCKING.
+- Gradle Wrapper build (`.\gradlew.bat build` on Windows, `./gradlew build` on Linux) and the project's additional Gradle gate tasks are green; any CI failure in `ci_failures.md` is 🚨 BLOCKING.
 - **Quality gates (CI-enforced, both 🚨 BLOCKING when red):** max method **CRAP ≤ 12** (crap4java job) and unit test **line coverage ≥ 93%** (JaCoCo check on the domain/application packages). Take the numbers from `ci_failures.md` / the CI logs; do not guess them. In new or changed code, flag methods that look likely to exceed CRAP 12 (high cyclomatic complexity with thin tests) and changed logic without tests, even when CI is still green.
 - Test names describe behaviour; no commented-out or `@Disabled` tests without a linked reason.
 
@@ -47,4 +47,4 @@ Severity guide: 🚨 BLOCKING = bug / security / data loss / requirement not met
 
 ## 8. PR hygiene
 - PR description follows the template, lists assumptions/open questions, and matches the actual diff.
-- Commits are logical; no generated or build output (`target/`, `.mvn/wrapper/dists/`, `*.log`) committed.
+- Commits are logical; no generated or build output (`build/`, `.gradle/`, `*.log`) committed. The committed Gradle Wrapper is source-managed tooling, not build output.

@@ -12,7 +12,7 @@ This document is **normative**. The source system's cloud, database and framewor
 | Database | **PostgreSQL 16** (Azure Database for PostgreSQL – Flexible Server) |
 | Language / runtime | Java 21 LTS (virtual threads allowed) |
 | Framework | Spring Boot 3.x (Spring Web MVC, Validation, Security, Actuator) |
-| Build | Maven (wrapper committed), single or multi-module |
+| Build | Gradle (Gradle Wrapper committed), single or multi-project |
 | Persistence | Spring Data JPA / Hibernate; Flyway for schema migrations; `JdbcTemplate`/jOOQ allowed for hot paths and reports |
 | Hosting | Azure Container Apps (container image from Azure Container Registry) |
 | Secrets / config | Azure Key Vault + managed identity; Spring `@ConfigurationProperties`; no secrets in code or images |
@@ -119,7 +119,7 @@ General: Flyway versioned migrations (`V1__…`), snake_case identifiers, explic
 - **Integration tests** with Testcontainers PostgreSQL + Flyway; assert final DB state for scenario sequences ("same requests ⇒ same state").
 - WireMock for external HTTP; Testcontainers/emulators for Service Bus/Blob when feasible.
 - ArchUnit for layering rules; JaCoCo coverage gate (≥ 80% line on application/domain).
-- `mvn -B verify` must pass before delivery.
+- Gradle Wrapper build must pass before delivery: `.\gradlew.bat build` on Windows or `./gradlew build` on Linux, plus the project's additional Gradle gate tasks.
 
 ## 9. Escalation matrix (when to ask instead of decide)
 

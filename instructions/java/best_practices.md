@@ -38,5 +38,5 @@
 - Test pyramid: many unit, focused contract/integration; JaCoCo ≥ 80% on application/domain.
 
 **Quality gates**
-- `mvn -B verify` green; compile with `-Xlint:all -Werror` where practical; Checkstyle/SpotBugs configured and clean (or documented suppressions with reason).
+- Gradle Wrapper build green (`.\gradlew.bat build` on Windows, `./gradlew build` on Linux), plus the project's additional Gradle gate tasks; compile with `-Xlint:all -Werror` where practical; Checkstyle/SpotBugs configured and clean (or documented suppressions with reason).
 - Dependencies: latest stable patch of managed versions via Spring Boot BOM; no unmaintained or copyleft-incompatible libraries without a question.

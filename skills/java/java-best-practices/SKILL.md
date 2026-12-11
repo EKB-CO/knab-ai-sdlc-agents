@@ -18,4 +18,4 @@ The full rule set is in `instructions/java/best_practices.md` (in this pack). Qu
 - [ ] Errors mapped centrally to source status codes/body shape
 - [ ] No secrets/PII in code or logs
 - [ ] Tests: deterministic (injected `Clock`), AAA, one behaviour per test
-- [ ] `mvn -B verify` green, no skipped/disabled tests
+- [ ] Gradle Wrapper build green (`.\gradlew.bat build` on Windows, `./gradlew build` on Linux), plus the project's additional Gradle gate tasks; no skipped/disabled tests

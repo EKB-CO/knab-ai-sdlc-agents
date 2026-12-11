@@ -1,41 +1,49 @@
 # knab-ai-sdlc-agents
 
-Shared, project-agnostic instructions and skills for the AI SDLC agents (dmtools `fa-*` runners) used in KNAB repositories.
-Project-specific config (Jira statuses, SM rules, runners, CI gate) stays in each consumer repo under `.dmtools/`.
+Shared team capability library for daily software delivery and migrations. Any
+team member can use any role: a business analyst can use developer expertise,
+and a Java developer can use business analyst or solution architect expertise.
+Role selection does not grant approval, merge, deployment, or credential authority.
 
-## Layout
+## Start here
 
-```
-instructions/
-  common/   stack-agnostic rules (scope & git hygiene)
-  java/     Java rules: best_practices, architecture-design, review_role, review_checklist, review_verdict
-skills/
-  java/<skill>/SKILL.md   progressive-loading skills (java-best-practices)
-```
+- [Architecture and implementation plan](docs/IMPLEMENTATION_PLAN.md): agreed
+  design, native skill-loading fix, Jenkins integration, phases, and release gates.
+- [Team onboarding and usage guide](docs/TEAM_GUIDE.md): local integration,
+  role switching, safe handoffs, headless requests, and troubleshooting.
 
-Add a stack by creating `instructions/<stack>/` and `skills/<stack>/`. Keep content free of product names, real ticket keys and internal URLs.
+Exactly two execution modes are planned: interactive GitHub Copilot Desktop/CLI,
+and the headless dmtools-dart AI SDLC factory invoking Copilot CLI on Jenkins.
+GitHub hosts source, pull requests, and reviews; Jenkins owns pipelines and CI/CD.
+**Team members do not install or run dmtools locally.** Local work uses Copilot
+Desktop/CLI directly; factory execution and reproduction stay on Jenkins.
 
-## How consumers reference it
+The planned catalog also includes **`ai-sdlc-factory-agent`**, with focused skills
+for factory design, authoring, Jenkins integration, context engineering,
+operations, governance, and token/spend observation. It provides expertise;
+dmtools/Jenkins retain deterministic orchestration and execution authority.
 
-The repo is checked out next to the code as `.knab-agents/` (git-ignored, so agents never stage it) and runner `cliPrompts`
-use plain relative paths, in the same way `./.dmtools/...` files are referenced:
+## Current status
 
-```json
-"cliPrompts": [
-  "./.knab-agents/instructions/common/scope_and_git_hygiene.md",
-  "./.knab-agents/skills/java/java-best-practices/SKILL.md",
-  "./.dmtools/instructions/java/ci_gate.md"
-]
-```
+This checkout contains shared instruction Markdown under `instructions\common`
+and `instructions\java`, plus
+`skills\java\java-best-practices\SKILL.md`. Existing consumer integration uses a
+`.knab-agents` checkout and dmtools `cliPrompts` file injection. That is **not**
+native skill discovery or progressive context loading.
 
-dmtools `pack:` references only resolve against a released dmtools agent pack, so this repo is not a `pack:` source.
-Use `"merge": ["params.cliPrompts"]` so these are appended to the parent pack's prompts.
+These documents describe the target and work still required. This documentation
+change does not implement role agents (including the factory specialist), a
+native installer, runtime fixes, a release, or Jenkins jobs.
+**Java builds use Gradle**, through the committed
+Gradle Wrapper. Existing Java instructions also contain an opinionated Azure
+target; it is not a universal project default.
 
-CI (`jira-teammate.yml`) fetches it with the repo variable `KNAB_AGENTS_VERSION` (`latest` by default = latest release tag, or `main` when there are no releases); `KNAB_AGENTS_REF` pins any tag/branch/SHA and wins.
+The target materializes a pinned shared payload into each project's native
+`.github\agents`, `.github\skills`, and scoped `.github\instructions` locations,
+without overwriting project-owned instructions. Project requirements,
+architecture, build commands, gates, and tracker configuration remain in the
+consumer repository.
 
-Locally:
-
-```bash
-git clone https://github.com/Ilyankova-CO/knab-ai-sdlc-agents .knab-agents   # in the consumer repo root
-git -C .knab-agents checkout <tag-or-ref>                                    # optional pin
-```
+No custom YAML profiles or composition parser are needed: select native agents
+(including a lean Java developer entrypoint) that use shared skills and scoped
+instructions. Local payload identity does not require a headless runtime lock.
