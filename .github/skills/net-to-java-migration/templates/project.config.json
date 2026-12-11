@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "paths": {
+    "source": "dotnet",
+    "target": "java",
+    "workspace": "migration"
+  },
+  "target": {
+    "javaVersion": "21",
+    "framework": "spring-boot",
+    "buildTool": "gradle"
+  },
+  "requirementsEnabled": false,
+  "quality": {
+    "minimumLineCoverage": 0.9,
+    "maximumMethodCrap": 8
+  }
+}

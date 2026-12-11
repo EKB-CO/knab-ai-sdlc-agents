@@ -1,6 +1,12 @@
 # Layout and ownership
 
-Local Copilot assets:
+Recommended local setup installs shared agents in the user's
+`.copilot\agents` and complete self-contained skills in `.copilot\skills`.
+Project-specific skills/instructions/specifications remain in the repository.
+On Windows these personal roots are under `%USERPROFILE%` (PowerShell `$HOME`);
+on macOS/Linux use `~/.copilot`. Never globally apply library-maintenance rules.
+
+Repository-only installation is an alternative. Its native layout is:
 
 ```text
 .github\
@@ -15,6 +21,11 @@ Local Copilot assets:
 <project-artifacts>\                requirements/ADRs/handoffs
 <shared-payload-manifest>\          revision/checksums/owned files
 ```
+
+With a personal shared catalog, the project tree needs only project-specific
+additions, not duplicate shared agents/skills. Use distinct project names:
+current CLI personal-agent precedence can shadow the same repository agent ID.
+Verify source paths and client behavior; do not rely on universal precedence.
 
 Separately, CI maintainers may track `.dmtools` runners/configs/gates, trusted
 Actions/Jenkins pipeline files and a headless runtime lock in the same repo.

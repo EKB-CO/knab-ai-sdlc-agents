@@ -1,8 +1,16 @@
 # Shared agents: architecture and implementation plan
 
 Status: implementation started. The native local-only factory agent and its 13
-skills with bundled references, offline spend reporting and folder scope READMEs are present.
-Runtime fixes, remaining agents, installation/sync and CI jobs are pending.
+skills with bundled references, offline spend reporting, a self-contained Java
+application skill and folder scope READMEs are present.
+Windows/PowerShell and macOS/Bash local copy scripts now support both scopes,
+dry runs, identical-copy skips, ownership-checked updates and conflict refusal.
+The native .NET-to-Java migration capability and its
+[owned headless stage adapter](../.github/skills/net-to-java-migration/references/headless.md)
+are also present, with mock invocation/receipt/source-guard tests. Real runtime
+and CI route acceptance remain unverified.
+Runtime fixes, remaining
+agents, release management/rollback and CI jobs are pending.
 See the [repository overview](../README.md) and the
 [standalone team guide](TEAM_GUIDE.md).
 
@@ -40,6 +48,22 @@ Requirements and architecture must be explicit artifacts, not shared chat memory
 Jira lifecycle integration is optional and project-specific; GitHub Issues is
 not mandatory.
 
+**Recommended local installation:** shared agents and self-contained skill
+bundles at user level, with project-specific skills/instructions/specifications
+in the consumer repository. Repository-only installation is a supported
+alternative. These are installation scopes, not additional execution modes.
+Personal catalogs do not become a dependency of the headless factory.
+Company team members use their authorized GitHub accounts and repository access
+to clone the shared library normally; local onboarding does not require commit
+pinning or approval of a payload release. The guide covers Windows/PowerShell
+and macOS/Terminal, including their personal native paths and project usage.
+Refresh both consumer source and the shared library through Git. Local users
+pull the latest shared default branch and rerun their scope's sync script.
+Headless jobs fetch the latest requested project ref and shared branch once at
+startup, record the resolved revisions and keep those snapshots fixed for the
+run. "Latest at startup" is compatible with reproducibility; never pull new
+content halfway through a stage or re-use stale approval on a changed revision.
+
 **Java builds use Gradle, not Maven.** Use the committed Gradle Wrapper:
 `.\gradlew.bat build` on Windows and `./gradlew build` on Linux/Jenkins,
 plus the project's exact additional gate tasks. Gradle version, build scripts,
@@ -49,14 +73,14 @@ gate wiring, and thresholds remain project-owned; do not introduce Maven.
 
 | Area | Evidence/current state | Target/pending work |
 |---|---|---|
-| Shared content | Native factory agent/13 factory skills plus `java-best-practices`; common/Java content moved under `.github` | Remaining lean roles, mappings and contracts; short native instructions plus demand-loaded supporting guides |
+| Shared content | Factory agent/13 factory skills, self-contained `java-best-practices` and native .NET-to-Java migration agent/skill | Remaining lean roles/directions; verify actual provider use of bundled migration stages/contracts |
 | Java architecture | Java 21/Spring Boot 3/PostgreSQL 16/Azure target with .NET mappings; build guidance corrected to Gradle | Separate generic guidance from explicit project target constraints; retain Gradle for Java builds |
-| Discovery | Consumer `.knab-agents` paths embedded through `cliPrompts` | Native repository agents and skills in the actual Copilot working directory |
+| Discovery | Legacy consumer `.knab-agents` paths embedded through `cliPrompts`; native source files are present | Local personal/repository discovery verified in supported clients; headless pinned repository payload in actual launch cwd |
 | Context loading | Prompt arrays include skill bodies and extensive instructions | Small runtime bridge; selected skill loads natively; references load on demand |
 | Project gates | Reference Java consumer uses Gradle; shared build instructions now use the Gradle Wrapper | Project-owned Gradle tasks and thresholds; conflicts rejected before launch |
 | Orchestration | Reference dmtools runners inherit development/review packs and merge prompt arrays | Pin and audit inherited packs, provider launch, and effective permissions |
 | CI dispatch | Reference Jira SM dispatches an Actions workflow; merge trigger uses `workflow_run` | Jenkins dispatch, state reconciliation, and GitHub commit-status adapter |
-| Releases/install | No approved native installer or reproducibility contract delivered here | Shared payload revision/checksums, minimal ownership-safe native sync; separate Jenkins-only runtime lock |
+| Releases/install | Personal/repository scripts sync additions and ownership-checked updates on Windows/macOS; no release manager delivered | Optional release/rollback tooling; latest-at-startup headless snapshots and separate runtime locks |
 | Factory specialist | Native local-only `ai-sdlc-factory-agent` and all 13 skill bundles now present | Verify selected-client discovery; keep procedures on demand, without local dmtools or headless use of this agent |
 
 The inspected dmtools `cli_command_builder.dart` joins `cliPrompt`/`cliPrompts`;
@@ -95,6 +119,7 @@ knab-ai-sdlc-agents\
   docs\
     IMPLEMENTATION_PLAN.md
     TEAM_GUIDE.md
+  scripts\                       local PowerShell/Bash copy scripts and offline tests
   .github\
     agents\                      native role definitions; first factory agent present
     skills\                      native Dart/Java bundles with references
@@ -110,8 +135,11 @@ The former root `skills\java\java-best-practices` is now native
 `.github\instructions`. Short `.instructions.md` entrypoints provide scoped rules;
 long plain `.md` guides remain on demand rather than eagerly loaded checklists.
 Legacy consumer references to removed root paths need a deliberate integration
-update; this repository change does not patch external runners. Include the
-Java skill's linked supporting document when copying it to a consumer.
+update; this repository change does not patch external runners.
+`java-best-practices` now bundles its rules in
+`references\best-practices.md`; copy its complete directory to either local
+scope. The old `.github\instructions\java\best_practices.md` is a compatibility
+link only, not a skill dependency.
 Discovery uses immediate unique skill directories.
 Preserve every bundle's referenced files and licenses. A resolver must reject
 missing dependencies, duplicate names, stale references, and conflicting
@@ -138,6 +166,9 @@ not dmtools, pack, or backend configuration.
 | DevOps/delivery | Pipeline and delivery design, operational evidence | Protected credentials and environment gates remain separate |
 | ai-sdlc-factory-agent | Local-only specialist for factory setup/configuration/extension and diagnostics using DM.AI, Actions/Jenkins, Jira/Confluence/Copilot | Not a headless worker; no local dmtools or implicit publishing/dispatch/merge/deploy |
 | Migration analyst | Discovery, feature inventory, mappings, parity risks | Respects configured source immutability |
+| net-to-java-migration (present) | Native .NET-to-Java stages, artifacts, semantic parity and offline tooling | Local or consumer-configured headless use; actual runtime/gates remain project-owned |
+
+See the [implemented migration guide](../migrations/net-to-java/README.md).
 
 A useful native **Java developer** entrypoint is allowed; keep it lean and reuse
 shared developer responsibilities and Java skills/instructions instead of cloning
@@ -221,28 +252,93 @@ Do not treat the installer as proof of native progressive-loading integration.
 
 ## 4. Native integration and progressive loading: critical fix
 
-### Materialize before launch
+### Local installation scopes and headless materialization
 
 For capabilities intended for both modes, the same versioned native content must
-be present in the developer workspace and actual headless Copilot cwd.
+be installed at the developer's chosen personal/repository scope and materialized
+in the actual headless Copilot cwd. Compare the shared worker-capability subset,
+not the entire directory tree: local-only agents and project additions differ.
 The factory specialist is an intentional local-only exception: never select or
-publish it as a headless worker. This shared
-payload layout does not require local dmtools:
+publish it as a headless worker. Local Copilot needs no dmtools.
+
+The recommended local layout on Windows is:
+
+```text
+C:\Users\<user-name>\.copilot\
+  agents\ai-sdlc-factory-agent.agent.md
+  skills\<unique-name>\
+    SKILL.md
+    references\...
+    templates\...
+    scripts\...
+consumer-project\
+  .github\
+    copilot-instructions.md        project-owned baseline
+    instructions\*.instructions.md project-specific scoped rules
+    skills\<project-unique-name>\SKILL.md
+    agents\<project-unique-id>.agent.md  optional project specialist
+  docs\                           requirements, architecture, ADRs and specs
+```
+
+PowerShell `$HOME` identifies the actual Windows home directory;
+`%USERPROFILE%` normally resolves to `C:\Users\<user-name>`.
+Equivalent macOS/Linux personal roots are `~/.copilot/agents` and
+`~/.copilot/skills`; on macOS these normally expand under `/Users/<user-name>`.
+Use platform-correct paths and Gradle Wrapper commands: Windows
+`.\gradlew.bat build`, macOS/Linux `./gradlew build`. Personal and repository
+discovery must be checked on both Windows and macOS; Linux Jenkins remains
+separate headless verification. Do not put project facts or library-maintenance instructions
+into global configuration. Specs remain project artifacts loaded when referenced,
+not an automatically discovered skill directory.
+
+Repository-only local installation instead copies the selected shared agents
+and complete skill folders into that project's `.github` locations. The same
+native repository layout is used for the approved headless worker payload:
 
 ```text
 consumer-project\
   .github\
     copilot-instructions.md       project-owned baseline; preserve
-    agents\<role>.agent.md         generated native role definitions
+    agents\<role>.agent.md         selected native roles; local-only agent excluded on workers
     skills\<unique-name>\
       SKILL.md
       references\...              preserve bundle-relative links
       templates\...
       scripts\...
-    instructions\*.instructions.md scoped, non-conflicting rules
+    instructions\*.instructions.md project-approved scoped rules
   <project-artifact-location>\     requirements, ADRs, contracts, evidence
   <shared-payload-manifest>\       release identity/checksums/ownership; location pending
 ```
+
+Copy complete skill directories, not just `SKILL.md`. Every portable skill's
+references/templates/scripts must resolve within its own bundle; project input
+paths are explicitly supplied task inputs, not hidden installation dependencies.
+Skills use `.github\skills\<name>\SKILL.md`, not arbitrary Markdown files directly
+under `.github\skills`. The local copy scripts locate this library's source
+catalog, validate all destinations before copying, skip identical bundles,
+update only unmodified managed bundles, reject conflicts/links, and leave project
+instructions and unrelated assets untouched. They never commit, push or switch branches.
+Both offer a no-write preview. No future materializer is required to start a
+local session. `.knab-agents-state` records fingerprints automatically under the
+chosen native root; it is local bookkeeping, not a runtime lock or user-entered
+pin. Keep it out of project commits. Unknown differing copies and manual edits
+block updates; obsolete files inside an unmodified managed bundle are replaced.
+Entire retired/renamed bundles require owner review rather than automatic pruning.
+Release management and general rollback remain separate pending work.
+
+Avoid duplicate shared IDs in personal and repository locations. Current CLI
+documentation gives personal agents precedence for the same filename-derived ID;
+project-specific agents and skills should use distinct names rather than rely on
+overrides. Verify behavior in the pinned CLI/Desktop versions. Select the agent
+for the session through `/agent` or the picker; project instructions apply to
+selected CLI session agents unless disabled. Delegated custom subagents require
+separate supported-version checks, including `include-custom-instructions: true`
+where needed; do not assume they inherit project instructions automatically.
+
+Verify local agent discovery, `/skills list` and `/skills get <name>` against the
+intended source path; use `/skills reload` or restart after updates. Desktop's
+picker and Customize skills view must expose the intended catalog. Listing is
+not invocation evidence. Preserve manual files and refuse conflicting copies.
 
 Separately, factory maintainers own headless `.dmtools` configurations, trusted
 Jenkins pipeline code, and a runtime lock for dmtools, inherited packs, and the
@@ -253,9 +349,14 @@ payload manifest is distinct from this headless runtime lock.
 A sibling or nested `.knab-agents` checkout alone does not make its content
 natively discoverable in another project. Native files now live under this
 library's `.github`; integration still needs ownership-safe placement in the
-consumer's actual working directory. Any future library `.github\copilot-instructions.md`
+personal native roots or the consumer's actual working directory. Any future
+library `.github\copilot-instructions.md`
 is for maintaining this library, not a replacement for consumer instructions.
 Use scoped instruction globs, not giant library-wide path rules.
+On Jenkins, isolate or explicitly validate home/config discovery sources so
+uncontrolled personal agents/skills cannot contaminate the approved payload.
+Workers bootstrap independently; a developer's user-level installation is
+neither copied implicitly nor required to run the factory.
 
 ### Replace eager `cliPrompts`
 
@@ -346,6 +447,8 @@ only a standalone Copilot smoke test:
 
 | Case | Required evidence |
 |---|---|
+| Local installation scopes | On Windows and macOS, personal shared catalog plus distinct repo-specific skill/instructions works; repository-only alternative works; self-contained bundles have no sibling-guide dependency |
+| Name/source isolation | Intended source paths/IDs verified; duplicate handling matches pinned client; headless discovery excludes unpinned ambient personal content |
 | Native discovery | Installed target names discovered from actual launch cwd |
 | Required invocation | Named stage skill invoked through supported native mechanism |
 | Optional selection | Relevant description selects the intended skill |
@@ -355,7 +458,7 @@ only a standalone Copilot smoke test:
 | Missing dependencies | Missing required skill/file produces explicit blocked/failure result |
 | Restricted reviewer | Skill invocation works; denied shell/writes remain denied |
 | Platform parity | Windows interactive Copilot placement and Linux Jenkins dmtools launch resolve correctly; no local dmtools required |
-| Payload parity | Shared worker-capability SHA/checksums match local and headless materialization; local-only factory agent excluded from headless selection |
+| Payload parity | Shared worker-capability SHA/checksums match local personal/repository installation and independent headless materialization; local-only factory agent excluded from headless selection |
 | Contracts | Existing development/review/rework output shapes remain valid |
 | Usage observation | Supported token/cache metrics have known semantics; missing telemetry explicitly unavailable |
 | Consumption comparison | Matched representative tasks compare eager versus native-loading usage alongside equivalent outcome/gate evidence |
@@ -368,17 +471,32 @@ every small task.
 
 ## 5. Reproducibility and safe installation
 
-Identify the shared native payload with an immutable library commit SHA,
-checksums, and minimal owned-file/dependency manifest. Local Copilot onboarding
-requires that payload identity and the selected native agent, not a headless
-runtime lock or separate backend configuration.
+For reproducible headless releases, identify the shared native payload with an
+immutable library commit SHA, checksums and minimal owned-file/dependency manifest.
+Local company onboarding instead uses a normal clone/local copy script and selected
+native agent; it requires no SHA/checksum lock, release approval, headless runtime
+lock or separate backend configuration. Recording an installed revision for
+diagnostics is optional, not a prerequisite.
+For normal headless runs, fetch the latest configured shared branch and resolve
+the exact payload revision at startup instead of holding an indefinitely stale
+preselected library commit. Record its checksums and run-required acceptance
+evidence; validate all inputs before enabling publication. An explicitly
+requested controlled reproduction uses its recorded revisions, not fresh HEAD.
+Record the chosen personal/repository scope and installed names/paths. Shared
+personal payloads stay project-neutral; project-specific additions are reviewed
+in their own repository. Do not require shared copies in every repo when the
+personal catalog is installed.
 
 Separately on Jenkins, lock dmtools, inherited packs, Copilot CLI, and the selected
 backend/model. Record the selected agent/stage and relevant project artifact
-versions with each run. Floating `latest`, `main`, or parent `@latest` is unsuitable for unattended
-factory releases. Controlled upgrades require the same route-level tests.
+versions with each run. Resolve latest source branches to immutable snapshots
+before launch; a mutable ref is not sufficient run evidence. Runtime/pack
+`@latest` remains unsuitable for unattended bootstrap. Controlled runtime upgrades
+require the same route-level tests; fetching current project/shared source is not
+permission to silently upgrade those dependencies or skip gates.
 
-Implement an idempotent installer with an owned-file manifest, dry run, dependency
+If automating installation, implement minimal idempotent sync for both personal
+and repository scopes with an owned-file manifest, dry run, dependency
 validation, and conflict refusal. Distinguish managed files, user/project seed
 files, and explicitly owned marked blocks inside instructions. Preserve manual
 files and edits; do not overwrite project instructions or delete unowned files.
@@ -388,7 +506,12 @@ Source-managed AI configuration is not disposable runtime state. Existing common
 rules broadly exclude `.dmtools` and CI configuration from staging; implementation
 must refine that distinction for intentional configuration changes without
 staging credentials, logs, inputs/outputs, caches, or generated run state.
-No install command or released bundle is supplied by this documentation change.
+The team guide supplies executable copy-script examples for both scopes/platforms.
+These scripts do not perform Git pulls themselves, fetch releases, run dmtools,
+commit/change branches, overwrite manually changed bundles or implement a release
+manager. They synchronize unmodified managed bundles after the user's Git pull. A failed
+copy reports an error and may leave a partial installation; it must not be
+reported as completed.
 
 ## 6. Jenkins factory and integration boundaries
 
@@ -407,7 +530,9 @@ Factory flow:
 
 1. Accept an approved event, manual request, or project-specific SM schedule.
 2. Acquire repository + ticket/run locks across development, review, and rework.
-3. Create an isolated checkout of the requested revision; protect trusted pipeline
+3. Fetch current requested project refs and the latest shared-library branch,
+   record their resolved revisions, and create isolated fixed snapshots.
+   For an explicit reproduction use recorded revisions instead. Protect trusted pipeline
    code from execution of untrusted PR modifications.
 4. Bootstrap pinned dependencies and native materialization; preflight permissions.
 5. Stage versioned inputs and invoke the real dmtools route.
@@ -496,17 +621,20 @@ must not become global library policy. Gradle itself is the agreed Java build to
 | Phase | Concrete tasks | Completion gate |
 |---|---|---|
 | 1. Inventory/contracts | Audit source instructions, consumer runners, inherited packs, wrapper flags, versions and the personal factory reference; define native agent, artifact and run-evidence contracts | Effective prompt/permission map documented; generic versus opinionated rules and reference adaptations classified; no profile schema/parser |
-| 2. Native payload | Extract lean roles including `ai-sdlc-factory-agent`; adapt its 13 reference capabilities; package dependencies; implement minimal owned-file manifest, revision/checksums, dry run and safe native sync | Clean native discovery; focused factory skills load on demand; repeat install idempotent; conflicts refuse; manual files preserved; no profile parser |
+| 2. Native payload | Extract lean roles including `ai-sdlc-factory-agent`; adapt its 13 reference capabilities; keep bundles self-contained; provide personal/repository copy scripts; add optional owned-file upgrade/rollback | Both scripts preview without writes, copy complete bundles, skip identical copies and reject conflicts before writes; both local scopes discover intended names/sources; project files preserved; no profile parser |
 | 3. Critical provider fix | In dmtools-dart/effective wrapper, replace eager prompts, support native invocation/observation, preflight, failure handling and supported usage accounting | Real Jenkins dmtools-route acceptance matrix passes, including restricted reviewer, matched consumption evidence and Windows interactive/Linux headless parity |
 | 4. Native entrypoints/migrations | Provide lean daily SDLC/Java agents with reusable skills/instructions; implement .NET-to-Java and React-to-Angular artifacts/parity/source guards | Native Java entrypoint usable without a profile; representative slice per direction validates contracts, project gates, and configured source policy |
 | 5. Jenkins factory | Implement dispatch/reconciliation/status adapter, locks, isolation, credential boundaries, blocked/resume | Approved request runs end-to-end; stale revision rejected; missing decision blocks/resumes safely; GitHub gets exact-HEAD CI status |
-| 6. Controlled rollout | Publish approved immutable bundle, Copilot-only local onboarding, Jenkins request/diagnostic procedure, ownership-safe updates and rollback | Local/Jenkins payload parity; route evidence archived; pilot team uses native roles/skills and factory handoffs without local dmtools |
+| 6. Controlled rollout | Publish approved immutable headless bundle; provide company-repository personal/repository onboarding for Windows and macOS without local SHA approval; document Jenkins request/diagnostics and ownership-safe updates | Both laptop platforms use native agents/project context without local dmtools or pinning prerequisites; controlled worker-subset parity and Jenkins route evidence archived |
 
 Phases 2 and 3 depend on inventory/contracts; native entrypoints and migrations
 depend on native integration. Unattended rollout depends on validated agents/
 procedures and Jenkins boundaries.
-The first native factory entrypoint and 13 skills are implemented; other role
-agents remain planned. No runtime fix, installer, Jenkinsfile/Actions workflow or
+The factory entrypoint/13 factory skills, self-contained Java application skill,
+native .NET-to-Java migration agent/skill, bounded nonpublishing headless stage
+adapter with protected receipt validation, and ownership-safe local sync scripts
+are implemented; other role
+agents remain planned. No runtime fix, release manager, Jenkinsfile/Actions workflow or
 release is implemented. Open validation questions are the pinned provider invocation
 mechanism, reviewer skill permissions, observability, and Jenkins lifecycle
 adapter behavior; resolve them with evidence before declaring a supported release.
@@ -517,6 +645,7 @@ Source links supplied by the coordinating investigation, checked there on
 2026-12-11. Client behavior must still be verified against the pinned version:
 
 - [CLI skills and progressive loading](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills)
+- [CLI personal/repository agents and instruction inheritance](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli)
 - [CLI custom instructions](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions)
 - [Custom agent configuration](https://docs.github.com/en/copilot/reference/custom-agents-configuration)
 - [Copilot Desktop customization](https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app)

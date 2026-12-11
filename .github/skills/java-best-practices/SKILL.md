@@ -3,14 +3,15 @@ name: java-best-practices
 description: >
   Java 21 / Spring Boot 3 coding standards for generated code: structure,
   persistence, error handling, testing and quality gates. Use before writing
-  or reviewing any Java code in this repository.
+  or reviewing Java/Spring code when these conventions match the project.
 ---
 
 # Java best practices
 
-Read the [full rule set](../../instructions/java/best_practices.md) on demand.
-When copying this skill to another project, include that supporting document
-under `.github\instructions\java`; preserve its relative path.
+Read the bundled [full rule set](references/best-practices.md) on demand.
+Copy this complete skill directory, including `references`, for user-level or
+repository-level installation; it has no dependency on an instructions directory.
+Resolve conflicts with project-approved versions, architecture and gate tasks.
 Quick checklist before each commit:
 
 - [ ] Constructor injection only; no field injection; no static mutable state

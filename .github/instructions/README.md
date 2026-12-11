@@ -9,7 +9,9 @@ as demand-loaded supporting documents. Plain `.md` files are not themselves
 path-scoped native instructions; do not rename every checklist to
 `.instructions.md` or embed them all in `cliPrompts`.
 
-`java-best-practices` links to `java\best_practices.md`; copy that dependency when
-installing the skill elsewhere. Architecture/cloud/gate and headless review
+`java-best-practices` is self-contained: its full rules live in
+`references\best-practices.md` inside the skill. `java\best_practices.md` is only
+a compatibility link; personal installations need no instructions directory.
+Architecture/cloud/gate and headless review
 conventions in the supporting files apply only when selected by the project.
 Java source builds use Gradle.

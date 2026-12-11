@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "stages": [
+    {"id": "00", "name": "intake", "owner": "technical-lead", "approvalRequired": true, "artifacts": ["intake.md"], "exit": "Confirm source boundaries, target choices, architecture mode, requirements choice, build and measurement tools; review the project configuration."},
+    {"id": "01", "name": "discovery", "owner": "technical-lead", "approvalRequired": false, "artifacts": ["codebase-map.md"], "exit": "Map projects, entry points, dependencies, data stores, unsupported technologies and bounded work units."},
+    {"id": "02", "name": "inventory", "owner": "business-analyst", "approvalRequired": false, "artifacts": ["inventory.md"], "exit": "Trace every entry point and source file to a feature or explicit orphan; inventory each work unit and record unknowns."},
+    {"id": "03", "name": "requirements", "owner": "business-analyst", "approvalRequired": false, "artifacts": ["requirements.md"], "exit": "When enabled, map features to testable acceptance criteria and distinguish observed from inferred requirements."},
+    {"id": "04", "name": "architecture", "owner": "solutions-architect", "approvalRequired": true, "artifacts": ["architecture.md", "infrastructure.md", "traceability.md", "validation.md"], "exit": "Allocate all features to components, document ADRs and infrastructure decisions, validate constraints, and obtain human review."},
+    {"id": "05", "name": "test-strategy", "owner": "qa-engineer", "approvalRequired": false, "artifacts": ["test-strategy.md"], "exit": "Define equivalence evidence per feature, test levels, fixtures, coverage exclusions and independently measurable quality gates."},
+    {"id": "06", "name": "plan", "owner": "technical-lead", "approvalRequired": true, "artifacts": ["plan.md"], "exit": "Index task files with owners, dependencies, acceptance criteria and tests; verify an acyclic dependency graph and complete traceability before human review."},
+    {"id": "07", "name": "implementation", "owner": "task-owner", "approvalRequired": false, "artifacts": ["task-report.md", "deviations.md"], "exit": "Locally implement the selected dependency-ready task. In a headless full-stage invocation execute the approved plan sequentially, report every task and complete only when all are done; otherwise report blocked. Record evidence and deviations."},
+    {"id": "08", "name": "format", "owner": "software-developer", "approvalRequired": false, "artifacts": ["format-report.md"], "exit": "Run the approved formatter and tests after formatting; record commands and observed results."},
+    {"id": "09", "name": "quality", "owner": "qa-engineer", "approvalRequired": false, "artifacts": ["quality-report.md"], "exit": "Independently verify the full Gradle build, formatting, JaCoCo line coverage and per-method CRAP; failures require remediation."},
+    {"id": "10", "name": "handover", "owner": "technical-lead", "approvalRequired": false, "artifacts": ["parity-report.md", "runbook.md"], "exit": "Trace every feature to passing equivalence tests or an approved deviation; include build/run procedures, remaining risks and operational ownership."}
+  ]
+}

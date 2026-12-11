@@ -1,0 +1,199 @@
+"""Offline installer checks; Python is needed only to run these tests."""
+
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def bash_path(path):
+    value = str(path).replace("\\", "/")
+    if len(value) > 1 and value[1] == ":":
+        return "/" + value[0].lower() + value[2:]
+    return value
+
+
+class InstallTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="knab-install-test-")
+        self.addCleanup(self.temporary.cleanup)
+        self.base = Path(self.temporary.name).resolve()
+        self.runtimes = []
+        if shutil.which("powershell"):
+            self.runtimes.append(("powershell", shutil.which("powershell")))
+        if shutil.which("bash"):
+            self.runtimes.append(("bash", shutil.which("bash")))
+        self.assertTrue(self.runtimes, "Install PowerShell or Bash to run installer checks.")
+
+    def fixture(self, runtime):
+        library = self.base / runtime / "library with spaces"
+        (library / "scripts").mkdir(parents=True)
+        for name in ("install-local-assets.ps1", "install-local-assets.sh"):
+            shutil.copy2(ROOT / "scripts" / name, library / "scripts" / name)
+        agents = library / ".github" / "agents"
+        agents.mkdir(parents=True)
+        (agents / "fixture.agent.md").write_text("fixture agent\n", encoding="utf-8")
+        skill = library / ".github" / "skills" / "fixture"
+        (skill / "references").mkdir(parents=True)
+        (skill / "templates" / "empty").mkdir(parents=True)
+        (skill / "SKILL.md").write_text("fixture skill\n", encoding="utf-8")
+        (skill / "references" / "guide.md").write_text("nested guide\n", encoding="utf-8")
+        shutil.copytree(
+            ROOT / ".github" / "skills" / "java-best-practices",
+            library / ".github" / "skills" / "java-best-practices",
+        )
+        project = library.parent / "project with spaces"
+        project.mkdir()
+        home = library.parent / "isolated home"
+        home.mkdir()
+        return library, project, home
+
+    def run_install(self, runtime, executable, library, project, home, scope, dry=False):
+        env = os.environ.copy()
+        if runtime == "powershell":
+            env.update(KNAB_TEST_HOME=str(home), KNAB_TEST_PROJECT=str(project),
+                       KNAB_TEST_SCRIPT=str(library / "scripts" / "install-local-assets.ps1"))
+            invocation = "& $env:KNAB_TEST_SCRIPT -Scope " + scope
+            if scope == "Repository":
+                invocation += " -RepositoryPath $env:KNAB_TEST_PROJECT"
+            if dry:
+                invocation += " -DryRun"
+            command = [executable, "-NoProfile", "-NonInteractive", "-Command",
+                       "$ErrorActionPreference='Stop'; "
+                       "Set-Variable -Name HOME -Value $env:KNAB_TEST_HOME -Force; " + invocation]
+        else:
+            env["HOME"] = bash_path(home)
+            command = [executable, bash_path(library / "scripts" / "install-local-assets.sh"),
+                       scope.lower()]
+            if scope == "Repository":
+                command.append(bash_path(project))
+            if dry:
+                command.append("--dry-run")
+        return subprocess.run(command, env=env, capture_output=True, text=True, timeout=60)
+
+    def test_dry_run_writes_nothing_in_both_scopes(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project, home = self.fixture(runtime)
+                for scope in ("User", "Repository"):
+                    result = self.run_install(runtime, executable, library, project, home, scope, True)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("Would ", result.stdout)
+                self.assertFalse((home / ".copilot").exists())
+                self.assertFalse((project / ".github").exists())
+
+    def test_complete_copy_idempotency_and_unrelated_files(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project, home = self.fixture(runtime)
+                for scope, target in (("User", home / ".copilot"), ("Repository", project / ".github")):
+                    target.mkdir()
+                    baseline = target / "copilot-instructions.md"
+                    baseline.write_text("keep project rules\n", encoding="utf-8")
+                    project_skill = target / "skills" / "project-only" / "SKILL.md"
+                    project_skill.parent.mkdir(parents=True)
+                    project_skill.write_text("keep project skill\n", encoding="utf-8")
+                    for _ in range(2):
+                        result = self.run_install(runtime, executable, library, project, home, scope)
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("Unchanged:", result.stdout)
+                    self.assertTrue((target / "skills" / "fixture" / "templates" / "empty").is_dir())
+                    for source in (library / ".github").rglob("*"):
+                        if source.is_file():
+                            installed = target / source.relative_to(library / ".github")
+                            self.assertEqual(installed.read_bytes(), source.read_bytes())
+                    self.assertEqual(baseline.read_text(), "keep project rules\n")
+                    self.assertEqual(project_skill.read_text(), "keep project skill\n")
+                    self.assertFalse((target / "instructions").exists())
+
+    def test_conflict_preflight_preserves_all_existing_content(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project, home = self.fixture(runtime)
+                target = project / ".github" / "skills" / "fixture"
+                target.mkdir(parents=True)
+                existing = target / "SKILL.md"
+                existing.write_text("personal changes\n", encoding="utf-8")
+                result = self.run_install(runtime, executable, library, project, home, "Repository")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Conflict:", result.stderr)
+                self.assertEqual(existing.read_text(), "personal changes\n")
+                self.assertFalse((project / ".github" / "agents").exists())
+                self.assertFalse((target.parent / "java-best-practices").exists())
+
+    def test_actual_catalog_preview(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                _, project, home = self.fixture(runtime)
+                result = self.run_install(runtime, executable, ROOT, project, home, "Repository", True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                agent_count = len(list((ROOT / ".github" / "agents").glob("*.agent.md")))
+                skill_count = len(list((ROOT / ".github" / "skills").glob("*/SKILL.md")))
+                self.assertIn(f"{agent_count} agent(s), {skill_count} skill(s)", result.stdout)
+                self.assertFalse((project / ".github").exists())
+
+    def test_missing_skill_and_parent_file_fail_before_copying(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project, home = self.fixture(runtime)
+                skill_file = library / ".github" / "skills" / "fixture" / "SKILL.md"
+                skill_file.unlink()
+                result = self.run_install(runtime, executable, library, project, home, "Repository")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Missing SKILL.md", result.stderr)
+                self.assertFalse((project / ".github").exists())
+                skill_file.write_text("fixture skill\n", encoding="utf-8")
+                (project / ".github").mkdir()
+                (project / ".github" / "skills").write_text("not a directory\n", encoding="utf-8")
+                result = self.run_install(runtime, executable, library, project, home, "Repository")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Parent path is not a directory", result.stderr)
+                self.assertFalse((project / ".github" / "agents").exists())
+
+    def test_managed_updates_remove_obsolete_bundle_files_and_protect_edits(self):
+        for runtime, executable in self.runtimes:
+            for scope in ("User", "Repository"):
+                with self.subTest(runtime=runtime, scope=scope):
+                    library, project, home = self.fixture(runtime + "-" + scope)
+                    result = self.run_install(runtime, executable, library, project, home, scope)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    source = library / ".github" / "skills" / "fixture"
+                    (source / "references" / "guide.md").unlink()
+                    (source / "references" / "new.md").write_text("latest source\n", encoding="utf-8")
+                    preview = self.run_install(runtime, executable, library, project, home, scope, True)
+                    self.assertEqual(preview.returncode, 0, preview.stderr)
+                    self.assertIn("update", preview.stdout.lower())
+                    target = home / ".copilot" if scope == "User" else project / ".github"
+                    installed = target / "skills" / "fixture"
+                    self.assertTrue((installed / "references" / "guide.md").exists())
+                    result = self.run_install(runtime, executable, library, project, home, scope)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertFalse((installed / "references" / "guide.md").exists())
+                    self.assertEqual((installed / "references" / "new.md").read_text(), "latest source\n")
+                    (installed / "SKILL.md").write_text("local edit\n", encoding="utf-8")
+                    (source / "SKILL.md").write_text("new upstream version\n", encoding="utf-8")
+                    result = self.run_install(runtime, executable, library, project, home, scope)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("Conflict:", result.stderr)
+                    self.assertEqual((installed / "SKILL.md").read_text(), "local edit\n")
+
+    def test_ownership_records_work_across_script_runtimes(self):
+        if len(self.runtimes) < 2:
+            self.skipTest("Both script runtimes are needed for cross-runtime ownership checks.")
+        first, second = self.runtimes[:2]
+        library, project, home = self.fixture(first[0])
+        result = self.run_install(*first, library, project, home, "Repository")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        (library / ".github" / "skills" / "fixture" / "SKILL.md").write_text("new version\n", encoding="utf-8")
+        result = self.run_install(*second, library, project, home, "Repository")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Update:", result.stdout)
+        self.assertEqual((project / ".github" / "skills" / "fixture" / "SKILL.md").read_text(), "new version\n")
+
+
+if __name__ == "__main__":
+    unittest.main()

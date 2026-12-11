@@ -9,8 +9,8 @@ Role selection does not grant approval, merge, deployment, or credential authori
 
 - [Architecture and implementation plan](docs/IMPLEMENTATION_PLAN.md): agreed
   design, native skill-loading fix, Jenkins integration, phases, and release gates.
-- [Team onboarding and usage guide](docs/TEAM_GUIDE.md): local integration,
-  role switching, safe handoffs, headless requests, and troubleshooting.
+- [Team onboarding and usage guide](docs/TEAM_GUIDE.md): example-driven user-level
+  or repository-only setup, project context, agent usage and troubleshooting.
 
 Two execution modes: local interactive GitHub Copilot Desktop/CLI, and the
 headless factory on approved CI workers. GitHub hosts source, PRs and reviews;
@@ -60,17 +60,33 @@ Use dmtools-dart and Copilot. Save the proposed configuration and validation pla
 Do not run dmtools locally, dispatch jobs or publish external changes.
 ```
 
-To use this agent in another project, place its `.agent.md` file and complete
-13-skill bundle in that project's native `.github` locations, preserving
+To use this agent across projects, install its `.agent.md` file and complete
+13-skill bundle under your home `.copilot\agents` and `.copilot\skills`.
+Alternatively, use one project's `.github\agents` and `.github\skills`.
+Keep project-specific skills/instructions/specs in the project and preserve
 existing files. A library checkout alone is not discovery in another project.
-Do not copy this local-only agent into a headless worker catalog. No installer
-is delivered yet; client discovery/invocation must be checked in the chosen client.
+Do not copy this local-only agent into a headless worker catalog. Use the
+[team guide's copy scripts](docs/TEAM_GUIDE.md) for personal or repository scope;
+client discovery/invocation must still be checked in the chosen client.
+
+## .NET-to-Java migration capability
+
+The native `net-to-java-migration` agent and self-contained skill now provide
+migration stages, bundled contracts/templates, semantic parity guidance and
+offline tooling. See the [migration guide](migrations/net-to-java/README.md).
+Local installers include them automatically. The bundled
+[headless adapter](.github/skills/net-to-java-migration/references/headless.md)
+generates a standalone nonpublishing Teammate job and implements bounded native
+invocation, prerequisite/approval-receipt checks, source safeguards and retry
+archives. Its mock integration is verified; real provider/CI execution, protected
+mounts and independent project checks remain consumer-owned.
 
 ## Folder structure
 
 ```text
 .github\
   agents\ai-sdlc-factory-agent.agent.md
+  agents\net-to-java-migration.agent.md
   skills\
     dmtools-dart\SKILL.md
     dmtools-dart\references\runtime-setup.md
@@ -81,6 +97,11 @@ is delivered yet; client discovery/invocation must be checked in the chosen clie
     token-spend-tracking\scripts\...
     token-spend-tracking\fixtures\ledger.json
     java-best-practices\SKILL.md
+    java-best-practices\references\best-practices.md
+    net-to-java-migration\SKILL.md
+    net-to-java-migration\references\...
+    net-to-java-migration\templates\...
+    net-to-java-migration\scripts\...
   instructions\
     common.instructions.md
     java.instructions.md
@@ -88,13 +109,14 @@ is delivered yet; client discovery/invocation must be checked in the chosen clie
     common\scope_and_git_hygiene.md
     java\*.md                    demand-loaded supporting guides
 docs\                           implementation plan and team guide
-migrations\net-to-java\          future direction-specific knowledge
+scripts\                        Windows/macOS local copy scripts and offline tests
+migrations\net-to-java\          migration usage and integration guide
 migrations\react-to-angular\
 specs\                          future artifact contracts
 ```
 
-The future-content directories contain README scope notes, not implemented
-procedures, installers or validators.
+The React-to-Angular and specs directories contain scope notes, not implemented
+procedures or validators.
 
 Technical stack knowledge belongs in relevant skills' demand-loaded references.
 There are no separate `stacks` or `adapters` directories; headless provider
@@ -104,8 +126,9 @@ integration changes belong in dmtools-dart and its effective wrappers.
 
 All shared agents, skills and instructions now live under `.github`; the old
 root `skills` and `instructions` trees have been moved. There are 13 factory
-skills plus the native
+skills plus the native migration capability and
 [java-best-practices](.github/skills/java-best-practices/SKILL.md) stack skill.
+The Java skill is self-contained for personal or repository installation.
 The short native instruction files are separate from long demand-loaded guides;
 see [instruction layout](.github/instructions/README.md).
 
@@ -115,16 +138,23 @@ native discovery; do not repair it by stuffing the moved skill bodies into promp
 Include linked supporting files when copying native bundles, and preserve
 consumer-owned instructions. This move does not change external runner configs.
 
-The first native agent and its 13 skills are now source files in this repository.
-Other role agents, runtime fixes, an installer/release and CI jobs remain pending.
+The factory and migration agents and their native skills are now source files
+in this repository.
+Local sync scripts support previews, identical-copy skips, ownership-checked
+updates and conflict refusal. Pull the latest shared source, then rerun the chosen
+scope; a Git pull alone does not refresh installed copies.
+Other role agents, runtime fixes, release management/rollback and CI jobs remain pending.
 No dmtools runtime or live factory pipeline has been installed or executed.
 **Java builds use Gradle**, through the committed
 Gradle Wrapper. Existing Java instructions also contain an opinionated Azure
 target; it is not a universal project default.
 
-The target materializes a pinned shared payload into each project's native
-`.github\agents`, `.github\skills`, and scoped `.github\instructions` locations,
-without overwriting project-owned instructions. Project requirements,
+Recommended local setup uses shared user-level agents/skills and project-specific
+`.github\skills`, scoped `.github\instructions`, and specs; repository-only
+installation is also supported. Each Jenkins run fetches the latest requested
+project/shared source, records the resolved revisions and materializes a fixed
+worker snapshot for that run, excluding the local-only factory agent.
+Never overwrite project-owned instructions. Project requirements,
 architecture, build commands, gates, and tracker configuration remain in the
 consumer repository.
 
