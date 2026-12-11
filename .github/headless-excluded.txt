@@ -21,3 +21,8 @@ token-spend-tracking
 # Library-maintenance notes, not rules for a consumer project
 instructions/README.md
 instructions/native-assets.instructions.md
+
+# Appian-to-Angular style-library agents: interactive only, write to a separate library checkout
+appian-component-creator
+appian-interface-converter
+appian-style-library

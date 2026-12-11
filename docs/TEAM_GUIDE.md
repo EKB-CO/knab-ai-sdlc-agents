@@ -12,6 +12,8 @@ Local work uses **Copilot CLI or Desktop directly, without dmtools**.
 Currently available: `ai-sdlc-factory-agent`, its 13 factory skills, the
 self-contained `java-best-practices` skill, and the
 [`net-to-java-migration` agent/skill](../migrations/net-to-java/README.md).
+The [`appian-component-creator` / `appian-interface-converter` agents](../migrations/appian-to-angular/README.md)
+convert Appian SAIL to Angular (requires the Style library project).
 BA, SA, Java developer and other
 specialist agents remain planned; use only names actually shown in your picker.
 Local copy scripts are supplied for Windows and macOS; no dmtools is involved.
@@ -379,7 +381,7 @@ bash .knab-agents/scripts/install-local-assets.sh headless . [--exclude NAME]...
 ```
 
 On Windows use `install-local-assets.ps1 -Scope Headless -RepositoryPath . [-Exclude NAME]`. Add `--dry-run`/`-DryRun` to preview.
-It copies the shared agents (`java-developer`, `java-reviewer`, `net-to-java-migration`),
+It copies the shared agents (`java-developer`, `java-reviewer`, `net-to-java-migration`, `appian-component-creator`, `appian-interface-converter`),
 skills and instructions into the project's `.github`, except what
 `.github/headless-excluded.txt` lists (the local-only factory agent and its skills).
 Anything the project itself commits under the same path wins and is reported, so

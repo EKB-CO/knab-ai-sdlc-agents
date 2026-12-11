@@ -69,6 +69,12 @@ Headless mode never copies this local-only agent. Use the
 [team guide's copy scripts](docs/TEAM_GUIDE.md) for personal or repository scope;
 client discovery/invocation must still be checked in the chosen client.
 
+## Appian-to-Angular capability
+
+The `appian-component-creator` and `appian-interface-converter` agents and the
+`appian-style-library` skill convert Appian SAIL to Angular inside a project that
+contains the Appian Style library. See the [guide](migrations/appian-to-angular/README.md).
+
 ## .NET-to-Java migration capability
 
 The native `net-to-java-migration` agent and self-contained skill now provide
@@ -124,6 +130,8 @@ agents to resolve skills.
   agents\net-to-java-migration.agent.md
   agents\java-developer.agent.md      headless-capable dev/rework worker
   agents\java-reviewer.agent.md       headless-capable read-only PR reviewer
+  agents\appian-component-creator.agent.md    Appian palette component -> Angular analog
+  agents\appian-interface-converter.agent.md  Appian interface -> Angular example
   headless-excluded.txt              assets headless mode does not copy
   skills\
     dmtools-dart\SKILL.md
@@ -140,6 +148,8 @@ agents to resolve skills.
     net-to-java-migration\references\...
     net-to-java-migration\templates\...
     net-to-java-migration\scripts\...
+    appian-style-library\SKILL.md
+    appian-style-library\references\...
   instructions\
     common.instructions.md
     java.instructions.md
@@ -149,6 +159,7 @@ agents to resolve skills.
 docs\                           implementation plan and team guide
 scripts\                        Windows/macOS local copy scripts and offline tests
 migrations\net-to-java\          migration usage and integration guide
+migrations\appian-to-angular\    Appian SAIL to Angular usage guide
 migrations\react-to-angular\
 specs\                          future artifact contracts
 ```
