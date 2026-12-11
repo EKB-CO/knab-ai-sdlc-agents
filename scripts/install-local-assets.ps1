@@ -1,9 +1,10 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('User', 'Repository')]
+    [ValidateSet('User', 'Repository', 'Headless')]
     [string]$Scope,
     [string]$RepositoryPath,
+    [string[]]$Exclude = @(),
     [switch]$DryRun
 )
 
@@ -14,7 +15,7 @@ if ($Scope -eq 'User') {
     $target = Join-Path $HOME '.copilot'
 } else {
     if (-not $RepositoryPath -or -not (Test-Path -LiteralPath $RepositoryPath -PathType Container)) {
-        throw 'Repository scope requires an existing project directory via -RepositoryPath.'
+        throw 'Repository and Headless scopes require an existing project directory via -RepositoryPath.'
     }
     $target = Join-Path (Get-Item -LiteralPath $RepositoryPath).FullName '.github'
 }
@@ -62,6 +63,182 @@ function Get-Fingerprint([string]$Path) {
     try {
         return ([System.BitConverter]::ToString($hash.ComputeHash($bytes))).Replace('-', '').ToLowerInvariant()
     } finally { $hash.Dispose() }
+}
+
+# ---- headless mode ------------------------------------------------------------------
+# Copies the shared catalog (agents, skills, instructions) into PROJECT/.github for a CI run,
+# minus .github/headless-excluded.txt and -Exclude entries. Git-tracked project paths win and are
+# skipped. Copied paths are git-excluded; stale copies from earlier runs are removed via the manifest.
+if ($Scope -eq 'Headless') {
+    $project = (Get-Item -LiteralPath $RepositoryPath).FullName
+    $src = Join-Path $library '.github'
+    $manifest = Join-Path $target '.knab-headless-manifest'
+    $beginMark = '# knab-headless begin'
+    $endMark = '# knab-headless end'
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    function Invoke-Git { & git -C $project @args }
+    $savedPreference = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    $null = Invoke-Git rev-parse --git-dir 2>$null
+    $ErrorActionPreference = $savedPreference
+    if ($LASTEXITCODE -ne 0) { throw "Not a git work tree: $project" }
+    foreach ($d in 'agents', 'skills', 'instructions') {
+        if (Test-Path -LiteralPath (Join-Path $src $d)) { Assert-NoLinks (Join-Path $src $d) }
+    }
+    if ((Test-Path -LiteralPath $target) -and ((Get-Item -LiteralPath $target -Force).Attributes -band [System.IO.FileAttributes]::ReparsePoint)) {
+        throw "Linked paths are not supported: $target"
+    }
+
+    $excludes = New-Object System.Collections.Generic.List[string]
+    $listFile = Join-Path $src 'headless-excluded.txt'
+    $entries = @()
+    if (Test-Path -LiteralPath $listFile) { $entries += Get-Content -LiteralPath $listFile }
+    $entries += $Exclude
+    foreach ($entry in $entries) {
+        $e = (($entry -split '#')[0]).Trim()
+        if (-not $e) { continue }
+        $e = $e.Replace('\', '/')
+        if ($e.StartsWith('./')) { $e = $e.Substring(2) }
+        if ($e.StartsWith('.github/')) { $e = $e.Substring(8) }
+        $excludes.Add($e.TrimEnd('/'))
+    }
+
+    $units = New-Object System.Collections.Generic.List[string]
+    $agentFiles = @(Get-ChildItem -LiteralPath (Join-Path $src 'agents') -Filter '*.agent.md' -File | Sort-Object { $_.Name } -CaseSensitive)
+    if (-not $agentFiles.Count) { throw 'The source catalog must contain native agents.' }
+    foreach ($a in $agentFiles) { $units.Add("agents/$($a.Name)") }
+    $skillDirs = @(Get-ChildItem -LiteralPath (Join-Path $src 'skills') -Directory | Sort-Object { $_.Name } -CaseSensitive)
+    if (-not $skillDirs.Count) { throw 'The source catalog must contain skills.' }
+    foreach ($sk in $skillDirs) {
+        if (-not (Test-Path -LiteralPath (Join-Path $sk.FullName 'SKILL.md') -PathType Leaf)) { throw "Missing SKILL.md: $($sk.FullName)" }
+        $units.Add("skills/$($sk.Name)")
+    }
+    $instrRoot = Join-Path $src 'instructions'
+    if (Test-Path -LiteralPath $instrRoot) {
+        $instrFiles = @(Get-ChildItem -LiteralPath $instrRoot -Recurse -File | ForEach-Object {
+            'instructions/' + $_.FullName.Substring($instrRoot.Length).TrimStart('\').Replace('\', '/')
+        })
+        [System.Array]::Sort($instrFiles, [System.StringComparer]::Ordinal)
+        foreach ($f in $instrFiles) { $units.Add($f) }
+    }
+
+    $prev = @()
+    if (Test-Path -LiteralPath $manifest) {
+        $prev = @(Get-Content -LiteralPath $manifest | Where-Object { $_ -and -not $_.StartsWith('#') })
+    }
+    $excludePath = (Invoke-Git rev-parse --git-path info/exclude | Select-Object -First 1)
+    if (-not [System.IO.Path]::IsPathRooted($excludePath)) { $excludePath = Join-Path $project $excludePath }
+    $excludeLines = @()
+    if (Test-Path -LiteralPath $excludePath) { $excludeLines = @(Get-Content -LiteralPath $excludePath) }
+
+    function Test-Owned([string]$Rel) {
+        if ($prev -ccontains $Rel) { return $true }
+        $p = ".github/$Rel"
+        while ($p -and $p -ne '.github') {
+            if ($excludeLines -ccontains "/$p") { return $true }
+            $p = [System.IO.Path]::GetDirectoryName($p)
+            if ($p) { $p = $p.Replace('\', '/') }
+        }
+        return $false
+    }
+    function Test-Tracked([string]$Rel) { return [bool](Invoke-Git ls-files -- ".github/$Rel") }
+
+    $used = @{}
+    $keep = @(); $skipped = @(); $excluded = @(); $removed = @(); $copied = @()
+    foreach ($rel in $units) {
+        $names = @()
+        if ($rel -like 'agents/*') { $leaf = $rel.Substring(7); $names = @($leaf.Substring(0, $leaf.Length - 9), $leaf) }
+        elseif ($rel -like 'skills/*') { $names = @($rel.Substring(7)) }
+        $hit = $false
+        for ($i = 0; $i -lt $excludes.Count -and -not $hit; $i++) {
+            $e = $excludes[$i]
+            if ($rel -ceq $e -or $names -ccontains $e -or $rel.StartsWith("$e/", [System.StringComparison]::Ordinal)) {
+                $hit = $true; $used[$i] = $true
+            }
+        }
+        if ($hit) { $excluded += $rel; continue }
+        $dest = Join-Path $target $rel
+        if (Test-Tracked $rel) {
+            $skipped += $rel
+            Write-Output "::warning::install-local-assets: project-owned (tracked) .github/$rel wins; shared copy skipped"
+            continue
+        }
+        if ((Test-Path -LiteralPath $dest) -and -not (Test-Owned $rel)) {
+            $skipped += $rel
+            Write-Output "::warning::install-local-assets: untracked project file .github/$rel exists; shared copy skipped"
+            continue
+        }
+        $keep += $rel
+    }
+    for ($i = 0; $i -lt $excludes.Count; $i++) {
+        if (-not $used.ContainsKey($i)) { Write-Output "::warning::install-local-assets: exclusion matches nothing: $($excludes[$i])" }
+    }
+    foreach ($rel in $prev) {
+        if ($keep -ccontains $rel) { continue }
+        if (-not (Test-Path -LiteralPath (Join-Path $target $rel))) { continue }
+        if (Test-Tracked $rel) { continue }
+        $removed += $rel
+    }
+    foreach ($rel in $removed) {
+        $path = Join-Path $target $rel
+        if ($DryRun) { Write-Output "Would Remove stale: $path"; continue }
+        Assert-NoLinks $path
+        Remove-Item -LiteralPath $path -Recurse -Force
+        $dir = Split-Path -Parent $path
+        while ($dir.Length -gt $target.Length -and (Test-Path -LiteralPath $dir) -and -not (Get-ChildItem -LiteralPath $dir -Force)) {
+            Remove-Item -LiteralPath $dir -Force
+            $dir = Split-Path -Parent $dir
+        }
+        Write-Output "Removed stale: $path"
+    }
+    foreach ($rel in $keep) {
+        $dest = Join-Path $target $rel
+        if ($DryRun) { Write-Output "Would Copy: $dest"; $copied += $rel; continue }
+        Assert-NoLinks $dest
+        if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dest) | Out-Null
+        $from = Join-Path $src ($rel -replace '/', '\')
+        Copy-Item -LiteralPath $from -Destination $dest -Recurse
+        if ((Get-Fingerprint $dest) -cne (Get-Fingerprint $from)) { throw "Copy verification failed: $dest" }
+        $copied += $rel
+        Write-Output "Copied: $dest"
+    }
+    $agentCount = @($copied | Where-Object { $_ -like 'agents/*' }).Count
+    $skillCount = @($copied | Where-Object { $_ -like 'skills/*' }).Count
+    $fileCount = $copied.Count - $agentCount - $skillCount
+
+    if (-not $DryRun) {
+        $revision = $null
+        $savedPreference = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+        try { $revision = (& git -C $library -c safe.directory='*' rev-parse HEAD 2>$null | Select-Object -First 1) } catch { $revision = $null }
+        $ErrorActionPreference = $savedPreference
+        if ($LASTEXITCODE -ne 0) { $revision = $null }
+        if (-not $revision) { $revision = 'unknown' }
+        $legacy = Join-Path $target '.knab-materialized'
+        if ((Test-Path -LiteralPath $legacy) -and -not (Invoke-Git ls-files -- .github/.knab-materialized)) { Remove-Item -LiteralPath $legacy -Force }
+        New-Item -ItemType Directory -Force -Path $target | Out-Null
+        $lines = @('# knab-ai-sdlc-agents headless materialization (managed; do not edit)', "# library=$library", "# revision=$revision") + $copied
+        [System.IO.File]::WriteAllText($manifest, (($lines -join "`n") + "`n"), $utf8)
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $excludePath) | Out-Null
+        $kept = New-Object System.Collections.Generic.List[string]
+        $skip = $false
+        foreach ($l in $excludeLines) {
+            if ($l -ceq $beginMark) { $skip = $true; continue }
+            if ($l -ceq $endMark) { $skip = $false; continue }
+            if (-not $skip) { $kept.Add($l) }
+        }
+        $kept.Add($beginMark); $kept.Add('/.github/.knab-headless-manifest')
+        foreach ($rel in $copied) { $kept.Add("/.github/$rel") }
+        $kept.Add($endMark)
+        [System.IO.File]::WriteAllText($excludePath, (($kept -join "`n") + "`n"), $utf8)
+        if ($copied.Count) {
+            $paths = @('.github/.knab-headless-manifest') + @($copied | ForEach-Object { ".github/$_" })
+            $dirty = Invoke-Git status --porcelain --untracked-files=all -- @paths
+            if ($dirty) { throw "Copied assets show up in git status:`n$dirty" }
+        }
+        Write-Output "Revision: $revision"
+    }
+    Write-Output "Headless: $agentCount agent(s), $skillCount skill(s), $fileCount instruction file(s) copied; $($skipped.Count) skipped (project-owned), $($excluded.Count) excluded, $($removed.Count) stale removed. Destination: $target. Dry run: $(if ($DryRun) { 'true' } else { 'false' })"
+    exit 0
 }
 
 $state = Join-Path $target '.knab-agents-state'

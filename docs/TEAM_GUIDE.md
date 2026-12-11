@@ -369,6 +369,25 @@ Reload/restart Copilot and repeat step 5 after every refresh.
 | Missing MCP access | Use approved client authentication; never share tokens or bypass restrictions |
 | Factory needs execution or reproduction | Submit an approved Jenkins request; never run dmtools locally |
 
+### Headless installation for CI
+
+The same script has a CI mode, so headless runs mirror local use. After cloning the
+library (for example to `.knab-agents`), run in the project root:
+
+```bash
+bash .knab-agents/scripts/install-local-assets.sh headless . [--exclude NAME]...
+```
+
+On Windows use `install-local-assets.ps1 -Scope Headless -RepositoryPath . [-Exclude NAME]`. Add `--dry-run`/`-DryRun` to preview.
+It copies the shared agents (`java-developer`, `java-reviewer`, `net-to-java-migration`),
+skills and instructions into the project's `.github`, except what
+`.github/headless-excluded.txt` lists (the local-only factory agent and its skills).
+Anything the project itself commits under the same path wins and is reported, so
+repo-specific agents, skills and instructions live in the project's own `.github`
+and apply both locally and headless. The project's `.dmtools` keeps only runner and
+pipeline wiring. Copies are git-excluded, tracked in `.github/.knab-headless-manifest`
+and cleaned up on the next run if no longer wanted.
+
 Factory maintainers own headless bootstrap, runtime/pack/model locks, credentials,
 exact-revision gates and publication. At each run's startup, Jenkins fetches the
 current requested project branch/PR revision and the latest shared-library branch,

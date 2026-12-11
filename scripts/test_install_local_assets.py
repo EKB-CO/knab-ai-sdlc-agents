@@ -195,5 +195,206 @@ class InstallTests(unittest.TestCase):
         self.assertEqual((project / ".github" / "skills" / "fixture" / "SKILL.md").read_text(), "new version\n")
 
 
+class HeadlessTests(unittest.TestCase):
+    """Headless mode: whole catalog minus the exclusion manifest into a CI work tree."""
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="knab-headless-test-")
+        self.addCleanup(self.temporary.cleanup)
+        self.base = Path(self.temporary.name).resolve()
+        self.runtimes = []
+        if shutil.which("powershell"):
+            self.runtimes.append(("powershell", shutil.which("powershell")))
+        if shutil.which("bash"):
+            self.runtimes.append(("bash", shutil.which("bash")))
+        self.assertTrue(self.runtimes)
+        if not shutil.which("git"):
+            self.skipTest("git is required for headless checks")
+
+    def git(self, project, *args):
+        return subprocess.run(["git", "-C", str(project), "-c", "user.email=t@example.invalid",
+                               "-c", "user.name=t", *args], capture_output=True, text=True, check=True).stdout
+
+    def fixture(self, name):
+        root = self.base / name
+        library = root / "lib"
+        (library / "scripts").mkdir(parents=True)
+        for script in ("install-local-assets.ps1", "install-local-assets.sh"):
+            shutil.copy2(ROOT / "scripts" / script, library / "scripts" / script)
+        github = library / ".github"
+        (github / "agents").mkdir(parents=True)
+        for agent in ("dev", "reviewer", "local-only"):
+            (github / "agents" / f"{agent}.agent.md").write_text(f"{agent}\n", encoding="utf-8")
+        for skill in ("shared", "secret", "optional"):
+            (github / "skills" / skill / "references").mkdir(parents=True)
+            (github / "skills" / skill / "SKILL.md").write_text(f"{skill}\n", encoding="utf-8")
+            (github / "skills" / skill / "references" / "r.md").write_text("ref\n", encoding="utf-8")
+        (github / "instructions" / "java").mkdir(parents=True)
+        (github / "instructions" / "java" / "rules.md").write_text("rules\n", encoding="utf-8")
+        (github / "instructions" / "common.instructions.md").write_text("common\n", encoding="utf-8")
+        (github / "instructions" / "README.md").write_text("library notes\n", encoding="utf-8")
+        (github / "headless-excluded.txt").write_text(
+            "# comment\nlocal-only\nsecret\ninstructions/README.md\n", encoding="utf-8")
+        project = root / "project"
+        project.mkdir()
+        subprocess.run(["git", "init", "-q", str(project)], check=True)
+        (project / "README.md").write_text("project\n", encoding="utf-8")
+        self.git(project, "add", ".")
+        self.git(project, "commit", "-qm", "init")
+        return library, project
+
+    def run_headless(self, runtime, executable, library, project, excludes=(), dry=False):
+        env = os.environ.copy()
+        if runtime == "powershell":
+            env.update(KNAB_TEST_PROJECT=str(project),
+                       KNAB_TEST_SCRIPT=str(library / "scripts" / "install-local-assets.ps1"))
+            invocation = "& $env:KNAB_TEST_SCRIPT -Scope Headless -RepositoryPath $env:KNAB_TEST_PROJECT"
+            if excludes:
+                invocation += " -Exclude " + ",".join("'%s'" % e for e in excludes)
+            if dry:
+                invocation += " -DryRun"
+            command = [executable, "-NoProfile", "-NonInteractive", "-Command",
+                       "$ErrorActionPreference='Stop'; " + invocation]
+        else:
+            command = [executable, bash_path(library / "scripts" / "install-local-assets.sh"),
+                       "headless", bash_path(project)]
+            for item in excludes:
+                command += ["--exclude", item]
+            if dry:
+                command.append("--dry-run")
+        return subprocess.run(command, env=env, capture_output=True, text=True, timeout=120)
+
+    def test_copies_catalog_minus_exclusions_and_stays_out_of_git(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project = self.fixture("copy-" + runtime)
+                result = self.run_headless(runtime, executable, library, project, ["optional"])
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                github = project / ".github"
+                for present in ("agents/dev.agent.md", "agents/reviewer.agent.md", "skills/shared/SKILL.md",
+                                "skills/shared/references/r.md", "instructions/java/rules.md",
+                                "instructions/common.instructions.md", ".knab-headless-manifest"):
+                    self.assertTrue((github / present).is_file(), present)
+                for absent in ("agents/local-only.agent.md", "skills/secret", "skills/optional",
+                               "instructions/README.md"):
+                    self.assertFalse((github / absent).exists(), absent)
+                self.assertEqual(self.git(project, "status", "--porcelain", "--untracked-files=all"), "")
+                manifest = (github / ".knab-headless-manifest").read_text()
+                self.assertIn("skills/shared\n", manifest)
+                self.assertIn("revision=", manifest)
+                again = self.run_headless(runtime, executable, library, project, ["optional"])
+                self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+                exclude = (project / ".git" / "info" / "exclude").read_text()
+                self.assertEqual(exclude.count("# knab-headless begin"), 1)
+
+    def test_tracked_project_assets_win_and_are_reported(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project = self.fixture("collision-" + runtime)
+                own = project / ".github" / "skills" / "shared"
+                own.mkdir(parents=True)
+                (own / "SKILL.md").write_text("repo skill\n", encoding="utf-8")
+                tracked_rule = project / ".github" / "instructions" / "java" / "rules.md"
+                tracked_rule.parent.mkdir(parents=True)
+                tracked_rule.write_text("repo rules\n", encoding="utf-8")
+                self.git(project, "add", ".")
+                self.git(project, "commit", "-qm", "repo assets")
+                result = self.run_headless(runtime, executable, library, project)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("project-owned", result.stdout)
+                self.assertIn("skills/shared", result.stdout)
+                self.assertEqual((own / "SKILL.md").read_text(), "repo skill\n")
+                self.assertFalse((own / "references").exists())
+                self.assertEqual(tracked_rule.read_text(), "repo rules\n")
+                self.assertTrue((project / ".github" / "skills" / "optional" / "SKILL.md").is_file())
+                self.assertNotIn("/.github/skills/shared", (project / ".git" / "info" / "exclude").read_text())
+                self.assertEqual(self.git(project, "status", "--porcelain", "--untracked-files=all"), "")
+
+    def test_untracked_foreign_file_is_not_overwritten(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project = self.fixture("foreign-" + runtime)
+                foreign = project / ".github" / "agents" / "dev.agent.md"
+                foreign.parent.mkdir(parents=True)
+                foreign.write_text("someone's draft\n", encoding="utf-8")
+                result = self.run_headless(runtime, executable, library, project)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("untracked project file", result.stdout)
+                self.assertEqual(foreign.read_text(), "someone's draft\n")
+
+    def test_stale_copies_are_removed_but_unrelated_files_stay(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project = self.fixture("stale-" + runtime)
+                result = self.run_headless(runtime, executable, library, project)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                github = project / ".github"
+                self.assertTrue((github / "skills" / "optional" / "SKILL.md").is_file())
+                self.assertTrue((github / "instructions" / "java" / "rules.md").is_file())
+                keep = github / "skills" / "mine" / "SKILL.md"
+                keep.parent.mkdir(parents=True)
+                keep.write_text("project skill\n", encoding="utf-8")
+                shutil.rmtree(library / ".github" / "instructions" / "java")
+                result = self.run_headless(runtime, executable, library, project, ["optional"])
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("Removed stale", result.stdout)
+                self.assertFalse((github / "skills" / "optional").exists())
+                self.assertFalse((github / "instructions" / "java").exists())
+                self.assertTrue((github / "skills" / "shared" / "SKILL.md").is_file())
+                self.assertEqual(keep.read_text(), "project skill\n")
+                exclude = (project / ".git" / "info" / "exclude").read_text()
+                self.assertNotIn("skills/optional", exclude)
+                self.assertNotIn("instructions/java", exclude)
+
+    def test_dry_run_writes_nothing(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project = self.fixture("dry-" + runtime)
+                before = (project / ".git" / "info" / "exclude").read_text()
+                result = self.run_headless(runtime, executable, library, project, dry=True)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("Would Copy", result.stdout)
+                self.assertFalse((project / ".github").exists())
+                self.assertEqual((project / ".git" / "info" / "exclude").read_text(), before)
+
+    def test_unknown_exclusion_warns_and_bad_project_fails(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project = self.fixture("warn-" + runtime)
+                result = self.run_headless(runtime, executable, library, project, ["no-such-asset"])
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("matches nothing", result.stdout)
+                plain = self.base / ("plain-" + runtime)
+                plain.mkdir()
+                result = self.run_headless(runtime, executable, library, plain)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse((plain / ".github").exists())
+
+    def test_real_catalog_ships_workers_and_not_factory_assets(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                _, project = self.fixture("real-" + runtime)
+                result = self.run_headless(runtime, executable, ROOT, project)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                github = project / ".github"
+                for present in ("agents/java-developer.agent.md", "agents/java-reviewer.agent.md",
+                                "skills/java-best-practices/SKILL.md", "skills/net-to-java-migration/SKILL.md",
+                                "instructions/java/review_verdict.md",
+                                "instructions/common/scope_and_git_hygiene.md"):
+                    self.assertTrue((github / present).is_file(), present)
+                self.assertFalse((github / "agents" / "ai-sdlc-factory-agent.agent.md").exists())
+                for skill in ("dmtools-dart", "dmtools-java", "dmtools-factory-architecture",
+                              "dmtools-agent-authoring", "ai-sdlc-security-governance",
+                              "ai-context-engineering", "agent-repo-scaffolding",
+                              "agentic-orchestration-patterns", "github-actions-sdlc-pipeline",
+                              "factory-ops-troubleshooting", "sdlc-tracker-integrations",
+                              "token-burn-monitoring", "token-spend-tracking"):
+                    self.assertFalse((github / "skills" / skill).exists(), skill)
+                self.assertEqual(self.git(project, "status", "--porcelain", "--untracked-files=all"), "")
+                result = self.run_headless(runtime, executable, ROOT, project, ["net-to-java-migration"])
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertFalse((github / "skills" / "net-to-java-migration").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

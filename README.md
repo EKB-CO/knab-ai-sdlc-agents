@@ -65,7 +65,7 @@ To use this agent across projects, install its `.agent.md` file and complete
 Alternatively, use one project's `.github\agents` and `.github\skills`.
 Keep project-specific skills/instructions/specs in the project and preserve
 existing files. A library checkout alone is not discovery in another project.
-Do not copy this local-only agent into a headless worker catalog. Use the
+Headless mode never copies this local-only agent. Use the
 [team guide's copy scripts](docs/TEAM_GUIDE.md) for personal or repository scope;
 client discovery/invocation must still be checked in the chosen client.
 
@@ -81,12 +81,50 @@ invocation, prerequisite/approval-receipt checks, source safeguards and retry
 archives. Its mock integration is verified; real provider/CI execution, protected
 mounts and independent project checks remain consumer-owned.
 
+## Three layers: library, repository, runner wiring
+
+| Layer | Where | Owns |
+|---|---|---|
+| Shared library (this repo) | Locally: user level (`~\.copilot`) via `install-local-assets`. In CI: **headless mode** | Reusable agents, skills, instructions for every project |
+| Repository `.github` | Committed in the consumer repo; used locally and headless | Repo-specific agents, skills, instructions (for example a CI-gate rule) |
+| `.dmtools` | Committed in the consumer repo | Runner/pipeline wiring only: runners, `config.js`, small headless-runtime prompt, scripts |
+
+### Headless mode
+
+```bash
+bash scripts/install-local-assets.sh headless PROJECT_PATH [--exclude NAME]... [--dry-run]
+```
+
+```powershell
+& scripts\install-local-assets.ps1 -Scope Headless -RepositoryPath PROJECT_PATH [-Exclude NAME,...] [-DryRun]
+```
+
+CI runs this after cloning the library, so a headless leg sees the same native
+`.github` layout a developer has locally; no skill body is pasted into prompts.
+It copies the whole catalog (agents, skills, instructions) into `PROJECT/.github`
+except entries in [`.github/headless-excluded.txt`](.github/headless-excluded.txt)
+(the local-only `ai-sdlc-factory-agent`, its 13 factory skills and library-maintenance
+notes) and any `--exclude` names (for example `net-to-java-migration`). It never parses
+agents to resolve skills.
+
+- **Repo wins.** If the project already tracks a same-named path, that path is skipped
+  and reported as a warning; it is never overwritten. An untracked foreign file at a
+  destination is also left alone.
+- **No git noise.** Copied paths go into a managed block of `.git/info/exclude`, so a
+  `git add .` never stages them.
+- **Persistent workspaces.** `.github/.knab-headless-manifest` records what was copied
+  and the library revision; the next run removes copies that are no longer wanted
+  (excluded or removed from the library) and replaces the rest.
+
 ## Folder structure
 
 ```text
 .github\
   agents\ai-sdlc-factory-agent.agent.md
   agents\net-to-java-migration.agent.md
+  agents\java-developer.agent.md      headless-capable dev/rework worker
+  agents\java-reviewer.agent.md       headless-capable read-only PR reviewer
+  headless-excluded.txt              assets headless mode does not copy
   skills\
     dmtools-dart\SKILL.md
     dmtools-dart\references\runtime-setup.md

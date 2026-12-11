@@ -1,0 +1,23 @@
+# Assets that headless mode (install-local-assets headless) does NOT copy into a CI run.
+# One entry per line: an agent/skill name or a path relative to .github/. '#' starts a comment.
+# Consumers can add more with --exclude NAME.
+
+# Local-only factory specialist (never a headless worker) and its skills
+ai-sdlc-factory-agent
+dmtools-dart
+dmtools-java
+dmtools-factory-architecture
+dmtools-agent-authoring
+ai-sdlc-security-governance
+ai-context-engineering
+agent-repo-scaffolding
+agentic-orchestration-patterns
+github-actions-sdlc-pipeline
+factory-ops-troubleshooting
+sdlc-tracker-integrations
+token-burn-monitoring
+token-spend-tracking
+
+# Library-maintenance notes, not rules for a consumer project
+instructions/README.md
+instructions/native-assets.instructions.md
