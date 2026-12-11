@@ -1,0 +1,15 @@
+{
+  "issue-example": [
+    {
+      "id": "run-example",
+      "leg": "dev",
+      "at": "2026-12-11T08:00:00Z",
+      "prompt": 1000000,
+      "completion": 100000,
+      "cacheRead": 500000,
+      "requests": 4,
+      "source": "synthetic-fixture",
+      "model": "fixture-model"
+    }
+  ]
+}

@@ -8,7 +8,10 @@ description: >
 
 # Java best practices
 
-The full rule set is in `instructions/java/best_practices.md` (in this pack). Quick checklist before each commit:
+Read the [full rule set](../../instructions/java/best_practices.md) on demand.
+When copying this skill to another project, include that supporting document
+under `.github\instructions\java`; preserve its relative path.
+Quick checklist before each commit:
 
 - [ ] Constructor injection only; no field injection; no static mutable state
 - [ ] Controllers thin; logic in application/domain; entities never leave the service layer

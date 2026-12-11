@@ -128,4 +128,7 @@ General: Flyway versioned migrations (`V1__…`), snake_case identifiers, explic
 | **BA** | Ambiguous or undocumented business rule; source behaviour looks like a bug (keep it or fix it?); conflicting docs vs code; unclear acceptance of rounding/locale/time-zone behaviour; dead or unreachable code — migrate or drop? |
 | **Architect** | No clear Azure/PostgreSQL equivalent; relational vs `jsonb` choice with real trade-offs; API gateway/auth logic outside the app; critical or unlicensed/unsupported dependency; data-volume/performance risk; cross-service transactions; Entra ID claim mapping; anything that would break parity or this document |
 
-Questions are written to `migration/questions.md` using the schema in `instructions/questions_contract.md`. Non-blocking questions proceed on a stated recommended default (tagged `ASSUMPTION Qn`); blocking ones pause only the affected component.
+Questions are written to the project's approved question artifact using its
+configured schema (not supplied by this library). Non-blocking questions proceed
+on a stated recommended default (tagged `ASSUMPTION Qn`); blocking ones pause only
+the affected component.

@@ -1,7 +1,9 @@
 # Shared agents: architecture and implementation plan
 
-Status: agreed target design; implementation pending. This assignment saves
-documentation only. See the [repository overview](../README.md) and the
+Status: implementation started. The native local-only factory agent and its 13
+skills with bundled references, offline spend reporting and folder scope READMEs are present.
+Runtime fixes, remaining agents, installation/sync and CI jobs are pending.
+See the [repository overview](../README.md) and the
 [standalone team guide](TEAM_GUIDE.md).
 
 ## 1. Requirements and boundaries
@@ -18,14 +20,17 @@ Java and React to Angular, through exactly two execution modes:
 | Mode | Execution | Responsibility |
 |---|---|---|
 | Local interactive | GitHub Copilot Desktop or CLI in the consumer project | Human-driven investigation, design, implementation, and review |
-| Headless factory | dmtools-dart invokes Copilot CLI on Jenkins | Approved lifecycle stages, validated outputs, controlled publishing |
+| Headless factory | Selected dmtools runtime invokes the approved provider on isolated CI workers | Approved lifecycle stages, validated outputs, controlled publishing |
 
 **Team members do not install or run dmtools on local machines.** Local work
 uses Copilot Desktop/CLI directly. Factory execution, diagnostics requiring
-dmtools, and reproducible headless test runs stay on isolated Jenkins workers.
-GitHub hosts source, PRs, and reviews. Jenkins owns
-factory pipelines and normal CI/CD. GitHub Actions examples are references, not
-a target dependency. Do not introduce another orchestrator, mandatory SDK
+dmtools, and reproducible headless test runs stay on isolated CI workers.
+The local-only factory specialist now supports GitHub Actions and Jenkins setup/
+configuration/extension, Jira, Confluence and Copilot integrations. Assign one
+owner per stage and do not duplicate lifecycle loops. Jenkins remains delivery
+CI/CD target; existing Actions examples are not proof of Jenkins integration.
+Dart is default; Java DM.AI is an explicitly selected alternative, not automatic
+fallback. Do not introduce another orchestrator, mandatory SDK
 service, marketplace, or agent platform.
 
 Project facts remain project-owned: requirements, architecture and ADRs, source
@@ -44,7 +49,7 @@ gate wiring, and thresholds remain project-owned; do not introduce Maven.
 
 | Area | Evidence/current state | Target/pending work |
 |---|---|---|
-| Shared content | Common scope rules, Java instructions, one `java-best-practices` skill | Lean roles plus reusable skills, stack knowledge, mappings, and contracts |
+| Shared content | Native factory agent/13 factory skills plus `java-best-practices`; common/Java content moved under `.github` | Remaining lean roles, mappings and contracts; short native instructions plus demand-loaded supporting guides |
 | Java architecture | Java 21/Spring Boot 3/PostgreSQL 16/Azure target with .NET mappings; build guidance corrected to Gradle | Separate generic guidance from explicit project target constraints; retain Gradle for Java builds |
 | Discovery | Consumer `.knab-agents` paths embedded through `cliPrompts` | Native repository agents and skills in the actual Copilot working directory |
 | Context loading | Prompt arrays include skill bodies and extensive instructions | Small runtime bridge; selected skill loads natively; references load on demand |
@@ -52,7 +57,7 @@ gate wiring, and thresholds remain project-owned; do not introduce Maven.
 | Orchestration | Reference dmtools runners inherit development/review packs and merge prompt arrays | Pin and audit inherited packs, provider launch, and effective permissions |
 | CI dispatch | Reference Jira SM dispatches an Actions workflow; merge trigger uses `workflow_run` | Jenkins dispatch, state reconciliation, and GitHub commit-status adapter |
 | Releases/install | No approved native installer or reproducibility contract delivered here | Shared payload revision/checksums, minimal ownership-safe native sync; separate Jenkins-only runtime lock |
-| Factory specialist | Personal Claude factory agent and 13 referenced skills inspected; not installed in this shared repo | Shared `ai-sdlc-factory-agent` with adapted native skills, Jenkins target, and no local dmtools prerequisite |
+| Factory specialist | Native local-only `ai-sdlc-factory-agent` and all 13 skill bundles now present | Verify selected-client discovery; keep procedures on demand, without local dmtools or headless use of this agent |
 
 The inspected dmtools `cli_command_builder.dart` joins `cliPrompt`/`cliPrompts`;
 its `InstructionProcessor` embeds recognized file paths. Missing/unreadable
@@ -72,11 +77,15 @@ shell and URL access. Their native skill capability requires explicit validation
 | Roles | Responsibilities and decision boundaries | Copying every stack's standards or granting approval authority |
 | Instructions | Small baseline and narrowly scoped rules | Entire procedures or library-wide eager loading |
 | Skills | Reusable procedures with discovery metadata and progressive context | Lifecycle scheduling |
-| Stacks | Technical expertise and conventions | Choosing project tools or cloud implicitly |
 | Migrations | Direction-specific mappings and parity criteria | A separate agent for every role/stack/direction combination |
 | Specs/contracts | Expected inputs, outputs, templates, exit criteria | Unrecorded chat-dependent handoffs |
 | dmtools | Lifecycle orchestration and state integration | Replacing native Copilot skill loading |
-| Adapters | Materialization, provider integration, Jenkins/GitHub boundaries | Another competing orchestrator |
+
+Technical stack expertise belongs in relevant skills and their demand-loaded
+references, not a separate `stacks` layer or directory. No `adapters` directory
+is needed: headless provider integration belongs in dmtools-dart/effective
+wrappers, while native-file installation/sync remains a minimal integration
+task, not a separate architecture layer or competing orchestrator.
 
 Proposed library layout (not all directories exist):
 
@@ -86,23 +95,24 @@ knab-ai-sdlc-agents\
   docs\
     IMPLEMENTATION_PLAN.md
     TEAM_GUIDE.md
-  roles\                         lean reusable role sources
-  instructions\                  baseline and scoped rules
-  skills\<unique-name>\
-    SKILL.md                     name, description, procedure
-    references\                  optional, demand-loaded
-    templates\                   optional
-    scripts\                     optional, permission-controlled
-  stacks\                        technical knowledge
+  .github\
+    agents\                      native role definitions; first factory agent present
+    skills\                      native Dart/Java bundles with references
+    instructions\                short native rules and supporting common/Java guides
   migrations\
     net-to-java\                 direction-specific mappings
     react-to-angular\
   specs\                         input/output contracts and templates
-  adapters\                      proposed materializer/integration
 ```
 
-The existing `skills\java\java-best-practices` source can be reorganized during
-implementation; discovery output must use immediate unique skill directories.
+The former root `skills\java\java-best-practices` is now native
+`.github\skills\java-best-practices`; root common/Java instruction files moved to
+`.github\instructions`. Short `.instructions.md` entrypoints provide scoped rules;
+long plain `.md` guides remain on demand rather than eagerly loaded checklists.
+Legacy consumer references to removed root paths need a deliberate integration
+update; this repository change does not patch external runners. Include the
+Java skill's linked supporting document when copying it to a consumer.
+Discovery uses immediate unique skill directories.
 Preserve every bundle's referenced files and licenses. A resolver must reject
 missing dependencies, duplicate names, stale references, and conflicting
 instructions; do not assume undocumented prompt precedence resolves conflicts.
@@ -126,7 +136,7 @@ not dmtools, pack, or backend configuration.
 | Reviewer/technical lead | Independent technical review and verdict | Restricted writes; review is not deployment authority |
 | QA/test | Test strategy, contracts, parity evidence | Reports gaps rather than inventing success |
 | DevOps/delivery | Pipeline and delivery design, operational evidence | Protected credentials and environment gates remain separate |
-| ai-sdlc-factory-agent | Specialist factory design, integration, authoring, diagnostics, context and spend analysis | Does not replace dmtools/Jenkins orchestration or authorize publishing/merge/deploy |
+| ai-sdlc-factory-agent | Local-only specialist for factory setup/configuration/extension and diagnostics using DM.AI, Actions/Jenkins, Jira/Confluence/Copilot | Not a headless worker; no local dmtools or implicit publishing/dispatch/merge/deploy |
 | Migration analyst | Discovery, feature inventory, mappings, parity risks | Respects configured source immutability |
 
 A useful native **Java developer** entrypoint is allowed; keep it lean and reuse
@@ -138,13 +148,18 @@ acceptance criteria or SA for an ADR. Avoid an agent per role/stack/migration
 combination. Tool access and approvals still follow project policy; small tasks
 need only relevant capabilities, not an entire multi-agent ceremony.
 
-### Planned `ai-sdlc-factory-agent` and skill set
+### First implemented `ai-sdlc-factory-agent` and skill set
 
-Add this specialist to the shared repository's lean role sources and materialize
-it as `.github\agents\ai-sdlc-factory-agent.agent.md` in approved consumer payloads.
-It may be selected locally in Copilot to design/review factory configuration or
-analyze sanitized evidence without installing dmtools. Actual factory execution
-and dmtools-based validation occur only on Jenkins.
+The specialist is present at
+`.github\agents\ai-sdlc-factory-agent.agent.md`, with native
+13 native skill bundles under `.github\skills`, including `dmtools-dart` and
+`dmtools-java` plus the 11 focused factory skills in the table below.
+Select it locally in Copilot to design, configure, extend or review factory
+configuration and analyze sanitized evidence without installing dmtools.
+It is local-only: exclude it from headless catalogs and runner selection.
+Actual factory execution and dmtools-based validation occur on headless workers.
+Other native agents/procedures remain planned; adding files is not evidence of
+successful client discovery or an executed factory pipeline.
 
 The user-specified reference agent
 `C:\Users\SvetlanaIlyankova\.claude\agents\dmtools-ai-sdlc-factory.md`
@@ -155,12 +170,12 @@ Exclude unrelated, synced, and `.trash` skills. Capture provenance, ownership,
 licenses, and referenced assets before importing; do not blindly copy personal
 paths, credentials, unsupported flags, or runtime-specific assumptions.
 
-| Reference skill | Planned shared capability/adaptation |
+| Reference skill | Native capability/adaptation |
 |---|---|
 | `dmtools-factory-architecture` | Factory architecture and ownership; distinguish dmtools-dart from the reference dm.ai Java runtime |
-| `dmtools-cli-setup` | Replace Java dm.ai setup with pure-Dart `epam/dmtools-dart` AOT/QuickJS bootstrap, configuration and diagnostics on Jenkins only |
+| `dmtools-cli-setup` | Implemented native `dmtools-dart` adapts the corrected personal Dart reference; separate `dmtools-java` uses verified DM.AI docs for an explicitly selected Java alternative |
 | `dmtools-agent-authoring` | Runner/pack authoring, inheritance audit, input/output contracts and deterministic validation |
-| `github-actions-sdlc-pipeline` | Adapt concepts to a Jenkins pipeline skill; Actions stays reference-only |
+| `github-actions-sdlc-pipeline` | Implemented focused Actions/Jenkins integration knowledge; explicit stage ownership, not duplicate factory execution |
 | `copilot-fa-provider` | Native Copilot provider integration and least privilege; no mandatory fa harness or failover platform |
 | `sdlc-tracker-integrations` | Project-selected tracker/wiki/SCM integration and safe lifecycle mapping |
 | `factory-ops-troubleshooting` | Sanitized Jenkins evidence, blocked/resume, locks, retries and controlled reproduction |
@@ -171,11 +186,14 @@ paths, credentials, unsupported flags, or runtime-specific assumptions.
 | `token-spend-tracking` | Usage rollups and budgets; cost estimates only with verified pricing/accounting |
 | `agent-repo-scaffolding` | Native managed payload and project-specific configuration; ownership-safe updates |
 
-Final shared skill names are to be assigned during implementation; the table
-records existing reference names, not an installed target catalog. Preserve useful
-templates/scripts/references while adapting descriptions and procedures to native
-Copilot discovery and Jenkins. Keep the role short; list capability descriptions,
-not all skill bodies. Load only the skills needed for the selected task.
+All 13 shared names are now implemented: `dmtools-dart`, `dmtools-java` and the
+11 focused names in the table. The reference `dmtools-cli-setup` becomes separate
+Dart/Java knowledge; `copilot-fa-provider` is not imported as a mandatory fa
+provider skill. Every bundle has a short procedure and demand-loaded reference.
+The spend bundle adapts the source script with explicit validation, synthetic
+fixtures and focused tests; it does not claim real pricing or deployed monitoring.
+Keep the role's catalog as routing metadata, not all skill bodies. Load only the
+skills needed for the task. Source file presence is not client invocation evidence.
 
 Reference caveats: the agent describes an Actions-centric four-repository
 ecosystem and recommends fa in some cases; these are not target requirements.
@@ -184,15 +202,17 @@ is corrected below. The context/provider skills
 include fa-specific budgets, cache accounting, compaction, flags, and tool
 permissions. Do not transfer those claims to dmtools-dart/Copilot without
 verification. In particular, replace floating pack pins, broad allow-all examples,
-personal absolute paths, Actions dispatch, and local-runtime instructions with
-the agreed target constraints. This documentation update plans the adaptation;
-it does not install the agent or import the skills.
+personal absolute paths and local-runtime instructions with the agreed target
+constraints; verify Actions/Jenkins dispatch separately.
+The implementation now adapts the requested reference capabilities into native
+bundles, removing local dmtools commands, unsafe approval shortcuts, floating
+pins and unverified fa-specific context/accounting assumptions.
 
 The personal `dmtools-cli-setup\SKILL.md` reference has now been replaced at the
 user's request with dmtools-dart/Jenkins-only guidance, based on the inspected
 Dart README, repository guidance, configuration reader, CLI surface and installer.
-Carry this corrected reference into the future shared bundle; its personal
-update does not install the shared skill or change dmtools-dart runtime code.
+The native Dart bundle now adapts this corrected reference; its personal update
+alone did not install a shared skill or change dmtools-dart runtime code.
 The Dart installer currently has optional global skill installation sourced from
 Java dm.ai and best-effort checksum checks. Jenkins bootstrap must verify approved
 checksums independently, disable uncontrolled global skill installation through
@@ -203,8 +223,10 @@ Do not treat the installer as proof of native progressive-loading integration.
 
 ### Materialize before launch
 
-The same versioned native agent/skill payload must be present in the developer
-workspace and the actual Copilot working directory on Jenkins. This shared
+For capabilities intended for both modes, the same versioned native content must
+be present in the developer workspace and actual headless Copilot cwd.
+The factory specialist is an intentional local-only exception: never select or
+publish it as a headless worker. This shared
 payload layout does not require local dmtools:
 
 ```text
@@ -229,8 +251,9 @@ are consumed only by Jenkins and are not local Copilot prerequisites. The shared
 payload manifest is distinct from this headless runtime lock.
 
 A sibling or nested `.knab-agents` checkout alone does not make its content
-natively discoverable. Root library `instructions` and `skills` require
-preparation/materialization. Any future library `.github\copilot-instructions.md`
+natively discoverable in another project. Native files now live under this
+library's `.github`; integration still needs ownership-safe placement in the
+consumer's actual working directory. Any future library `.github\copilot-instructions.md`
 is for maintaining this library, not a replacement for consumer instructions.
 Use scoped instruction globs, not giant library-wide path rules.
 
@@ -332,7 +355,7 @@ only a standalone Copilot smoke test:
 | Missing dependencies | Missing required skill/file produces explicit blocked/failure result |
 | Restricted reviewer | Skill invocation works; denied shell/writes remain denied |
 | Platform parity | Windows interactive Copilot placement and Linux Jenkins dmtools launch resolve correctly; no local dmtools required |
-| Payload parity | Exact locked SHA/checksums match local and Jenkins materialization |
+| Payload parity | Shared worker-capability SHA/checksums match local and headless materialization; local-only factory agent excluded from headless selection |
 | Contracts | Existing development/review/rework output shapes remain valid |
 | Usage observation | Supported token/cache metrics have known semantics; missing telemetry explicitly unavailable |
 | Consumption comparison | Matched representative tasks compare eager versus native-loading usage alongside equivalent outcome/gate evidence |
@@ -372,7 +395,7 @@ No install command or released bundle is supplied by this documentation change.
 | Component | Owns |
 |---|---|
 | GitHub | Source refs, PR HEAD identity, reviews, branch protection |
-| ai-sdlc-factory-agent | Design/authoring/diagnostic expertise and evidence-based recommendations, not runtime orchestration |
+| ai-sdlc-factory-agent | Local-only design/authoring/diagnostic expertise; never the factory's headless worker or runtime orchestrator |
 | Jenkins factory job | Isolated checkout, bootstrap, dmtools execution, deterministic validation, archive |
 | dmtools and pack adapters | Stage state, project tracker integration, dispatch/reconciliation contracts |
 | Copilot CLI/provider | Agent reasoning and native capability loading within approved permissions |
@@ -482,8 +505,9 @@ must not become global library policy. Gradle itself is the agreed Java build to
 Phases 2 and 3 depend on inventory/contracts; native entrypoints and migrations
 depend on native integration. Unattended rollout depends on validated agents/
 procedures and Jenkins boundaries.
-No runtime fix, installer, native agent catalog, Jenkinsfile, or release is implemented
-by saving this plan. Open validation questions are the pinned provider invocation
+The first native factory entrypoint and 13 skills are implemented; other role
+agents remain planned. No runtime fix, installer, Jenkinsfile/Actions workflow or
+release is implemented. Open validation questions are the pinned provider invocation
 mechanism, reviewer skill permissions, observability, and Jenkins lifecycle
 adapter behavior; resolve them with evidence before declaring a supported release.
 

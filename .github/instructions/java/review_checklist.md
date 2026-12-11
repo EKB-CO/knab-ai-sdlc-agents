@@ -17,7 +17,7 @@ Severity guide: 🚨 BLOCKING = bug / security / data loss / requirement not met
 - Streams/collections: no side effects in streams, no accidental O(n²), explicit `Comparator`s.
 
 ## 3. Spring Boot / architecture
-- Package-by-feature, hexagonal layering per `architecture-design.md`; controllers thin, logic in services, no entity leakage into API DTOs.
+- Package-by-feature, hexagonal layering per [architecture-design.md](architecture-design.md); controllers thin, logic in services, no entity leakage into API DTOs.
 - Constructor injection only; no field `@Autowired`; configuration via `@ConfigurationProperties`.
 - Bean Validation on request DTOs (`@Valid`), consistent error payloads.
 - No new dependency without justification; versions managed by the Spring BOM.

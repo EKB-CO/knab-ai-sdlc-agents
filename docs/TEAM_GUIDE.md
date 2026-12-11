@@ -7,12 +7,16 @@ credential authority by selecting an agent.
 
 ## 1. What is available now
 
-This repository currently contains shared common/Java instruction Markdown and
-`skills\java\java-best-practices\SKILL.md`. Existing consumer runners inject
+Shared common/Java guidance now lives in `.github\instructions`, and
+`java-best-practices` is native at `.github\skills\java-best-practices\SKILL.md`.
+The former root `instructions` and `skills` paths have been moved.
+Existing consumer runners inject
 shared file content through dmtools `cliPrompts`; that is not native skill
-discovery. The native role catalog, installer, reproducible release,
-`ai-sdlc-factory-agent` and its adapted skill set, and Jenkins factory integration
-below are **planned**, not delivered here.
+discovery. The first native agent **`ai-sdlc-factory-agent`** and its **13 skills**
+are now present under `.github` with bundled references, including
+**`dmtools-dart`** / **`dmtools-java`** and focused factory procedures.
+Other agents, installer/release, runtime fixes and CI jobs
+remain planned. Files being present does not certify client discovery.
 
 **Java builds use Gradle, not Maven**, through the committed Gradle Wrapper.
 Do not treat the existing opinionated Azure Java architecture as your project's
@@ -33,9 +37,11 @@ approved configuration; do not claim the new setup is installed or factory-ready
 
 **Do not install or run dmtools on team members' local machines.** Use Copilot
 Desktop/CLI directly for local work, including factory design and evidence
-analysis. Execution and reproduction requiring dmtools happen only on isolated
-Jenkins workers through the approved request mechanism. GitHub hosts source, PRs, and reviews. Jenkins
-owns pipelines and CI/CD; GitHub Actions references are not onboarding requirements.
+analysis. Execution and reproduction requiring dmtools happen only on approved
+isolated headless workers. The factory specialist supports GitHub Actions and
+Jenkins configuration with explicit stage ownership, Jira/Confluence and Copilot.
+Jenkins remains delivery CI/CD target. The specialist itself is **local-only**
+and must never be selected by headless runners.
 You do not need every role or every migration stage for a small work item.
 Sharing the same agent/skill content across modes does not require sharing an
 orchestrator or runtime: local Copilot has no dmtools dependency.
@@ -117,9 +123,9 @@ decision, and tool boundaries. A **skill** is an on-demand procedure the agent
 can use for the task. Start by selecting an agent and writing an ordinary
 natural-language request; you do **not** need to know or name a skill.
 
-The catalog below is the agreed **target**, not a list of agents already
-installed. This repository currently delivers no native custom agent definitions.
-After an approved release is materialized, select only names actually shown in
+Only **ai-sdlc-factory-agent** is currently a native definition in this repository;
+the rest of the agent catalog is planned. Its 13 native skill bundles
+are present, but still verify actual client discovery. Select only names shown in
 your client's agent picker. Role labels below are catalog names, not invented
 CLI flags or finalized file slugs. `ai-sdlc-factory-agent` is the agreed specialist
 name. **Java developer** is a useful native selectable entrypoint using shared
@@ -138,7 +144,7 @@ No custom profile YAML or composition layer is required.
 | QA/test | Plan or assess tests and behavioral parity | Contracts, inventory, scenarios -> test strategy, tests, gap/parity report | Unverified behavior is not a passing result |
 | DevOps/delivery | Design pipelines and operational delivery | Project gates, environment constraints -> pipeline proposal, delivery evidence | No implicit credential, merge, or deployment authority |
 | Migration analyst | Discover features, mappings, and parity risks | Source boundary, inventory, target constraints -> mapping/inventory, questions | Preserve the configured source read-only policy |
-| ai-sdlc-factory-agent | Design/author factories or diagnose sanitized run evidence | Locked manifest, configs, Jenkins artifacts -> proposed fix and validation plan | No local dmtools, competing orchestrator, or implicit live dispatch |
+| ai-sdlc-factory-agent (present) | Set up/configure/extend factory infrastructure or diagnose sanitized evidence | Runtime choice, configs, Actions/Jenkins/Jira/Confluence requirements -> configuration changes and validation plan | Local Copilot only; no headless use, local dmtools, or implicit live dispatch |
 
 ### Select the agent in Desktop or CLI
 
@@ -255,23 +261,62 @@ Do not paste a skill's entire `SKILL.md`
 into the prompt or manually preload all references. No IDE-only `.prompt.md`
 workflow is required.
 
-Existing `java-best-practices` is source content; its current location and
-dependencies still require native materialization and project conflict review.
+`java-best-practices` and its supporting dependency are now under `.github`.
+When installing it elsewhere,
+include `.github\instructions\java\best_practices.md` so its relative link
+resolves. Preserve project-owned native instructions and resolve target/gate
+conflicts. Plain supporting guides are not automatically scoped instructions.
 
-### Using the planned factory specialist locally
+If a legacy headless runner points to the removed root paths, ask its maintainer
+to update integration; do not reintroduce eager skill-body injection to fix it.
+External runner configs were not changed by moving this library content.
 
-Once released and installed, select **`ai-sdlc-factory-agent`** in the agent
-picker or CLI `/agent` selection. Its focused skills cover architecture,
-authoring, Jenkins pipeline integration, native Copilot loading, tracker/SCM
-integration, operations, context engineering, governance, spend monitoring, and
-scaffolding. Only relevant skills should load; do not paste the complete catalog
-or its bodies into the prompt.
+### Use the first factory specialist locally
+
+Open this repository in Copilot and select **`ai-sdlc-factory-agent`** in the
+Desktop picker or CLI `/agent` selection. Restart/reload after adding files if
+needed. In another project, place the agent file and its complete 13-skill bundle
+into that project's native `.github` locations,
+preserving manual files and relative references; no installer is delivered yet.
+Do not copy this local-only agent into headless catalogs.
+
+Use an ordinary request to set up, configure or extend the factory:
+
+```text
+Configure a headless factory design for our repository using dmtools-dart,
+GitHub Actions integration, Jenkins delivery gates, Jira and Confluence.
+Read the project constraints and save the requested configuration plus a
+worker-side validation plan. Do not run dmtools locally or dispatch live jobs.
+```
+
+The agent uses `dmtools-dart` for Dart-specific setup knowledge by default.
+Request Java explicitly when needed: "Assess switching this factory to Java
+DMTools and prepare compatibility, configuration and rollback changes."
+That selects relevant `dmtools-java` knowledge without silently changing runtime.
+Only necessary instructions/references should load. The 11 focused factory skills
+are now included alongside Dart/Java setup knowledge; see the
+[README skill catalog](../README.md). No need to copy personal Claude paths.
+
+For example, ask the agent to author a runner, diagnose a stalled stage, map Jira/
+Confluence artifacts, assess security controls, or tune native context loading.
+It can select `dmtools-agent-authoring`, `factory-ops-troubleshooting`,
+`sdlc-tracker-integrations`, `ai-sdlc-security-governance` or
+`ai-context-engineering` without requiring a skill name in your prompt.
+Pipeline/scaffolding/orchestration skills and token burn/spend skills are also
+available. Listing or selecting a skill still does not prove successful invocation.
+
+The spend skill's optional offline Python script reads only supplied sanitized
+JSON and writes only explicitly selected artifacts. It does not run dmtools,
+fetch data, publish reports or stop jobs. Python is not required to select this
+agent or use its other knowledge. Real usage/pricing must be verified separately.
 
 The specialist is expertise, not a new runtime orchestrator. Its personal Claude
 reference is being adapted into the shared native catalog; team members should
 not copy a colleague's `.claude` directory or depend on personal filesystem paths.
-Reference Actions/fa/local-setup instructions do not apply to this Jenkins/
-native-Copilot target. Final shared skill names and installation are pending.
+Actions and Jenkins are supported integration targets with one owner per stage;
+fa and local-runtime recommendations from the personal reference are not required.
+The personal setup skill was corrected to Dart; the shared Java alternative uses
+DM.AI Java documentation rather than treating that Dart file as Java instructions.
 
 ### Switching agents: hand off artifacts, not assumed memory
 
@@ -361,7 +406,7 @@ or granting blanket shell/write permissions to a reviewer.
 ### Factory diagnostics and reproduction stay on Jenkins
 
 Do not run dmtools locally to reproduce a factory failure. Read sanitized run
-artifacts with Copilot or the planned factory specialist and submit a diagnostic
+artifacts with Copilot or the local factory specialist and submit a diagnostic
 request to the Jenkins owner. Reproduction uses an isolated Jenkins worker,
 approved test inputs, the same pinned provider/payload, and restricted/test
 credentials with nonpublishing behavior explicitly configured and verified.
@@ -411,7 +456,8 @@ same manifest/conflict checks; do not reset or delete unrelated work.
 
 Release verification must use the real dmtools/provider route with observable
 discovery/invocation/lazy-read evidence, missing-skill and unrelated-skill cases,
-restricted reviewer tests, and Windows/Linux payload parity. A model saying
+restricted reviewer tests, and Windows/Linux shared worker-payload parity.
+The factory specialist remains excluded from headless selection. A model saying
 "I used the skill" or a standalone CLI smoke test alone is not enough.
 
 ## 9. References
