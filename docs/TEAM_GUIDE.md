@@ -18,6 +18,9 @@ The [Appian-to-Java+Angular migration pipeline](../migrations/appian-to-java-ang
 (agent `appian-to-java-angular-migration`, evidence agents, reviewer, `angular-developer`) and the generic role
 agents `business-analyst`, `solutions-architect`, `technical-lead`, `qa-engineer` and `devops-engineer` are
 available; the Appian set is local/interactive only (not copied by headless mode). Other specialist agents
+The Appian BA analysis agents (`appian-inventory`, `appian-inventory-coordinator`, `appian-stories-coordinator`,
+`appian-verification-coordinator` and their subagents; skill `appian-ba-analysis`) cover inventory, user stories and
+verification ([guide](../migrations/appian-ba-analysis/README.md)); local/interactive only.
 remain planned; use only names actually shown in your picker.
 Local copy scripts are supplied for Windows and macOS; no dmtools is involved.
 See the [overview](../README.md) and [implementation plan](IMPLEMENTATION_PLAN.md)

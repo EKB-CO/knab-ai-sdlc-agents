@@ -1,0 +1,993 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Appian application inventory (schema 3.0)",
+  "description": "Subset of JSON Schema used by tools/inv_validate.py (type, required, enum, properties, items, pattern, minLength). Extra properties are allowed. Version-dependent rules (a file upgraded from 2.2 relaxes the evidence and basis requirements to warnings) and the basis map (schema/field-basis.json) live in the validator.",
+  "x-fieldBasis": "field-basis.json",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "sourceRun",
+    "baseline",
+    "objects",
+    "dependencies",
+    "businessRules",
+    "stateModels",
+    "candidateIssues",
+    "testBasis"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "enum": [
+        "3.0"
+      ]
+    },
+    "sourceRun": {
+      "type": "object",
+      "required": [
+        "application",
+        "appCode",
+        "appianVersion",
+        "inputs",
+        "limitations"
+      ],
+      "properties": {
+        "application": {
+          "type": "string",
+          "minLength": 1
+        },
+        "appCode": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]{1,7}$"
+        },
+        "prefix": {
+          "type": "string"
+        },
+        "applicationUuid": {
+          "type": "string"
+        },
+        "applicationDescription": {
+          "type": "string"
+        },
+        "appianVersion": {
+          "type": "string"
+        },
+        "exportDate": {
+          "type": "string"
+        },
+        "agentRunDate": {
+          "type": "string"
+        },
+        "inputs": {
+          "type": "array"
+        },
+        "limitations": {
+          "type": "array"
+        },
+        "legacyNotes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exportMCPOverlap": {
+          "type": "object"
+        },
+        "upgradedFrom": {
+          "type": "string",
+          "enum": [
+            "2.2"
+          ]
+        }
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "required": [
+        "countsByType"
+      ],
+      "properties": {
+        "countsByType": {
+          "type": "object"
+        },
+        "reconciliation": {
+          "type": "array"
+        },
+        "outOfPackageObjects": {
+          "type": "integer"
+        },
+        "outOfPackageArtifacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "uuid",
+          "name",
+          "type",
+          "status",
+          "purpose",
+          "businessCapability",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^OBJ-[0-9]{4}$"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "application",
+              "interface",
+              "expressionRule",
+              "decision",
+              "constant",
+              "processModel",
+              "recordType",
+              "cdt",
+              "dataStore",
+              "dbTable",
+              "integration",
+              "connectedSystem",
+              "webApi",
+              "site",
+              "portal",
+              "report",
+              "tempoReport",
+              "translationSet",
+              "group",
+              "groupType",
+              "document",
+              "folder",
+              "feed",
+              "eventConsumer",
+              "aiSkill",
+              "aiAgent",
+              "businessProcess",
+              "dashboard",
+              "controlPanel",
+              "robotTask",
+              "robotPool",
+              "plugin",
+              "user",
+              "testCase",
+              "unknown",
+              "other"
+            ]
+          },
+          "subtype": {
+            "type": "string",
+            "minLength": 1
+          },
+          "counts": {
+            "type": "object"
+          },
+          "folder": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "businessCapability": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "unreferenced"
+            ]
+          },
+          "inputs": {
+            "type": "array"
+          },
+          "details": {
+            "type": "object"
+          },
+          "security": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "type": "string"
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "viewer",
+                    "editor",
+                    "admin",
+                    "denied"
+                  ]
+                },
+                "appianRole": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "environmentSpecific": {
+            "type": "boolean"
+          },
+          "businessRuleIds": {
+            "type": "array"
+          },
+          "precedents": {
+            "type": "array"
+          },
+          "dependents": {
+            "type": "array"
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "origin"
+            ],
+            "properties": {
+              "origin": {
+                "type": "string",
+                "enum": [
+                  "mcp",
+                  "export",
+                  "out-of-package"
+                ]
+              },
+              "appianVersion": {
+                "type": "string"
+              },
+              "versionId": {
+                "type": "string"
+              }
+            }
+          },
+          "basis": {
+            "type": "object",
+            "properties": {
+              "subtype": {
+                "type": "string",
+                "enum": [
+                  "observed",
+                  "derived",
+                  "interpreted"
+                ]
+              },
+              "purpose": {
+                "type": "string",
+                "enum": [
+                  "observed",
+                  "derived",
+                  "interpreted"
+                ]
+              }
+            }
+          },
+          "evidence": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "kind"
+        ],
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "calls-rule",
+              "uses-constant",
+              "uses-type",
+              "queries-entity",
+              "writes-entity",
+              "deletes-entity",
+              "calls-integration",
+              "uses-connected-system",
+              "starts-process",
+              "subprocess",
+              "task-form",
+              "start-form",
+              "record-action",
+              "site-page",
+              "assigned-to-group",
+              "security-group",
+              "alert-group",
+              "uses-document",
+              "uses-plugin",
+              "uses-db-object",
+              "other"
+            ]
+          },
+          "locationRef": {
+            "type": "string"
+          },
+          "occurrences": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "unresolvedReferences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "uuid",
+          "foundIn"
+        ],
+        "properties": {
+          "uuid": {
+            "type": "string"
+          },
+          "foundIn": {
+            "type": "string"
+          },
+          "probableType": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "associated-not-exported",
+              "outside-package",
+              "other-application",
+              "unresolved-name",
+              "other"
+            ]
+          }
+        }
+      }
+    },
+    "systemFunctionUsage": {
+      "type": "array"
+    },
+    "entryPoints": {
+      "type": "array"
+    },
+    "orphans": {
+      "type": "array"
+    },
+    "personas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(PER-[0-9]{2,}|PER-USER|PER-SYSTEM)$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "groups": {
+            "type": "array"
+          },
+          "responsibilities": {
+            "type": "string"
+          },
+          "generic": {
+            "type": "boolean"
+          },
+          "remark": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^CAP-[0-9]{2,}$"
+          },
+          "objectIds": {
+            "type": "array"
+          },
+          "anchors": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "journeys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "steps",
+          "basis"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^UJ-[0-9]{2,}$"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "derived",
+              "interpreted"
+            ]
+          }
+        }
+      }
+    },
+    "businessRules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "statement",
+          "type",
+          "objectIds",
+          "location"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^BR-[0-9]{3,}$"
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "validation",
+              "calculation",
+              "decision",
+              "routing",
+              "authorization",
+              "status-transition",
+              "data-constraint",
+              "integration-rule"
+            ]
+          },
+          "objectIds": {
+            "type": "array"
+          },
+          "location": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "capabilityId": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "stateModels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "states",
+          "transitions",
+          "basis"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^SM-[0-9]{2,}$"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "derived",
+              "interpreted"
+            ]
+          },
+          "transitions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "from",
+                "to",
+                "trigger",
+                "location"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "issueId": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "notStateful": {
+      "type": "array"
+    },
+    "candidateIssues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "source",
+          "owner",
+          "blocker",
+          "description",
+          "evidence",
+          "components",
+          "basis"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(Q|LD)-[A-Z]?[0-9]{2,3}$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "Open Question",
+              "Defect Candidate"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "access-denied",
+              "missing-property",
+              "unclear-source",
+              "source-conflict",
+              "input-not-provided",
+              "external-counterpart-unknown",
+              "intent-unknown",
+              "scope-undecided",
+              "suspicious-behavior"
+            ]
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1
+          },
+          "blocker": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "objectId"
+              ],
+              "properties": {
+                "objectId": {
+                  "type": "string"
+                },
+                "specifics": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "null-handling",
+              "error-handling",
+              "dead-end",
+              "bypass",
+              "race-condition",
+              "inconsistency",
+              "validation-gap",
+              "security",
+              "data-integrity",
+              "other"
+            ]
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "derived",
+              "interpreted"
+            ]
+          }
+        }
+      }
+    },
+    "candidateRisks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "description",
+          "evidence",
+          "components",
+          "source",
+          "basis"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^R-[A-Z]?[0-9]{2,3}$"
+          },
+          "components": {
+            "type": "array"
+          },
+          "relatedIssues": {
+            "type": "array"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "derived",
+              "interpreted"
+            ]
+          }
+        }
+      }
+    },
+    "executionPatterns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "objectIds",
+          "where",
+          "driver",
+          "explanation",
+          "evidence",
+          "basis"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^EP-[0-9]{3,}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cycle",
+              "mni",
+              "subprocess-repeat",
+              "timer",
+              "schedule",
+              "loop-ui",
+              "async-refresh",
+              "paging-batch",
+              "retry",
+              "reentry",
+              "idempotency",
+              "time-dependence",
+              "alert",
+              "notification",
+              "archiving",
+              "sla",
+              "export",
+              "audit",
+              "platform"
+            ]
+          },
+          "objectIds": {
+            "type": "array"
+          },
+          "candidateId": {
+            "type": "string"
+          },
+          "candidateIds": {
+            "type": "array"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "derived",
+              "interpreted"
+            ]
+          }
+        }
+      }
+    },
+    "interfaceFlows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "objectId",
+          "role",
+          "upstream",
+          "downstream"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^IF-[0-9]{3,}$"
+          },
+          "objectId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "screen",
+              "child-component",
+              "process",
+              "report",
+              "api"
+            ]
+          },
+          "upstream": {
+            "type": "array"
+          },
+          "downstream": {
+            "type": "array"
+          },
+          "inner": {
+            "type": "array"
+          },
+          "contract": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "couplings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "medium",
+          "name",
+          "writers",
+          "readers"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^CP-[0-9]{3,}$"
+          },
+          "medium": {
+            "type": "string",
+            "enum": [
+              "table",
+              "constant",
+              "group",
+              "folder",
+              "document",
+              "process-variable",
+              "queue",
+              "other"
+            ]
+          },
+          "writers": {
+            "type": "array"
+          },
+          "readers": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "externalInterfaces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "locality",
+          "direction",
+          "counterpart",
+          "trigger",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^EI-[0-9]{3,}$"
+          },
+          "locality": {
+            "type": "string",
+            "enum": [
+              "external",
+              "database",
+              "internal"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "inbound",
+              "outbound"
+            ]
+          },
+          "objectIds": {
+            "type": "array"
+          },
+          "auth": {
+            "type": "string"
+          },
+          "envSpecific": {
+            "type": "boolean"
+          },
+          "method": {
+            "type": "string",
+            "description": "Observed HTTP method of the integration, 'UNKNOWN' when the source does not show it (then a candidate issue names the integration)"
+          },
+          "path": {
+            "type": "string",
+            "description": "Observed relative path or URL pattern, 'UNKNOWN' when not shown"
+          },
+          "timeout": {
+            "type": "string",
+            "description": "Observed request timeout in seconds, 'UNKNOWN' when not shown"
+          },
+          "errorHandling": {
+            "type": "string",
+            "description": "Observed error handling of the call ('none configured', 'configured (see source)') or 'UNKNOWN'"
+          }
+        }
+      }
+    },
+    "testBasis": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "covers",
+          "precondition",
+          "input",
+          "expectedLegacy",
+          "observe",
+          "basis"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^TB-[0-9]{3,}$"
+          },
+          "covers": {
+            "type": "array"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "derived",
+              "interpreted"
+            ]
+          }
+        }
+      }
+    },
+    "dataModel": {
+      "type": "array"
+    },
+    "dbObjects": {
+      "type": "array"
+    },
+    "plugins": {
+      "type": "array"
+    },
+    "securityMatrix": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "persona",
+          "action",
+          "allowed",
+          "enforcedBy",
+          "basis"
+        ],
+        "properties": {
+          "basis": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "derived",
+              "interpreted"
+            ]
+          }
+        }
+      }
+    },
+    "groupUsage": {
+      "type": "array"
+    },
+    "configuration": {
+      "type": "array"
+    },
+    "dismissedCandidates": {
+      "type": "array"
+    },
+    "summary": {
+      "type": "object"
+    }
+  }
+}

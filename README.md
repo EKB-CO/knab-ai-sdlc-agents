@@ -85,6 +85,16 @@ Appian application: read-only Appian evidence agents (`appian-discovery`, `appia
 [usage guide](migrations/appian-to-java-angular/README.md) and the
 [merge analysis](docs/APPIAN-PIPELINE-MERGE.md). Interactive only; not copied by headless mode.
 
+## Appian BA analysis capability
+
+The `appian-inventory`, `appian-inventory-coordinator`, `appian-stories-coordinator` and
+`appian-verification-coordinator` agents (plus their subagents) and the `appian-ba-analysis` skill
+produce the technology-neutral inventory, Known Issue registry, user stories and independent
+verification of an Appian application before migration. Interactive team use only; not copied by
+headless mode. See the [guide](migrations/appian-ba-analysis/README.md). It is deliberately
+separate from the migration pipeline above: both analyse the same source to give the team
+different angles, with no shared artifacts.
+
 ## .NET-to-Java migration capability
 
 The native `net-to-java-migration` agent and self-contained skill now provide
@@ -142,6 +152,14 @@ agents to resolve skills.
   agents\java-reviewer.agent.md       headless-capable read-only PR reviewer
   agents\appian-component-creator.agent.md    Appian palette component -> Angular analog
   agents\appian-interface-converter.agent.md  Appian interface -> Angular example
+  agents\appian-to-java-angular-migration, appian-discovery, appian-analyser,
+         appian-interface-capture, appian-migration-reviewer, angular-developer,
+         business-analyst, solutions-architect, technical-lead, qa-engineer,
+         devops-engineer             Appian-to-Java+Angular pipeline (interactive)
+  agents\appian-inventory, appian-inventory-coordinator, appian-stories-coordinator,
+         appian-verification-coordinator, plus 12 subagents (appian-inventory-*,
+         appian-stories-*, appian-verify-*)   Appian BA analysis (interactive,
+                                     independent of the pipeline above)
   headless-excluded.txt              assets headless mode does not copy
   skills\
     dmtools-dart\SKILL.md
@@ -164,6 +182,8 @@ agents to resolve skills.
     net-to-java-migration\scripts\...
     appian-style-library\SKILL.md
     appian-style-library\references\...
+    appian-to-java-angular-migration\SKILL.md, references\..., templates\...
+    appian-ba-analysis\SKILL.md, agents\, tools\, docs\   inventory, stories, verification
   instructions\
     common.instructions.md
     java.instructions.md
@@ -174,6 +194,8 @@ docs\                           implementation plan and team guide
 scripts\                        Windows/macOS local copy scripts and offline tests
 migrations\net-to-java\          migration usage and integration guide
 migrations\appian-to-angular\    Appian SAIL to Angular usage guide
+migrations\appian-to-java-angular\  Appian migration pipeline guide
+migrations\appian-ba-analysis\   Appian inventory, stories, verification guide
 migrations\react-to-angular\
 specs\                          future artifact contracts
 ```

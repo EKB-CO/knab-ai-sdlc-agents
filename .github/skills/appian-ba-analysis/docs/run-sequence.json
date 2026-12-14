@@ -1,0 +1,340 @@
+{
+  "schemaVersion": "1.0",
+  "title": "BA framework run sequence: Inventory, User Stories, RVA",
+  "twinOf": "RUN-SEQUENCE.md",
+  "contract": "docs/V3-CONTRACT.md section 8",
+  "status": "not yet run on real data",
+  "placeholders": {
+    "<export root>": "extracted export folder that contains app/",
+    "<export app>": "<export root>/app",
+    "<PROJECT>": "project folder outside V3",
+    "<APP>": "appCode, ^[A-Z][A-Z0-9]{1,7}$",
+    "<work>": "<PROJECT>/apps/<APP>/work",
+    "<inv>": "<PROJECT>/apps/<APP>/inventory"
+  },
+  "python": {
+    "default": "python -I",
+    "excel": "python -E",
+    "excelScripts": [
+      "inventory_to_xlsx.py",
+      "ki_to_xlsx.py",
+      "portfolio_to_xlsx.py",
+      "build_stack_matrix.py",
+      "v3_selftest.py"
+    ]
+  },
+  "exitCodes": {
+    "0": "ok",
+    "1": "findings that fail",
+    "2": "usage"
+  },
+  "limits": {
+    "maxVerificationLoops": 3,
+    "staleLockMinutes": 30
+  },
+  "steps": [
+    {
+      "id": "S0",
+      "name": "Project init",
+      "scope": "project",
+      "runsBy": "human",
+      "agent": null,
+      "stateDir": null,
+      "requires": [
+        "export folder of each application and/or MCP access",
+        "unique appCode per application"
+      ],
+      "produces": [
+        "<PROJECT>/project.json",
+        "<PROJECT>/apps/<APP>/work/",
+        "<PROJECT>/apps/<APP>/inventory/",
+        "<PROJECT>/apps/<APP>/stories/",
+        "<PROJECT>/apps/<APP>/verification/",
+        "<PROJECT>/registry/"
+      ],
+      "commands": [
+        "python -I tools/ba_project.py init --project <PROJECT> --name <NAME> --app <APP>[:<Display name>] [--app ...] [--export <APP>=<export root>] [--mcp <APP>=<site url>] [--out-of-package <APP>=<path>] [--max-loops 3]",
+        "python -I tools/ba_project.py check --project <PROJECT>"
+      ],
+      "gate": "ba_project.py check exit 0: every appCode valid and unique; every source path exists; each application has an export path or an MCP site",
+      "stop": [
+        "invalid or duplicate appCode",
+        "no source for an application"
+      ]
+    },
+    {
+      "id": "S1",
+      "name": "Inventory Agent",
+      "scope": "per-application",
+      "parallel": "applications may run in parallel",
+      "agent": "agents/appian-inventory/appian-inventory-coordinator.agent.md",
+      "agentVariantSmallApps": "agents/appian-inventory/appian-inventory.agent.md",
+      "subagents": [
+        "agents/appian-inventory/appian-inventory-analyzer.agent.md",
+        "agents/appian-inventory/appian-inventory-data.agent.md",
+        "agents/appian-inventory/appian-inventory-security.agent.md",
+        "agents/appian-inventory/appian-inventory-reviewer.agent.md"
+      ],
+      "stateDir": "<PROJECT>/apps/<APP>/work",
+      "requires": [
+        "<PROJECT>/project.json",
+        "export folder and/or MCP site of the application"
+      ],
+      "produces": [
+        "<work>/parsed.json",
+        "<work>/detect.json",
+        "<work>/briefs.json",
+        "<work>/pass*.json",
+        "<work>/sourceManifest.json",
+        "<work>/derive-report.json",
+        "<work>/quality-gate.json",
+        "<work>/run.json",
+        "<work>/reads-<batchId>.json",
+        "<work>/review/review-<batchId>.json",
+        "<work>/review/review-cross.json",
+        "<work>/review/review-application.json",
+        "<inv>/inventory.json",
+        "<inv>/inventory.xlsx",
+        "<inv>/evidence-check.json"
+      ],
+      "commands": [
+        "python -I tools/ba_state.py init --dir <work> --agent inventory --app <APP> --mode full",
+        "python -I tools/inv_source_detect.py --dir <export root> --json",
+        "python -I tools/inv_parse.py <export app> <work>/parsed_export.json --app-code <APP> --manifest-out <work>/sourceManifest.export.json",
+        "python -I tools/inv_merge_sources.py <work>/parsed_export.json <work>/parsed_mcp.json <work>/parsed.json",
+        "python -I tools/inv_detect.py <work>/parsed.json <work>/detect.json",
+        "python -I tools/inv_brief.py <work>/parsed.json <work>/detect.json <work>/briefs.json",
+        "python -I tools/inv_candidates.py <export app> <work>",
+        "python -I tools/inv_merge.py --skeleton <work>/parsed.json --out <work>/pass1-skeleton.json",
+        "python -I tools/inv_merge.py --work <work> --out <inv>/inventory.json --parsed <work>/parsed.json",
+        "python -I tools/inv_subtypes.py <inv>/inventory.json",
+        "python -I tools/inv_derive.py <inv>/inventory.json <work>",
+        "python -I tools/inv_validate.py <inv>/inventory.json --write-gate --work <work>",
+        "python -I tools/inv_evidence_check.py <inv>/inventory.json <work>/sourceManifest.json --json <inv>/evidence-check.json",
+        "python -E tools/inventory_to_xlsx.py <inv>/inventory.json <inv>/inventory.xlsx"
+      ],
+      "gate": "inv_validate.py exit 0 (quality-gate.json passed true); evidence check has no ERROR; every batch, the cross-cutting passes and the application reviewed by the Inventory Reviewer with no open finding (IV1-IV13 except IV9 and IV10, which run in S2)",
+      "stop": [
+        "validator exit 1 after fixes",
+        "export missing or unreadable",
+        "lock held by another run"
+      ],
+      "fallback": "no validator means gate not passed; ba_state.py missing: keep the ledger by hand and say so"
+    },
+    {
+      "id": "S2",
+      "name": "Phase G: registry import, grouping, workbooks, Portfolio Index",
+      "scope": "project",
+      "parallel": "never (one writer under registry/run.lock)",
+      "agent": "agents/appian-inventory/appian-inventory-coordinator.agent.md",
+      "agentSection": "Phase G",
+      "stateDir": "<PROJECT>/registry",
+      "requires": [
+        "for every application in scope: <inv>/inventory.json and <work>/quality-gate.json with passed true (ki_import refuses otherwise; --force-gate is recorded)"
+      ],
+      "after": [
+        "S1 for all applications"
+      ],
+      "produces": [
+        "<PROJECT>/registry/known-issues.json",
+        "<PROJECT>/registry/known-issues.xlsx",
+        "<PROJECT>/registry/import-report.json",
+        "<PROJECT>/registry/group-candidates.json",
+        "<PROJECT>/registry/portfolio-index.json",
+        "<PROJECT>/registry/portfolio-index.xlsx",
+        "<PROJECT>/registry/portfolio-links.json",
+        "<PROJECT>/registry/portfolio-ids.json",
+        "<inv>/issue-map.json",
+        "apps/<APP>/handoff.json (keys inventory, sourceManifest, registry, portfolioIndex)"
+      ],
+      "commands": [
+        "python -I tools/ba_state.py init --dir <PROJECT>/registry --agent inventory-project   (prints runId; then set BA_RUN_ID=<runId> or pass --run-id <runId> below)",
+        "python -I tools/ki_import.py --project <PROJECT> [--apps A,B] [--dry-run] [--run-id <runId>]   (writes issue-map.json with inventoryHash and changedCodes)",
+        "python -I tools/ki_similarity.py --registry <PROJECT>/registry/known-issues.json --threshold 0.80 --out <PROJECT>/registry/group-candidates.json",
+        "python -I tools/ki_groups.py add --registry <PROJECT>/registry/known-issues.json --type SIM|BLK|CAU|LNK --members KI-001,KI-002 --reasoning \"<text>\" --confirmed-by \"<name>\" [--run-id <runId>]",
+        "python -I tools/ki_groups.py add-member --registry <PROJECT>/registry/known-issues.json --code GR-xxx-001 --member KI-003[:role] --confirmed-by \"<name>\"",
+        "python -I tools/ki_groups.py check --registry <PROJECT>/registry/known-issues.json",
+        "python -I tools/ki_groups.py effective-blockers --registry <PROJECT>/registry/known-issues.json",
+        "python -I tools/portfolio_build.py --project <PROJECT> --out <PROJECT>/registry [--run-id <runId>]",
+        "python -E tools/portfolio_to_xlsx.py <PROJECT>/registry/portfolio-index.json <PROJECT>/registry/portfolio-index.xlsx",
+        "python -E tools/ki_to_xlsx.py <PROJECT>/registry/known-issues.json <PROJECT>/registry/known-issues.xlsx --portfolio-links <PROJECT>/registry/portfolio-links.json",
+        "python -I tools/ba_project.py handoff --project <PROJECT> [--app A,B]   (G6: the four inventory keys of apps/<APP>/handoff.json; atomic; refuses when an input is missing)",
+        "python -I tools/ba_state.py unit --dir <PROJECT>/registry --id handoff:<APP> --status done",
+        "python -I tools/ba_state.py unlock --dir <PROJECT>/registry"
+      ],
+      "gate": "ki_import exit 0; every similarity candidate confirmed or rejected with a logged reason; ki_groups check exit 0; workbooks written; a second ki_import run allocates 0 codes",
+      "stop": [
+        "an inventory contains a KI-, GR- or RK- code",
+        "two folders share an appCode, or an appCode is not listed in project.json",
+        "quality-gate.json missing or failed (unless --force-gate)",
+        "the import would close more than 30% of an application's open issues (unless --force-close)",
+        "ki_groups check exit 1",
+        "registry lock held by another run"
+      ],
+      "fallback": "agents/shared/known-issue-handling.md sections 8-11 (by-hand import, groups, Portfolio Index, workbook spec); say 'done by hand' in the report",
+      "humanDecisions": [
+        "confirm or reject each group candidate",
+        "confirm name-only Portfolio Index matches in registry/portfolio-confirmations.json"
+      ],
+      "phaseGOrder": "G1 ki_import, G2 ki_similarity + ki_groups add, G3 ki_groups check, G4 portfolio_build + portfolio_to_xlsx, G5 ki_to_xlsx, G6 ba_project.py handoff (the Inventory Coordinator is the only writer of the four handoff keys)",
+      "records": "import-report.json and issue-map.json carry inventoryHash and changedCodes {added, updated, closed, reopened, groupsChanged}; importLog keeps them per run. owner, status, blocker, resolution and approval belong to the registry from the first import on."
+    },
+    {
+      "id": "S3",
+      "name": "Story Writer",
+      "scope": "per-application",
+      "parallel": "applications may run in parallel",
+      "agent": "agents/user-stories/us-coordinator.agent.md",
+      "subagents": [
+        "agents/user-stories/us-behavior.agent.md",
+        "agents/user-stories/us-data.agent.md",
+        "agents/user-stories/us-integration.agent.md"
+      ],
+      "prompts": "agents/user-stories/user-story-prompts.md",
+      "stateDir": "<PROJECT>/apps/<APP>/stories",
+      "requires": [
+        "<inv>/inventory.json",
+        "<inv>/issue-map.json",
+        "<PROJECT>/registry/known-issues.json",
+        "python -I tools/ba_project.py fresh --project <PROJECT> --app <APP> exits 0 (import saw the current inventory hash)"
+      ],
+      "produces": [
+        "stories/<APP>-stories-capability.md",
+        "stories/<APP>-stories-behavior.md",
+        "stories/<APP>-stories-data.md",
+        "stories/<APP>-stories-integration.md",
+        "stories/<APP>-coverage-report.md",
+        "stories/<APP>-backlog.md",
+        "stories/<APP>-open-questions.md",
+        "stories/<APP>-legacy-defects.md",
+        "stories/index.json",
+        "stories/trace-index.json",
+        "stories/plan.json",
+        "apps/<APP>/handoff.json (stories key)"
+      ],
+      "commands": [
+        "python -I tools/ba_project.py fresh --project <PROJECT> --app <APP>   (precondition: exit 0)",
+        "python -I tools/ba_state.py init --dir <PROJECT>/apps/<APP>/stories --agent story-writer --app <APP>",
+        "python -I tools/ki_groups.py effective-blockers --registry <PROJECT>/registry/known-issues.json"
+      ],
+      "gate": "Pass 4 mechanical self-check (counts, ids resolve, brackets, S or M sizes, technology-term scan); every object cited or listed in the Technical and shared objects appendix",
+      "stop": [
+        "issue map or registry missing or stale: report 'registry import needed' and go to S2",
+        "inventory changed during the run"
+      ],
+      "fallback": "ledger by hand without ba_state.py; derive effective blockers by reading the registry without ki_groups.py"
+    },
+    {
+      "id": "S4",
+      "name": "RVA: Requirements Verification",
+      "scope": "per-application",
+      "parallel": "applications may run in parallel",
+      "agent": "agents/verification/verification-coordinator.agent.md",
+      "subagents": [
+        "agents/verification/inventory-verifier.agent.md",
+        "agents/verification/story-structure-verifier.agent.md",
+        "agents/verification/correctness-verifier.agent.md",
+        "agents/verification/consistency-verifier.agent.md"
+      ],
+      "stack": "agents/verification/stacks/appian/",
+      "stateDir": "<PROJECT>/apps/<APP>/verification",
+      "requires": [
+        "apps/<APP>/handoff.json with inventory and stories keys",
+        "<work>/sourceManifest.json and the raw files it names",
+        "<PROJECT>/registry/known-issues.json",
+        "ba_project.py fresh --project <PROJECT> --app <APP> exit 0 (the import saw the inventory hash the handoff holds)",
+        "agents/verification/stacks/appian/coverage-matrix.json"
+      ],
+      "produces": [
+        "verification/<APP>-verification-report.md",
+        "verification/findings.json",
+        "verification/results/*.json",
+        "verification/sample.json",
+        "apps/<APP>/findings.json",
+        "apps/<APP>/handoff.json (verification key)"
+      ],
+      "commands": [
+        "python -I tools/ba_state.py init --dir <PROJECT>/apps/<APP>/verification --agent verification --app <APP>",
+        "python -I tools/inv_validate.py <inv>/inventory.json --work <work>",
+        "python -I tools/ki_groups.py check --registry <PROJECT>/registry/known-issues.json",
+        "python -I tools/inv_evidence_check.py <inv>/inventory.json <work>/sourceManifest.json"
+      ],
+      "gate": "no High finding and no blocked unit (handoff verification.passed true)",
+      "stop": [
+        "a handoff path is missing (High finding, dependent checks blocked)",
+        "registry import stale"
+      ],
+      "fallback": "stack matrix: keep the committed coverage-matrix.json and state its date; regenerate with python -E tools/build_stack_matrix.py docs/story-coverage-matrices.xlsx agents/verification/stacks/appian/coverage-matrix.json"
+    },
+    {
+      "id": "S5",
+      "name": "RVA cross-application pass",
+      "scope": "project",
+      "parallel": "never; only when more than one application is in scope",
+      "agent": "agents/verification/cross-application-verifier.agent.md",
+      "startedBy": "agents/verification/verification-coordinator.agent.md (Pass 3)",
+      "after": [
+        "S4 for all applications"
+      ],
+      "requires": [
+        "<PROJECT>/registry/portfolio-index.json",
+        "<PROJECT>/registry/portfolio-links.json",
+        "all inventories"
+      ],
+      "produces": [
+        "portfolio findings merged into each apps/<APP>/findings.json by Pass 4"
+      ],
+      "commands": [],
+      "gate": "no High portfolio finding",
+      "stop": [
+        "Portfolio Index missing (High, routed to the Inventory Coordinator)"
+      ],
+      "note": "verifies the Portfolio Index; never builds it; never copies values between inventories"
+    },
+    {
+      "id": "S6",
+      "name": "Gate and loop",
+      "scope": "project",
+      "gate": "every application verification.passed true and no High portfolio finding",
+      "maxLoops": "project.json limits.maxVerificationLoops (default 3)",
+      "onFail": [
+        "record: python -I tools/ba_state.py decision --dir <PROJECT>/registry --what \"verification loop N\" --why \"<summary>\"",
+        "findings routed to inventory or both: Inventory Coordinator change mode (changePlan.json, changeset.json) then S2 for the changed applications (ki_import --apps)",
+        "findings routed to story-writer or both: Story Writer change mode on the dirty set",
+        "S4 again on the dirty set plus aggregate checks and a regression sample; S5 again if portfolio findings changed",
+        "findings routed to ba: wait for the human answer"
+      ],
+      "afterMaxLoops": "stop and hand the open findings to the BA",
+      "loopCounter": "ba_project.py loop --project <PROJECT> --app <APP> starts the next loop and exits 1 when limits.maxVerificationLoops is used up; then the BA decides; ba_project.py loop --project <PROJECT> --app <APP> --reset --reason \"<decision>\" records it"
+    },
+    {
+      "id": "S7",
+      "name": "Manual quality sample",
+      "scope": "project",
+      "runsBy": "human (BA)",
+      "requires": [
+        "apps/<APP>/verification/sample.json"
+      ],
+      "gate": "BA closed the sample; wrong stories become findings raisedBy BA and return to S6"
+    },
+    {
+      "id": "S8",
+      "name": "Release to QA",
+      "scope": "project",
+      "runsBy": "human (BA)",
+      "requires": [
+        "S6 gate passed for all applications",
+        "S7 closed",
+        "registry workbooks generated after the last import"
+      ],
+      "produces": [
+        "verified stories",
+        "inventories (json and xlsx)",
+        "registry (known-issues json and xlsx incl. Risk Register)",
+        "Portfolio Index (json and xlsx)"
+      ],
+      "note": "stories citing an open effective blocker are released as draft"
+    }
+  ],
+  "lockInheritance": "ba_state.py init prints the runId and takes run.lock. Scripts started inside that run take the same id from the environment variable BA_RUN_ID or from --run-id (ki_import, ki_groups add|add-member|close, portfolio_build): they re-enter the lock and leave it held. The step owner releases it with ba_state.py unlock --dir <dir>. A lock held by another run id is refused."
+}

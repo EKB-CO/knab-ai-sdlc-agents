@@ -1,0 +1,437 @@
+{
+  "_description": "ICP export enrichment (Appian 21.4). Fields found in the ICP XML/JSON export that are not exposed via MCP tools, or use different naming conventions. Marked [ICP-21.4] in the dictionary.",
+  "_source": "testing/ICP/work/parsed.json (parsed from the Appian 21.4 ICP export in testing/ICP/export)",
+  "_app": "ICP (Intelligent Decision Claims Processing), 84 objects, ~4 process models, 6 CDTs",
+  "icp_enums": {
+    "group.memberPolicy": {
+      "field": "memberPolicy",
+      "parent": "Group (ICP export)",
+      "description": "Controls who can be added to a group. Not exposed by MCP but present in ICP export XML.",
+      "values": {
+        "MEMBERPOLICY_CLOSED": {
+          "definition": "Only group administrators can add members. Not open self-service.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "MEMBERPOLICY_OPEN": {
+          "definition": "Any member can add other members (self-service).",
+          "source": "[ICP-21.4]",
+          "observedInExport": false
+        }
+      },
+      "mcp_status": "NOT IN MCP"
+    },
+    "group.viewingPolicy": {
+      "field": "viewingPolicy",
+      "parent": "Group (ICP export)",
+      "description": "Controls who can see the group's membership. Not exposed by MCP.",
+      "values": {
+        "VIEWINGPOLICY_LOW": {
+          "definition": "Group membership visible to all. Not restricted.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "VIEWINGPOLICY_HIGH": {
+          "definition": "Group membership visible only to members and administrators.",
+          "source": "[ICP-21.4]",
+          "observedInExport": false
+        }
+      },
+      "mcp_status": "NOT IN MCP"
+    },
+    "processModel.roleNames": {
+      "field": "role",
+      "parent": "Process Model roles (ICP export)",
+      "description": "ICP export uses different role naming than MCP getObjectSecurity. These are the XML-level role identifiers.",
+      "values": {
+        "ADMIN_OWNER": {
+          "definition": "Full administrative control. Maps to MCP 'administrator'.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "EDITOR": {
+          "definition": "Can edit the process model definition. Maps to MCP 'editor'.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "VIEWER": {
+          "definition": "Can view and run the process model. Maps to MCP 'viewer'.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "MANAGER": {
+          "definition": "Can manage running process instances. Maps to MCP 'manager'.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "INITIATOR": {
+          "definition": "Role for the process initiator. Maps to MCP 'initiator'.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "EXPLICIT_NONMEMBER": {
+          "definition": "Explicitly denied access. Maps to MCP 'deny'.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        }
+      },
+      "mcp_status": "DIFFERENT NAMING — MCP uses lowercase: administrator, editor, viewer, manager, initiator, deny"
+    },
+    "application.roleNames": {
+      "field": "role",
+      "parent": "Application roles (ICP export)",
+      "description": "ICP export application role naming.",
+      "values": {
+        "readers": {
+          "definition": "Viewer-level access. Maps to MCP 'viewer'.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "authors": {
+          "definition": "Editor-level access. Maps to MCP 'editor'.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "administrators": {
+          "definition": "Admin access. Maps to MCP 'administrator'.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "denyReaders": {
+          "definition": "Denied viewer access. Maps to MCP 'deny'.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "denyAuthors": {
+          "definition": "Denied editor access. Maps to MCP 'deny'.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "denyAdministrators": {
+          "definition": "Denied admin access. Maps to MCP 'deny'.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        }
+      },
+      "mcp_status": "DIFFERENT NAMING — MCP uses simpler role model"
+    },
+    "constant.type (ICP naming)": {
+      "field": "const_type",
+      "parent": "Constant (ICP export)",
+      "description": "ICP v21.4 export uses different constant type identifiers than MCP (v26.6). The MCP types are the canonical names; these are legacy equivalents.",
+      "mapping": {
+        "string": {
+          "mcp_equivalent": "TEXT",
+          "note": "[ICP-21.4] Lowercase legacy name",
+          "observedInExport": true
+        },
+        "time": {
+          "mcp_equivalent": "TIME",
+          "note": "[ICP-21.4] Lowercase legacy name",
+          "observedInExport": true
+        },
+        "ProcessModel": {
+          "mcp_equivalent": "PROCESS_MODEL",
+          "note": "[ICP-21.4] CamelCase legacy name",
+          "observedInExport": true
+        },
+        "Group": {
+          "mcp_equivalent": "GROUP",
+          "note": "[ICP-21.4] CamelCase legacy name",
+          "observedInExport": true
+        },
+        "Group?list": {
+          "mcp_equivalent": "GROUP with multiple=true",
+          "note": "[ICP-21.4] '?list' suffix for list-typed constants",
+          "observedInExport": true
+        },
+        "Text?list": {
+          "mcp_equivalent": "TEXT with multiple=true",
+          "note": "[ICP-21.4] '?list' suffix for list-typed constants",
+          "observedInExport": true
+        },
+        "DataStoreEntity": {
+          "mcp_equivalent": "DATA_STORE_ENTITY",
+          "note": "[ICP-21.4] Legacy name",
+          "observedInExport": true
+        },
+        "RecordType2": {
+          "mcp_equivalent": "RECORD_TYPE",
+          "note": "[ICP-21.4] Legacy name with version suffix",
+          "observedInExport": true
+        },
+        "CollaborationDocument": {
+          "mcp_equivalent": "DOCUMENT",
+          "note": "[ICP-21.4] Legacy name for documents stored in knowledge centers",
+          "observedInExport": true
+        },
+        "CollaborationFolder": {
+          "mcp_equivalent": "FOLDER",
+          "note": "[ICP-21.4] Legacy name for folders in knowledge centers",
+          "observedInExport": true
+        }
+      },
+      "mcp_status": "LEGACY NAMES — MCP uses UPPER_SNAKE_CASE with explicit multiple parameter"
+    },
+    "recordType.layout": {
+      "field": "layout (ICP extra.layout)",
+      "parent": "Record Type (ICP export)",
+      "description": "The visual layout style of the record list. Not directly exposed by MCP getRecordType but visible in the ICP export.",
+      "values": {
+        "GRID": {
+          "definition": "Tabular grid layout for the record list.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "CARD": {
+          "definition": "Card-based layout for the record list.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "MAP": {
+          "definition": "Map-based layout for the record list.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "FEED": {
+          "definition": "Feed/activity-stream layout.",
+          "source": "[ICP-21.4]",
+          "observedInExport": false
+        }
+      },
+      "mcp_status": "NOT IN MCP as a direct field — the equivalent is determined by which columns/views are configured"
+    },
+    "recordType.source (ICP XML type)": {
+      "field": "source (ICP extra.source)",
+      "parent": "Record Type (ICP export)",
+      "description": "The XML element tag name that defines the record type's data source. The only observed value is RecordsReplica (synced).",
+      "values": {
+        "RecordsReplica": {
+          "definition": "Synced record type backed by a database table replica. Equivalent to MCP sourceType=DATABASE.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "RecordsService": {
+          "definition": "Web service-backed record type. Equivalent to MCP sourceType=WEB_SERVICE.",
+          "source": "[ICP-21.4]",
+          "observedInExport": false
+        },
+        "RecordsProcess": {
+          "definition": "Process model-backed record type. Equivalent to MCP sourceType=PROCESS.",
+          "source": "[ICP-21.4]",
+          "observedInExport": false
+        }
+      },
+      "mcp_status": "DIFFERENT NAMING — MCP uses sourceType field with values DATABASE|WEB_SERVICE|PROCESS|SALESFORCE"
+    },
+    "integration.type (ICP XML)": {
+      "field": "integrationType",
+      "parent": "Integration (ICP export)",
+      "description": "ICP export includes the full integration type ID with operation suffix and version. MCP separates these into connectedSystemUuid + operationId.",
+      "observed_values": {
+        "system.http": {
+          "definition": "Standard HTTP integration. MCP operationId equivalent.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "plugin.[com.appian.ps.aws.s3.cst].[AWSS3ConnectedSystemTemplate].[AWSS3UploadFileIntegrationTemplate].WRITE@2": {
+          "definition": "AWS S3 upload integration with WRITE operation, version 2. MCP would report connectedSystemUuid pointing to the S3 connected system + operationId.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        }
+      },
+      "mcp_status": "DIFFERENT STRUCTURE — ICP embeds full type path; MCP separates type, operation, and connected system"
+    },
+    "integration.isWrite": {
+      "field": "isWrite",
+      "parent": "Integration (ICP export)",
+      "description": "Boolean flag indicating whether the integration modifies data. Equivalent to MCP properties.usage.",
+      "values": {
+        "true": {
+          "definition": "MODIFY usage — writes data, must be called as smart service",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "false": {
+          "definition": "QUERY usage — read-only, can be used in any expression",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        }
+      },
+      "mcp_status": "DIFFERENT REPRESENTATION — MCP uses properties.usage: QUERY|MODIFY"
+    },
+    "site.page.targetType": {
+      "field": "targetType",
+      "parent": "Site pages (ICP export)",
+      "description": "The XML namespace-qualified type of a site page's target. More granular than MCP page type enum.",
+      "values": {
+        "a:ContentFreeformRule": {
+          "definition": "Points to an interface (freeform rule). Equivalent to MCP page type INTERFACE.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "a:RecordType": {
+          "definition": "Points to a record type. Equivalent to MCP page type RECORD_LIST.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        }
+      },
+      "mcp_status": "DIFFERENT NAMING — MCP uses page type enum: INTERFACE|RECORD_LIST|ACTION"
+    },
+    "connectedSystem.authType": {
+      "field": "authType",
+      "parent": "Connected System (ICP export)",
+      "description": "The authentication type configured on a connected system. Partially visible in MCP as properties.authType.",
+      "observed_values": {
+        "None": {
+          "definition": "No authentication (public endpoint).",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "CSTF Auth": {
+          "definition": "Connected system type framework authentication (plugin-managed).",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        }
+      },
+      "mcp_status": "PARTIALLY IN MCP — visible in properties.authType value but no allowedValues enum documented; values depend on the connected system type"
+    },
+    "processModel.pvType (ICP XML)": {
+      "field": "type (process variables)",
+      "parent": "Process Model process variables (ICP export)",
+      "description": "ICP export uses XML namespace-qualified types for process variables. MCP uses plain Appian type names.",
+      "observed_mappings": {
+        "xsd:string": {
+          "mcp_equivalent": "Text",
+          "note": "[ICP-21.4] XML Schema string",
+          "observedInExport": true
+        },
+        "xsd:int": {
+          "mcp_equivalent": "Number (Integer)",
+          "note": "[ICP-21.4] XML Schema integer",
+          "observedInExport": true
+        },
+        "xsd:boolean": {
+          "mcp_equivalent": "Boolean",
+          "note": "[ICP-21.4] XML Schema boolean",
+          "observedInExport": true
+        },
+        "a:IntegrationError": {
+          "mcp_equivalent": "IntegrationError (structured type)",
+          "note": "[ICP-21.4] Appian namespace structured error type",
+          "observedInExport": true
+        },
+        "n1:ICP_ClaimDetails": {
+          "mcp_equivalent": "CDT type reference",
+          "note": "[ICP-21.4] Custom data type (n1 = CDT namespace)",
+          "observedInExport": true
+        }
+      },
+      "mcp_status": "DIFFERENT NAMING — MCP uses Appian type names; ICP uses XSD + namespace-qualified CDT references"
+    },
+    "processModel.archiveAction": {
+      "field": "cleanup-action",
+      "parent": "Process Model (ICP export)",
+      "description": "Process model archive/cleanup action. Controls what happens to completed process instances.",
+      "values": {
+        "0": {
+          "definition": "Keep all process instances indefinitely.",
+          "note": "[ICP-21.4] No auto-cleanup",
+          "observedInExport": true
+        },
+        "1": {
+          "definition": "Archive after delay, keep indefinitely.",
+          "note": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "2": {
+          "definition": "Archive then delete after delays.",
+          "note": "[ICP-21.4] Observed in ICP PM with auto-archive-delay=7 and auto-delete-delay=7 days",
+          "observedInExport": true
+        },
+        "3": {
+          "definition": "Delete after delay without archiving.",
+          "note": "[ICP-21.4]",
+          "observedInExport": true
+        }
+      },
+      "mcp_status": "NOT IN MCP — getProcessModel does not expose archive/cleanup configuration"
+    },
+    "dataStore.dataSourceKey": {
+      "field": "dataSourceKey",
+      "parent": "Data Store (ICP export)",
+      "description": "The JNDI data source key for the data store. In MCP, this is dataSourceName (UUID-key format in modern Appian, JNDI key in legacy).",
+      "observed_value": "jdbc/Appian",
+      "mcp_status": "DIFFERENT FORMAT — ICP uses JNDI keys (jdbc/Appian); MCP uses UUID-like keys"
+    },
+    "application.extra.published": {
+      "field": "published",
+      "parent": "Application (ICP export)",
+      "description": "Whether the application was published. MCP applications don't have a publish concept (only portals do).",
+      "observed_value": "false",
+      "mcp_status": "NOT IN MCP — applications don't have a publish concept in modern Appian"
+    },
+    "roleModel.inherit": {
+      "field": "inherit",
+      "parent": "Object roles (ICP export)",
+      "description": "Whether a role on an individual object inherits its membership. MCP getObjectSecurity reports this as inheritedGroupUuids per role.",
+      "values": {
+        "true": {
+          "definition": "Role inherits groups from parent folder.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "false": {
+          "definition": "Role is explicitly set, does not inherit.",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        },
+        "null": {
+          "definition": "Not applicable (e.g., process model roles which don't inherit).",
+          "source": "[ICP-21.4]",
+          "observedInExport": true
+        }
+      },
+      "mcp_status": "DIFFERENT REPRESENTATION — MCP reports inheritedGroupUuids per role instead of a boolean flag"
+    }
+  },
+  "_summary": {
+    "enums_found_only_in_ICP": [
+      "group.memberPolicy (MEMBERPOLICY_CLOSED|MEMBERPOLICY_OPEN)",
+      "group.viewingPolicy (VIEWINGPOLICY_LOW|VIEWINGPOLICY_HIGH)",
+      "recordType.layout (GRID|CARD|MAP|FEED)",
+      "processModel.archiveAction (0-3)",
+      "processModel.pvType (XSD types)",
+      "integration.isWrite (true|false boolean)",
+      "application.extra.published (true|false)",
+      "roleModel.inherit (true|false|null per role)"
+    ],
+    "naming_differences_ICP_vs_MCP": [
+      "constant types: PascalCase/lowercase + '?list' suffix (ICP) vs UPPER_SNAKE_CASE with multiple param (MCP)",
+      "process model roles: UPPER_SNAKE (ICP) vs lowercase (MCP)",
+      "record type sources: RecordsReplica/RecordsService (ICP) vs DATABASE/WEB_SERVICE (MCP)",
+      "site page targets: XML namespace types (ICP) vs INTERFACE/RECORD_LIST/ACTION enum (MCP)",
+      "process variable types: XSD namespace (ICP) vs Appian type names (MCP)",
+      "data source keys: JNDI strings (ICP) vs UUID-like keys (modern MCP)"
+    ],
+    "migration_notes": [
+      "The ICP naming conventions are from Appian 21.4. Modern Appian (26.x) uses the MCP conventions.",
+      "When migrating from 21.4 to 26.x, constant types need renaming and the '?list' suffix becomes multiple=true.",
+      "group.memberPolicy and viewingPolicy may need migration if the target Appian version has different defaults.",
+      "archive/cleanup actions are configuration values that don't have MCP equivalents — check target environment settings."
+    ]
+  },
+  "_verified": {
+    "against": "testing/ICP/export/app (literal text search)",
+    "found": 48,
+    "notFound": 5,
+    "notFoundList": [
+      "group.memberPolicy.MEMBERPOLICY_OPEN",
+      "group.viewingPolicy.VIEWINGPOLICY_HIGH",
+      "recordType.layout.FEED",
+      "recordType.source (ICP XML type).RecordsService",
+      "recordType.source (ICP XML type).RecordsProcess"
+    ],
+    "meaning": "observedInExport=false: the value is not present in this export. It may still exist in Appian 21.4; keep it as legacy, not as observed."
+  }
+}

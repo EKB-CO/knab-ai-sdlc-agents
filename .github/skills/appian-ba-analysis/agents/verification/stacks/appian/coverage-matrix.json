@@ -1,0 +1,418 @@
+{
+ "_generated": "by a script from docs/story-coverage-matrices.xlsx, sheet \"Appian (15 apps)\" and the Appian column of the summary sheet. Do not edit by hand; regenerate after the workbook changes.",
+ "stack": "appian",
+ "storyTypes": {
+  "A": "Capability",
+  "B": "Behavior",
+  "C": "Data",
+  "D": "Integration"
+ },
+ "levels": [
+  "FULL",
+  "PARTIAL",
+  "GAP",
+  "NOT NEEDED"
+ ],
+ "levelCounts": {
+  "FULL": 13,
+  "PARTIAL": 24,
+  "GAP": 2,
+  "NOT NEEDED": 17
+ },
+ "matrix": [
+  {
+   "number": "1",
+   "section": "1. User Story (who, what, why, business value)",
+   "coverage": {
+    "A": {
+     "level": "FULL",
+     "note": "Carries user story statement, role from inventory persona, and business value from journey outcome. Primary place."
+    },
+    "B": {
+     "level": "FULL",
+     "note": "Restates actor and objective for a specific task or trigger. Gives granular detail."
+    },
+    "C": {
+     "level": "PARTIAL",
+     "note": "States who reads/writes data but lacks a user story with business value. Add one sentence linking data to persona and purpose."
+    },
+    "D": {
+     "level": "PARTIAL",
+     "note": "System-role only. Actor not stated. Add line: Business context: used by [story ID] for [persona] to [purpose]."
+    }
+   },
+   "otherType": ""
+  },
+  {
+   "number": "2",
+   "section": "2. API Endpoints (method, path, purpose, who calls them)",
+   "coverage": {
+    "A": {
+     "level": "GAP",
+     "note": "Appian has no explicit endpoint layer. Endpoints inferred from entry points (start forms, record actions, tasks, web APIs). Add Endpoint contract section listing method, path, purpose, consumer."
+    },
+    "B": {
+     "level": "NOT NEEDED",
+     "note": "Endpoint definition belongs in capability stories. Behavior describes what each endpoint does internally."
+    },
+    "C": {
+     "level": "NOT NEEDED",
+     "note": "Data access endpoints (record queries) are internal, not external API contracts."
+    },
+    "D": {
+     "level": "PARTIAL",
+     "note": "Covers counterpart endpoints. If Appian app has web APIs other systems call, those belong here as inbound endpoints."
+    }
+   },
+   "otherType": ""
+  },
+  {
+   "number": "3",
+   "section": "3. Service Definition (name, responsibility, sync/async, service dependencies)",
+   "coverage": {
+    "A": {
+     "level": "GAP",
+     "note": "No service layer in Appian. Target service decomposition is a design decision. Add Service definition: name, responsibility, sync/async, consumers, service dependencies."
+    },
+    "B": {
+     "level": "NOT NEEDED",
+     "note": "Service boundaries belong at capability level."
+    },
+    "C": {
+     "level": "NOT NEEDED",
+     "note": "Data stories define structure, not service boundaries."
+    },
+    "D": {
+     "level": "NOT NEEDED",
+     "note": "Integration stories define adapters, not application services."
+    }
+   },
+   "otherType": ""
+  },
+  {
+   "number": "4",
+   "section": "4. Input Requirements (fields, types, required/optional, source, allowed values)",
+   "coverage": {
+    "A": {
+     "level": "NOT NEEDED",
+     "note": "Capability stories are business-facing — no field-level detail. By design."
+    },
+    "B": {
+     "level": "FULL",
+     "note": "UI fidelity: every form field with label, type, required/optional, default, placeholder, help text, visibility (showWhen with BR), validation. Source: SAIL from MCP."
+    },
+    "C": {
+     "level": "PARTIAL",
+     "note": "Defines columns with types, nullability, keys. Missing: caller-supplied vs system-generated fields. Add write-contract note."
+    },
+    "D": {
+     "level": "FULL",
+     "note": "Fields sent to counterpart, types, source (process var, constant, user input). Request structure (JSON body, query params)."
+    }
+   },
+   "otherType": ""
+  },
+  {
+   "number": "5",
+   "section": "5. Processing Requirements (steps, validations, calculations, order, transactions)",
+   "coverage": {
+    "A": {
+     "level": "NOT NEEDED",
+     "note": "Capability stories give high-level flow, not processing. By design."
+    },
+    "B": {
+     "level": "FULL",
+     "note": "Step-by-step Behavior. Conditions: validations, calculations, order of ops, parallel branches, transactions, error paths. Source: process model nodes, SAIL logic."
+    },
+    "C": {
+     "level": "NOT NEEDED",
+     "note": "Data stories define what is stored, not how processing works."
+    },
+    "D": {
+     "level": "PARTIAL",
+     "note": "Describes call sequence but not transaction scope. Add: Processing context: runs inside [story ID]. On failure: [pauses/continues/rolls back]."
+    }
+   },
+   "otherType": ""
+  },
+  {
+   "number": "6",
+   "section": "6. Data Format and Structure (field naming, date/time, currency, nesting, encoding)",
+   "coverage": {
+    "A": {
+     "level": "NOT NEEDED",
+     "note": "Format conventions belong in data and integration stories."
+    },
+    "B": {
+     "level": "NOT NEEDED",
+     "note": "UI-level fields described, not data format conventions."
+    },
+    "C": {
+     "level": "FULL",
+     "note": "Every column with type as in source (VARCHAR length, INTEGER, TIMESTAMP). Add explicit format: date format, number format, enum storage (code vs label)."
+    },
+    "D": {
+     "level": "PARTIAL",
+     "note": "Counterpart request/response format (JSON, XML). Add: naming convention (camelCase vs snake_case), date format, encoding requirements."
+    }
+   },
+   "otherType": ""
+  },
+  {
+   "number": "7",
+   "section": "7. Output Requirements (response, pagination, sorting, filtering, success/error)",
+   "coverage": {
+    "A": {
+     "level": "PARTIAL",
+     "note": "Missing endpoint contract section. Add response templates: success shape, error shape, status codes."
+    },
+    "B": {
+     "level": "PARTIAL",
+     "note": "What user sees after action and task outcomes. List views with pagination/sorting deferred to data stories — intentional split."
+    },
+    "C": {
+     "level": "FULL",
+     "note": "List views (columns, sort, page size, search, filters, export). Summary/detail views (sections, fields, related grids). Record actions with visibility."
+    },
+    "D": {
+     "level": "FULL",
+     "note": "Expected counterpart response: fields, types, what system does with each. Error responses where source has them."
+    }
+   },
+   "otherType": ""
+  },
+  {
+   "number": "8",
+   "section": "8. Business Logic and Rules (conditions, calculations, limits, thresholds, exceptions)",
+   "coverage": {
+    "A": {
+     "level": "PARTIAL",
+     "note": "References authorization BRs at high level. Calculation/routing rules belong in behavior stories — intentional."
+    },
+    "B": {
+     "level": "FULL",
+     "note": "Every condition cites source BR IDs with literal values. State models: transitions with trigger, guard, side effect. Calculations in plain language. Source: BR and SM registers."
+    },
+    "C": {
+     "level": "PARTIAL",
+     "note": "Data-constraint BRs: value limits, uniqueness, FK relationships with update behavior, overloaded columns. Add subsection listing every data-constraint BR for this record type."
+    },
+    "D": {
+     "level": "PARTIAL",
+     "note": "Integration-rule BRs: what data is sent, trigger, result handling. Routing/decision rules belong in behavior stories."
+    }
+   },
+   "otherType": ""
+  },
+  {
+   "number": "9",
+   "section": "9. Business Scenarios (happy path, alternatives, validation failures, edge cases)",
+   "coverage": {
+    "A": {
+     "level": "PARTIAL",
+     "note": "Journey alternative paths at high level. Full detail in behavior stories — intentional."
+    },
+    "B": {
+     "level": "FULL",
+     "note": "Each condition covers one scenario: happy path, rejection, cancellation, timeout, concurrent writes. TB-xxx referenced. EP-xxx flags concurrency/timing risks."
+    },
+    "C": {
+     "level": "NOT NEEDED",
+     "note": "Data is structural — data has no scenarios. Scenarios belong in behavior stories."
+    },
+    "D": {
+     "level": "PARTIAL",
+     "note": "Counterpart failure scenarios where source has info. Add Failure scenarios: counterpart unavailable, timeout, error, unexpected data."
+    }
+   },
+   "otherType": ""
+  },
+  {
+   "number": "10",
+   "section": "10. Error Handling (validation, business, technical errors, codes, retry, rollback)",
+   "coverage": {
+    "A": {
+     "level": "NOT NEEDED",
+     "note": "Error handling detail belongs in behavior and integration stories."
+    },
+    "B": {
+     "level": "FULL",
+     "note": "Validation errors (SAIL messages), business errors (rejection paths, status blocking), process errors (PauseOnError, alerts, cleanup/archive). LD-xxx = known gaps preserved as-is."
+    },
+    "C": {
+     "level": "NOT NEEDED",
+     "note": "Data stories define constraints, not what errors occur on violation."
+    },
+    "D": {
+     "level": "PARTIAL",
+     "note": "Counterpart error handling as-is. Many Appian integrations have none — state honestly. Add: timeout, retry config, failure behavior. Often NOT IN SOURCE."
+    }
+   },
+   "otherType": ""
+  },
+  {
+   "number": "11",
+   "section": "11. Dependencies and Integrations (other services, external APIs, timeouts, auth)",
+   "coverage": {
+    "A": {
+     "level": "PARTIAL",
+     "note": "Lists external dependencies at high level. Cross-reference to integration story IDs. Add which dependencies must exist before this capability."
+    },
+    "B": {
+     "level": "NOT NEEDED",
+     "note": "References integration story IDs in Dependencies; does not repeat detail. Avoids duplication."
+    },
+    "C": {
+     "level": "PARTIAL",
+     "note": "Couplings (CP-xxx): shared data contracts where one object writes a table and others read it. Important for hidden dependencies."
+    },
+    "D": {
+     "level": "FULL",
+     "note": "Primary purpose. Covers: counterpart name, direction, protocol, HTTP method/URL pattern, auth type, timeout, error handling, request/response structure, env config, connected system."
+    }
+   },
+   "otherType": ""
+  },
+  {
+   "number": "12",
+   "section": "12. Security and Authorization (roles, record-level, field-level, sensitive data)",
+   "coverage": {
+    "A": {
+     "level": "PARTIAL",
+     "note": "Who can access at high level. Authorization BRs should appear in Conditions. Coordinator produces security appendix: full role matrix + group-to-role mapping."
+    },
+    "B": {
+     "level": "PARTIAL",
+     "note": "Task assignment rules, reassignment, UI visibility (showWhen with BR), entry point triggers. Run-as rights as conditions."
+    },
+    "C": {
+     "level": "PARTIAL",
+     "note": "Record-level security (group -> Viewer/Editor/Admin), field-level security (hidden/read-only per group), PII flags. RULES-based with BR id."
+    },
+    "D": {
+     "level": "NOT NEEDED",
+     "note": "Auth to counterpart is stated, but who triggers integration belongs in calling behavior story. Reference that storys security conditions."
+    }
+   },
+   "otherType": ""
+  },
+  {
+   "number": "13",
+   "section": "13. Non-Functional Requirements (performance, concurrency, idempotency, audit, logging)",
+   "coverage": {
+    "A": {
+     "level": "NOT NEEDED",
+     "note": "NFRs rarely documented in source code. Not fixable at capability story level."
+    },
+    "B": {
+     "level": "PARTIAL",
+     "note": "What exists: EP register for concurrency/idempotency, audit columns (createdBy/On, modifiedBy/On), cleanup/archive. Missing: SLA targets, throughput, logging, retention."
+    },
+    "C": {
+     "level": "NOT NEEDED",
+     "note": "NFRs not derivable from database schemas."
+    },
+    "D": {
+     "level": "PARTIAL",
+     "note": "Timeout config where source has it. Often NOT IN SOURCE. Add: timeout, retry, rate limiting on counterpart side."
+    }
+   },
+   "otherType": "Consider: NFR Appendix — a cross-cutting register (not a story type) listing captured and missing NFRs. Architect fills the gaps."
+  },
+  {
+   "number": "14",
+   "section": "14. Acceptance Criteria (measurable, testable, Given-When-Then)",
+   "coverage": {
+    "A": {
+     "level": "PARTIAL",
+     "note": "References test basis at high level. Detailed criteria in behavior stories."
+    },
+    "B": {
+     "level": "FULL",
+     "note": "Conditions of satisfaction are verifiable, measurable, one per line, each referencing TB-xxx. Handoff to QA. GWT format deliberately not produced — QA owns that."
+    },
+    "C": {
+     "level": "PARTIAL",
+     "note": "Conditions testable but do not always reference TB ids. Add TB references where test basis items exist."
+    },
+    "D": {
+     "level": "PARTIAL",
+     "note": "Conditions testable but do not always reference TB ids. Add TB references where test basis items exist."
+    }
+   },
+   "otherType": ""
+  }
+ ],
+ "summary": [
+  {
+   "number": "1",
+   "section": "1. User Story (who, what, why, business value)",
+   "appian": "FULL. Personas and journeys from inventory give strong coverage. Minor: data/integration stories lack one-sentence business-purpose line."
+  },
+  {
+   "number": "2",
+   "section": "2. API Endpoints (method, path, purpose, who calls them)",
+   "appian": "PARTIAL. Main gap: no explicit endpoint layer. Endpoints inferred from entry points. Fix: add Endpoint contract section to Type A."
+  },
+  {
+   "number": "3",
+   "section": "3. Service Definition (name, responsibility, sync/async, service dependencies)",
+   "appian": "PARTIAL. Main gap: no service layer concept. Target decomposition is a design decision. Fix: add Service definition section to Type A."
+  },
+  {
+   "number": "4",
+   "section": "4. Input Requirements (fields, types, required/optional, source, allowed values)",
+   "appian": "FULL. SAIL fields in Type B, DB columns in Type C, integration requests in Type D. Minor: Type C lacks write-contract note."
+  },
+  {
+   "number": "5",
+   "section": "5. Processing Requirements (steps, validations, calculations, order, transactions)",
+   "appian": "FULL. Process model nodes and SAIL logic = step-by-step. Strong coverage from inventory."
+  },
+  {
+   "number": "6",
+   "section": "6. Data Format and Structure (field naming, date/time, currency, nesting, encoding)",
+   "appian": "FULL. Data stories carry field/type tables from record type and data model registers. Add explicit format conventions to Type C."
+  },
+  {
+   "number": "7",
+   "section": "7. Output Requirements (response, pagination, sorting, filtering, success/error)",
+   "appian": "PARTIAL. Response shapes implicit in SAIL and process outputs. Fix: add response templates to endpoint definitions in Type A."
+  },
+  {
+   "number": "8",
+   "section": "8. Business Logic and Rules (conditions, calculations, limits, thresholds, exceptions)",
+   "appian": "FULL. BR register is a strong unique advantage. Every rule cataloged with statement, type, values, evidence. Strongest traceability of all stacks."
+  },
+  {
+   "number": "9",
+   "section": "9. Business Scenarios (happy path, alternatives, validation failures, edge cases)",
+   "appian": "FULL. TB register catalogs scenarios with preconditions, inputs, expected results. Test basis referenced in every condition. Strongest coverage."
+  },
+  {
+   "number": "10",
+   "section": "10. Error Handling (validation, business, technical errors, codes, retry, rollback)",
+   "appian": "FULL. Process error handling from inventory (PauseOnError, alerts, cleanup). Integration errors as-is. Key: Appian often has absent handling — captured honestly."
+  },
+  {
+   "number": "11",
+   "section": "11. Dependencies and Integrations (other services, external APIs, timeouts, auth)",
+   "appian": "PARTIAL. Connected systems often unreadable (HTTP 403) — auth, URL, timeout UNKNOWN. Captured via Q-031 but gap remains. Fix: maintain integration unknowns register."
+  },
+  {
+   "number": "12",
+   "section": "12. Security and Authorization (roles, record-level, field-level, sensitive data)",
+   "appian": "PARTIAL. Groups often unreadable (empty role lists). Security reconstructed from BRs and usage. Fix: security unknowns register + role matrix appendix."
+  },
+  {
+   "number": "13",
+   "section": "13. Non-Functional Requirements (performance, concurrency, idempotency, audit, logging)",
+   "appian": "GAP. NFRs not documented in any source. Captured: EP register, timeout config, audit columns. Missing: SLA targets, logging strategy, retention. Universal gap — not fixable with story type. Fix: NFR appendix in coverage report. Architect fills gaps."
+  },
+  {
+   "number": "14",
+   "section": "14. Acceptance Criteria (measurable, testable, Given-When-Then)",
+   "appian": "PARTIAL. Conditions of satisfaction with TB refs in Type B. GWT deferred to QA. Gap: Type C/D lack TB refs. Fix: add TB refs to data/integration conditions."
+  }
+ ]
+}

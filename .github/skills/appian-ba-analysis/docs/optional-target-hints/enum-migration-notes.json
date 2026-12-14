@@ -1,0 +1,99 @@
+{
+ "_description": "Per-enum-value and per-tool migration remarks that were attached to Appian reference data. They assume a Java/JPA target stack and are OPTIONAL: nothing in the core dictionary, registry or tool spec depends on them. Keys are the original JSON paths in docs/mcp/research/<file>.",
+ "items": [
+  {
+   "file": "mcp-enums.json",
+   "path": "/enums/recordType.sourceType/values/DATABASE/migration_note",
+   "key": "migration_note",
+   "value": "Maps to JPA entity backed by a SQL table."
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/enums/recordType.sourceType/values/WEB_SERVICE/migration_note",
+   "key": "migration_note",
+   "value": "Maps to a REST client calling the same or a replacement service."
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/enums/recordType.sourceType/values/PROCESS/migration_note",
+   "key": "migration_note",
+   "value": "Maps to a service layer that replicates the process model's data logic."
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/enums/recordType.sourceType/values/SALESFORCE/migration_note",
+   "key": "migration_note",
+   "value": "Maps to a Salesforce SDK/API client replacement."
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/_summary/key_for_migration",
+   "key": "key_for_migration",
+   "value": [
+    "recordType.sourceType determines the data access pattern for the target Java app",
+    "recordType.field.fieldType → interchangeable_groups define which types share a Java base class",
+    "integration.properties.httpMethod + usage determine REST client method signatures",
+    "processModel.node.category + assignment define the execution model (sync vs async, user vs system)",
+    "constant.type determines what kind of dependency injection pattern to use in Java"
+   ]
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/description",
+   "key": "description",
+   "value": "Maps the same underlying type across all naming systems. Use this for migration code generation.",
+   "replacedBy": "Maps the same underlying type across all naming systems."
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/scalar_builtin/description",
+   "key": "description",
+   "value": "Single-value Appian types. Each maps to a simple Java parameter type. All support multiple=true for list-of-type inputs.",
+   "replacedBy": "Single-value Appian types. All support multiple=true for list-of-type inputs."
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/structured_reference/description",
+   "key": "description",
+   "value": "References to complex object types — record types and custom data types. The input receives the full object with all its fields. In Java migration, these become entity/DTO parameters.",
+   "replacedBy": "References to complex object types: record types and custom data types. The input receives the full object with all its fields."
+  },
+  {
+   "file": "mcp-reference-data.json",
+   "path": "/referenceTools/listConnectedSystemTypes/migration_implications",
+   "key": "migration_implications",
+   "value": "Each connected system type represents an external dependency. Database types map to SQL/JPA targets. HTTP/OpenAPI types map to REST client generation. Plugin types (SharePoint, Salesforce, etc.) need dedicated migration paths or replacement strategies."
+  },
+  {
+   "file": "mcp-reference-data.json",
+   "path": "/referenceTools/getConnectedSystemType/migration_implications",
+   "key": "migration_implications",
+   "value": "Operations define the integration surface. httpCall means REST client generation. Database operations mean DAO/entity generation. Plugin-specific operations need analysis per vendor."
+  },
+  {
+   "file": "mcp-reference-data.json",
+   "path": "/referenceTools/listProcessModelNodeTypes/migration_implications",
+   "key": "migration_implications",
+   "value": "Each node type maps to a distinct piece of Java logic: gateways → if/switch, User Input Task → form handler, Call Integration → REST client call, Write Records → JPA repository operations, Send E-Mail → email service, Generate PDF/Docx → document templating, Execute AI Skill → AI service call. Deprecated nodes need uplift during migration."
+  },
+  {
+   "file": "mcp-reference-data.json",
+   "path": "/referenceTools/getProcessModelNodeTypeSchema/migration_implications",
+   "key": "migration_implications",
+   "value": "Input/output schemas define the data contract for each node. In Java migration: inputs → method parameters or request DTOs, outputs → return types or response DTOs. The schema tells you exactly what data flows through each process step."
+  },
+  {
+   "file": "mcp-reference-data.json",
+   "path": "/referenceTools/listApplicationObjects/migration_implications",
+   "key": "migration_implications",
+   "value": "Primary discovery entry point. One call per application returns the complete object inventory. Use it first to size the application, then dive deeper with type-specific tools."
+  },
+  {
+   "file": "validation-notes.json",
+   "path": "/findings/IMPORTANT_CLARIFICATIONS/folderType security implication",
+   "key": "folderType security implication",
+   "value": "This is critical for migration because Java security models usually inherit by default.",
+   "replacedBy": "This matters for any target whose security model inherits by default."
+  }
+ ]
+}

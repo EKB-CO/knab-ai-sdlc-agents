@@ -1,0 +1,353 @@
+{
+ "_description": "Appian type -> Java type hints removed from the technology-neutral core files. OPTIONAL: use only if the chosen target stack is Java. Keys are original JSON paths.",
+ "items": [
+  {
+   "file": "mcp-enums.json",
+   "path": "/enums/recordType.field.fieldType/values/TEXT/java_type",
+   "key": "java_type",
+   "value": "String"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/enums/recordType.field.fieldType/values/EXTRA_LONG_TEXT/java_type",
+   "key": "java_type",
+   "value": "String"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/enums/recordType.field.fieldType/values/NUMBER/java_type",
+   "key": "java_type",
+   "value": "BigDecimal"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/enums/recordType.field.fieldType/values/INTEGER/java_type",
+   "key": "java_type",
+   "value": "Integer"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/enums/recordType.field.fieldType/values/DECIMAL/java_type",
+   "key": "java_type",
+   "value": "BigDecimal"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/enums/recordType.field.fieldType/values/DATE/java_type",
+   "key": "java_type",
+   "value": "LocalDate"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/enums/recordType.field.fieldType/values/DATETIME/java_type",
+   "key": "java_type",
+   "value": "LocalDateTime"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/enums/recordType.field.fieldType/values/TIME/java_type",
+   "key": "java_type",
+   "value": "LocalTime"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/enums/recordType.field.fieldType/values/BOOLEAN/java_type",
+   "key": "java_type",
+   "value": "Boolean"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/enums/recordType.field.fieldType/values/USER/java_type",
+   "key": "java_type",
+   "value": "String (username reference)"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/enums/recordType.field.fieldType/values/GROUP/java_type",
+   "key": "java_type",
+   "value": "Integer (group ID reference)"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/enums/recordType.field.fieldType/values/DOCUMENT/java_type",
+   "key": "java_type",
+   "value": "Integer (document ID reference)"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/enums/recordType.field.fieldType/values/FOLDER/java_type",
+   "key": "java_type",
+   "value": "Integer (folder ID reference)"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/enums/recordType.field.fieldType/values/ENCRYPTED_TEXT/java_type",
+   "key": "java_type",
+   "value": "String (encrypted)"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/contexts[0]/javaMapping",
+   "key": "javaMapping",
+   "value": "String, Integer, BigDecimal, Boolean, LocalDate, LocalDateTime, LocalTime, String, String, Integer, Integer, String, Map, String, URI"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/contexts[1]/javaMapping",
+   "key": "javaMapping",
+   "value": "String, Integer, BigDecimal, Boolean, LocalDate, LocalDateTime, LocalTime, String, Integer, Integer, Integer, String, BigDecimal"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[0]/javaType",
+   "key": "javaType",
+   "value": "String"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[1]/javaType",
+   "key": "javaType",
+   "value": "Integer"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[2]/javaType",
+   "key": "javaType",
+   "value": "BigDecimal"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[3]/javaType",
+   "key": "javaType",
+   "value": "Boolean"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[4]/javaType",
+   "key": "javaType",
+   "value": "LocalDate"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[5]/javaType",
+   "key": "javaType",
+   "value": "LocalDateTime"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[6]/javaType",
+   "key": "javaType",
+   "value": "LocalTime"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[7]/javaType",
+   "key": "javaType",
+   "value": "String (username)"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[8]/javaType",
+   "key": "javaType",
+   "value": "String (UUID)"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[9]/javaType",
+   "key": "javaType",
+   "value": "Integer (doc ID)"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[10]/javaType",
+   "key": "javaType",
+   "value": "Integer (folder ID)"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[11]/javaType",
+   "key": "javaType",
+   "value": "String"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[12]/javaType",
+   "key": "javaType",
+   "value": "BigDecimal"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[13]/javaType",
+   "key": "javaType",
+   "value": "String (encrypted)"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[14]/javaType",
+   "key": "javaType",
+   "value": "Map<String,Object>"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[15]/javaType",
+   "key": "javaType",
+   "value": "String (masked)"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[16]/javaType",
+   "key": "javaType",
+   "value": "java.net.URI"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[17]/javaType",
+   "key": "javaType",
+   "value": "String (email)"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[18]/javaType",
+   "key": "javaType",
+   "value": "String"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[19]/javaType",
+   "key": "javaType",
+   "value": "String"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[20]/javaType",
+   "key": "javaType",
+   "value": "String (UUID)"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[21]/javaType",
+   "key": "javaType",
+   "value": "JPA @Entity"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[22]/javaType",
+   "key": "javaType",
+   "value": "String (UUID)"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[23]/javaType",
+   "key": "javaType",
+   "value": "String (UUID)"
+  },
+  {
+   "file": "mcp-enums.json",
+   "path": "/typeNamingSystems/typeCrosswalk/types[24]/javaType",
+   "key": "javaType",
+   "value": "String (UUID)"
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/scalar_builtin/types[0]/java_type",
+   "key": "java_type",
+   "value": "String"
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/scalar_builtin/types[1]/java_type",
+   "key": "java_type",
+   "value": "Integer"
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/scalar_builtin/types[2]/java_type",
+   "key": "java_type",
+   "value": "BigDecimal"
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/scalar_builtin/types[3]/java_type",
+   "key": "java_type",
+   "value": "Boolean"
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/scalar_builtin/types[4]/java_type",
+   "key": "java_type",
+   "value": "LocalDate"
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/scalar_builtin/types[5]/java_type",
+   "key": "java_type",
+   "value": "LocalDateTime"
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/scalar_builtin/types[6]/java_type",
+   "key": "java_type",
+   "value": "LocalTime"
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/scalar_builtin/types[7]/java_type",
+   "key": "java_type",
+   "value": "String (username)"
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/scalar_builtin/types[8]/java_type",
+   "key": "java_type",
+   "value": "String (group UUID)"
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/scalar_builtin/types[9]/java_type",
+   "key": "java_type",
+   "value": "Integer (doc ID)"
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/scalar_builtin/types[10]/java_type",
+   "key": "java_type",
+   "value": "Integer (folder ID)"
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/scalar_builtin/types[11]/java_type",
+   "key": "java_type",
+   "value": "String (encrypted)"
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/scalar_builtin/types[12]/java_type",
+   "key": "java_type",
+   "value": "Map<String,Object>"
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/scalar_builtin/types[13]/java_type",
+   "key": "java_type",
+   "value": "String (masked)"
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/scalar_builtin/types[14]/java_type",
+   "key": "java_type",
+   "value": "java.net.URI"
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/structured_reference/types[0]/java_target",
+   "key": "java_target",
+   "value": "JPA @Entity class for the record type, or a DTO with the same fields"
+  },
+  {
+   "file": "interface-input-types.json",
+   "path": "/inputTypeCategories/structured_reference/types[1]/java_target",
+   "key": "java_target",
+   "value": "Java POJO/DTO class matching the CDT's XSD definition"
+  }
+ ]
+}

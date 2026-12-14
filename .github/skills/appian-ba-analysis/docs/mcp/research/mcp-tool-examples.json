@@ -1,0 +1,492 @@
+{
+  "_provenance": {
+    "applications": [
+      "NZC (Net Zero Carbon Reporting)",
+      "W0102ER",
+      "W0102OM01"
+    ],
+    "plugin": "DevMCP 26.6.100",
+    "date": "2026-11-21",
+    "status": "observed evidence; real object names below are observed values from the named applications"
+  },
+  "_description": "Concrete request/response examples for Appian DEV MCP tools. Uses real data from Net Zero Carbon Reporting (NZC), W0102ER, and W0102OM01 applications. Values from live MCP calls on 2026-11-21.",
+  "_classification_confirmed": true,
+  "_classification": {
+    "discovery": "list* tools return shallow object lists (uuid, name, description). Used for initial inventory sweep.",
+    "analysis": "get* tools return full object detail (fields, relationships, expressions, config). Used after discovery. Single-object focus.",
+    "reference": "list*Type*/get*TypeSchema return type system enumerations. No application context needed. Used for understanding what node types, connected system types, etc. exist in the environment."
+  },
+  "examples": {
+    "discovery": {
+      "listRecordTypes": {
+        "request": {
+          "appUuid": "d207a6c6-7acf-4abe-9b26-575310b760fa",
+          "limit": 2
+        },
+        "response": {
+          "items": [
+            {
+              "uuid": "68b92503-1824-45c4-bfed-aee09bdac2a1",
+              "name": "NZC Utility Bill Submission",
+              "description": "Record for utility bill document submissions",
+              "pluralName": "Utility Bill Submissions"
+            },
+            {
+              "uuid": "d0186906-3bdf-4758-b4d3-f3a26c6d65c5",
+              "name": "NZC Utility Bill Document",
+              "description": "Record for utility bill document processing data",
+              "pluralName": "Utility Bill Documents"
+            }
+          ],
+          "total": 41,
+          "limit": 2,
+          "offset": 0
+        }
+      },
+      "listIntegrations": {
+        "request": {
+          "appUuid": "d207a6c6-7acf-4abe-9b26-575310b760fa",
+          "limit": 2
+        },
+        "response": {
+          "items": [
+            {
+              "uuid": "92b423a5-a65e-4d84-91a2-bc132bb2bf84",
+              "name": "NZC_GetCarbonIntensity",
+              "description": "Given region and date, returns carbon intensity for given parameters",
+              "connectedSystemUuid": "_a-0000e7f8-28f4-8000-9c66-011c48011c48_51669"
+            },
+            {
+              "uuid": "ce121e3f-aa79-4cc3-9c6e-8042f76e6483",
+              "name": "NZC_GetProviderAShipmentData",
+              "description": "Provide dates to receive shipment details from Provider A",
+              "connectedSystemUuid": "_a-0000e7fd-c0e5-8000-9c68-011c48011c48_52094"
+            }
+          ],
+          "total": 13,
+          "limit": 2,
+          "offset": 0
+        }
+      },
+      "listApplications": {
+        "request": {
+          "limit": 5
+        },
+        "response": {
+          "items": [
+            {
+              "uuid": "_a-0000e614-b8b8-8000-b1ad-01ef9001ef90_7080",
+              "name": "AR Appian Retail",
+              "description": "Supports the \"Build Reports from Records\" documentation and the \"Modernize App Design with Records\" training material.",
+              "prefix": "AR",
+              "urlIdentifier": "mATVSA"
+            },
+            {
+              "uuid": "e38b8cbf-c4b2-42f1-a469-5636f9981a1d",
+              "name": "Community Application Assets",
+              "description": "Application containing community application assets.",
+              "prefix": "A_CAA",
+              "urlIdentifier": "JnXCiA"
+            },
+            {
+              "uuid": "SYSTEM_APPLICATIONS_HOME",
+              "name": "Home",
+              "description": "This is the Home Application",
+              "prefix": "",
+              "urlIdentifier": "home"
+            },
+            {
+              "uuid": "6477bedb-4caf-4379-9f5a-df1bc10f3f23",
+              "name": "MyTestApp",
+              "description": "",
+              "prefix": "M",
+              "urlIdentifier": "z48x0A"
+            },
+            {
+              "uuid": "d207a6c6-7acf-4abe-9b26-575310b760fa",
+              "name": "Net Zero Carbon Reporting",
+              "description": "Sample application for reporting on Carbon footprint",
+              "prefix": "NZC",
+              "urlIdentifier": "MfXhUQ"
+            }
+          ],
+          "total": 16,
+          "limit": 5,
+          "offset": 0
+        }
+      }
+    },
+    "analysis": {
+      "getRecordType": {
+        "request": {
+          "uuid": "68b92503-1824-45c4-bfed-aee09bdac2a1"
+        },
+        "response": {
+          "uuid": "68b92503-1824-45c4-bfed-aee09bdac2a1",
+          "name": "NZC Utility Bill Submission",
+          "description": "Record for utility bill document submissions",
+          "pluralName": "Utility Bill Submissions",
+          "typeReference": "{urn:com:appian:recordtype:datatype}68b92503-1824-45c4-bfed-aee09bdac2a1",
+          "sourceType": "DATABASE",
+          "tableName": "nzc_submission",
+          "dataSourceName": "_a-0000ec96-9fd3-8000-9c9b-011c48011c48_46612",
+          "fields": [
+            {
+              "uuid": "ff3b7cdf-d2d3-4f6e-8cae-f75f2d64fa4f",
+              "fieldName": "submissionId",
+              "fieldType": "INTEGER",
+              "displayName": "Submission Id",
+              "isPrimaryKey": true,
+              "isUnique": true,
+              "sourceFieldName": "id",
+              "sourceFieldType": "INTEGER"
+            },
+            {
+              "uuid": "fd3254a1-70b8-4f92-94f9-a9a420a0387c",
+              "fieldName": "submittedBy",
+              "fieldType": "USER",
+              "displayName": "Submitted By",
+              "isPrimaryKey": false,
+              "isUnique": false,
+              "sourceFieldName": "submitted_by",
+              "sourceFieldType": "VARCHAR(255)"
+            },
+            {
+              "uuid": "b389698f-7277-493b-a4d6-5d9ed09ea04b",
+              "fieldName": "documentId",
+              "fieldType": "INTEGER",
+              "isPrimaryKey": false,
+              "isUnique": false,
+              "sourceFieldName": "document_id",
+              "sourceFieldType": "INTEGER"
+            }
+          ],
+          "relationships": [
+            {
+              "updateBehavior": "NON_CASCADING",
+              "relationshipUuid": "35553501-1a04-4b36-883b-921c1afe97dd",
+              "relationshipName": "nzcUtilityBillDocument",
+              "sourceRecordTypeFieldUuid": "ff3b7cdf-d2d3-4f6e-8cae-f75f2d64fa4f",
+              "targetRecordTypeFieldUuid": "ed4cffc8-1a25-4fc8-b32b-2e47a618e42a",
+              "targetRecordTypeUuid": "d0186906-3bdf-4758-b4d3-f3a26c6d65c5",
+              "relationshipType": "ONE_TO_ONE"
+            },
+            {
+              "updateBehavior": "NON_CASCADING",
+              "relationshipUuid": "42948a86-c8e2-4ec5-a92c-a78f6f940548",
+              "relationshipName": "nzcSubmissionStatus",
+              "sourceRecordTypeFieldUuid": "cedeb062-25fe-450a-acd2-e89b15c6ee78",
+              "targetRecordTypeFieldUuid": "0419acb3-1336-4bc7-874c-cc6dcec36032",
+              "targetRecordTypeUuid": "aeac6076-261a-4f7d-a2ed-84453c269eed",
+              "relationshipType": "MANY_TO_ONE"
+            }
+          ],
+          "hasRecordEvents": false,
+          "securityRules": [
+            {
+              "uuid": "4b9891a2-dd98-4e02-8bb9-8cee603c6f07",
+              "isActive": true,
+              "membershipType": "FIELDS",
+              "fieldUuids": [
+                "fd3254a1-70b8-4f92-94f9-a9a420a0387c"
+              ],
+              "conditionOperator": "AND"
+            }
+          ],
+          "titleExpression": "rv!record['recordType!{68b92503-1824-45c4-bfed-aee09bdac2a1}NZC Utility Bill Submission.fields.{fd3254a1-70b8-4f92-94f9-a9a420a0387c}submittedBy']",
+          "hideNewsView": false,
+          "hideRelatedActionsView": false,
+          "listColumns": [],
+          "versionId": "2",
+          "_rest": {
+            "url": "https://de.appian.community/suite/design/..."
+          }
+        }
+      },
+      "getIntegration": {
+        "request": {
+          "uuid": "92b423a5-a65e-4d84-91a2-bc132bb2bf84"
+        },
+        "response": {
+          "uuid": "92b423a5-a65e-4d84-91a2-bc132bb2bf84",
+          "name": "NZC_GetCarbonIntensity",
+          "description": "Given region and date, returns carbon intensity for given parameters",
+          "connectedSystemUuid": "_a-0000e7f8-28f4-8000-9c66-011c48011c48_51669",
+          "operationId": "system.http",
+          "properties": {
+            "useConnectedSystem": true,
+            "inheritBaseUrl": true,
+            "relativePath": "get-carbon-intensity",
+            "httpMethod": "GET",
+            "requestTimeout": 10,
+            "usage": "QUERY",
+            "queryParameters": [
+              {
+                "name": "regionName",
+                "value": "ri!regionName"
+              },
+              {
+                "name": "year",
+                "value": "ri!year"
+              }
+            ],
+            "ignoreEmptyQueryParameters": true,
+            "headers": null,
+            "ignoreEmptyHeaders": true,
+            "responseBodyParsing": "CONVERT_JSON",
+            "convertBase64ToDocument": false,
+            "errorHandling": null,
+            "enableRequestResponseLogging": false
+          },
+          "inputs": [
+            {
+              "name": "regionName",
+              "type": "Text",
+              "multiple": false
+            },
+            {
+              "name": "year",
+              "type": "Number (Integer)",
+              "multiple": false
+            }
+          ],
+          "schema": [
+            {
+              "key": "useConnectedSystem",
+              "label": "Use Connected System",
+              "type": "BOOLEAN",
+              "required": true
+            },
+            {
+              "key": "inheritBaseUrl",
+              "label": "Inherit Base URL",
+              "type": "BOOLEAN"
+            },
+            {
+              "key": "relativePath",
+              "label": "Relative Path",
+              "type": "TEXT"
+            },
+            {
+              "key": "httpMethod",
+              "label": "HTTP Method",
+              "type": "TEXT",
+              "required": true,
+              "allowedValues": [
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE",
+                "HEAD",
+                "OPTIONS",
+                "TRACE"
+              ]
+            },
+            {
+              "key": "usage",
+              "label": "Usage",
+              "type": "TEXT",
+              "required": true,
+              "allowedValues": [
+                "QUERY",
+                "MODIFY"
+              ]
+            },
+            {
+              "key": "responseBodyParsing",
+              "label": "Response Body Parsing",
+              "type": "TEXT",
+              "allowedValues": [
+                "RETURN_RAW",
+                "CONVERT_JSON",
+                "CONVERT_BINARY"
+              ]
+            }
+          ],
+          "versionId": "2",
+          "_rest": {
+            "url": "https://de.appian.community/suite/design/..."
+          }
+        }
+      },
+      "getInterface": {
+        "request": {
+          "uuid": "d7f8ea7d-6430-46e0-aa5a-e1e690e883e0-w0102er"
+        },
+        "response_summary": {
+          "uuid": "d7f8ea7d-6430-46e0-aa5a-e1e690e883e0-w0102er",
+          "name": "W0102ER_CustomerSummary",
+          "description": "The interface used for your record view",
+          "inputs": [
+            {
+              "name": "customer",
+              "type": "{urn:com:appian:recordtype:datatype}f2cbc045-baa0-4ee6-af93-4ed3450d3f0e-w0102er",
+              "multiple": false
+            }
+          ],
+          "expression": "a!headerContentLayout(contents: {a!columnsLayout(columns: {...})}, backgroundColor: \"#fbfbfb\")",
+          "versionId": "1",
+          "_rest": {
+            "url": "https://de.appian.community/suite/design/..."
+          },
+          "note": "Full expression is 10,468 bytes. Use expressionFilePath to write to file instead of inlining."
+        }
+      },
+      "getApplication": {
+        "request": {
+          "appUuid": "d207a6c6-7acf-4abe-9b26-575310b760fa"
+        },
+        "response": "Returns uuid, name, description, prefix, urlIdentifier, and defaultObjects: {administratorsGroupUuid, usersGroupUuid, processModelFolderUuid}"
+      },
+      "getObjectDependents": {
+        "request": {
+          "uuid": "some-uuid"
+        },
+        "response": {
+          "uuid": "some-uuid",
+          "dependents": [
+            {
+              "uuid": "...",
+              "type": "RECORD_TYPE",
+              "name": "DependentRecord",
+              "breadcrumb": "My App > Record Types > DependentRecord"
+            },
+            {
+              "uuid": "...",
+              "type": "APPLICATION",
+              "name": "MyApp",
+              "breadcrumb": "Applications > MyApp"
+            }
+          ],
+          "totalCount": 2
+        }
+      }
+    },
+    "reference": {
+      "listConnectedSystemTypes": {
+        "request": {},
+        "response": {
+          "result": [
+            {
+              "typeId": "system.http",
+              "name": "HTTP",
+              "description": "Connect to any REST API using HTTP"
+            },
+            {
+              "typeId": "plugin.[SharePoint].[SharePoint]",
+              "name": "SharePoint",
+              "description": "Manage documents and folders in your SharePoint instance."
+            },
+            {
+              "typeId": "system.[DataSource].[SqlServerConnectedSystem]",
+              "name": "SQL Server Data Source",
+              "description": "Connect to a SQL Server database..."
+            },
+            {
+              "typeId": "plugin.[Salesforce].[Salesforce]",
+              "name": "Salesforce",
+              "description": "Manage your customer information and interactions..."
+            }
+          ],
+          "totalCount": 33,
+          "note": "Full list truncated for brevity. 33 types in test environment. No pagination — all returned in one call."
+        }
+      },
+      "getConnectedSystemType": {
+        "request": {
+          "typeId": "system.http"
+        },
+        "response": {
+          "typeId": "system.http",
+          "name": "HTTP",
+          "description": "Connect to any REST API using HTTP",
+          "operations": [
+            {
+              "operationId": "httpCall",
+              "name": "HTTP Call",
+              "description": "Make an HTTP request to the connected system"
+            }
+          ]
+        }
+      },
+      "listProcessModelNodeTypes": {
+        "request": {},
+        "response": {
+          "items": [
+            {
+              "type": "core.0",
+              "typeName": "Start Node",
+              "category": "event",
+              "assignment": "UNATTENDED_ONLY"
+            },
+            {
+              "type": "core.1",
+              "typeName": "End Node",
+              "category": "event",
+              "assignment": "UNATTENDED_ONLY"
+            },
+            {
+              "type": "core.2",
+              "typeName": "AND",
+              "category": "gateway",
+              "assignment": "UNATTENDED_ONLY"
+            },
+            {
+              "type": "core.3",
+              "typeName": "OR",
+              "category": "gateway",
+              "assignment": "UNATTENDED_ONLY"
+            },
+            {
+              "type": "core.4",
+              "typeName": "XOR",
+              "category": "gateway",
+              "assignment": "UNATTENDED_ONLY"
+            },
+            {
+              "type": "internal.17",
+              "typeName": "User Input Task",
+              "category": "activity",
+              "assignment": "ATTENDED_ONLY"
+            },
+            {
+              "type": "internal3.integration",
+              "typeName": "Call Integration",
+              "category": "activity",
+              "assignment": "ATTENDED_OR_UNATTENDED"
+            },
+            {
+              "type": "event.timer",
+              "typeName": "Timer",
+              "category": "event",
+              "assignment": "UNATTENDED_ONLY"
+            }
+          ],
+          "totalCount": 178,
+          "note": "Full list truncated. 178 node types in test environment. Some marked deprecated: true."
+        }
+      },
+      "getProcessModelNodeTypeSchema": {
+        "request": {
+          "type": "internal3.integration"
+        },
+        "response": {
+          "type": "internal3.integration",
+          "typeName": "Call Integration",
+          "category": "activity",
+          "assignment": "ATTENDED_OR_UNATTENDED",
+          "inputs": [
+            {
+              "name": "Integration",
+              "type": "Outbound Integration",
+              "required": true,
+              "description": "The selected integration"
+            }
+          ],
+          "outputs": []
+        }
+      }
+    }
+  }
+}

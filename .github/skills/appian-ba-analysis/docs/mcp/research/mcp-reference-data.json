@@ -1,0 +1,464 @@
+{
+  "_provenance": {
+    "applications": [
+      "environment-level reference tools (no application context)"
+    ],
+    "plugin": "DevMCP 26.6.100",
+    "date": "2026-11-21",
+    "status": "observed evidence; real object names below are observed values from the named applications"
+  },
+  "_description": "Reference enumerations from Appian DEV MCP tools. These tools return complete lists of possible values in a type system, independent of any specific application or object. Used for understanding environment capabilities during migration planning.",
+  "_verified_through": "Live MCP calls, 2026-11-21. Environment: de.appian.community, DevMCP plugin 26.6.100.",
+  "referenceTools": {
+    "listConnectedSystemTypes": {
+      "description": "Returns all installed connected system types in the environment. These define what external systems Appian can authenticate to. Each integration references one type via its operationId.",
+      "totalInEnvironment": 33,
+      "sampleTypes": [
+        {
+          "typeId": "system.http",
+          "name": "HTTP",
+          "description": "Connect to any REST API using HTTP"
+        },
+        {
+          "typeId": "system.http.openapi",
+          "name": "OpenAPI",
+          "description": "Import an OpenAPI Specification (formerly known as Swagger) to quickly generate authentication details, base URLs, operations, parameters, and headers for REST API calls. Supports Swagger 2.0 and OpenAPI 2.0 and 3.0."
+        },
+        {
+          "typeId": "plugin.[SharePoint].[SharePoint]",
+          "name": "SharePoint",
+          "description": "Manage documents and folders in your SharePoint instance. For SharePoint Online and SharePoint 365."
+        },
+        {
+          "typeId": "plugin.[DocuSignMultiAuth].[DocuSignConnectedSystem]",
+          "name": "DocuSign",
+          "description": "Creates, manages, and sends eSignatures using DocuSign"
+        },
+        {
+          "typeId": "plugin.[Salesforce].[Salesforce]",
+          "name": "Salesforce",
+          "description": "Manage your customer information and interactions. Find, update, create, or delete records within your Salesforce instance."
+        },
+        {
+          "typeId": "plugin.[Dynamics].[Dynamics]",
+          "name": "Microsoft Dynamics 365",
+          "description": "Manage entities in your Dynamics 365 CRM instance. Supports Dynamics Version 9 and Dynamics 365."
+        },
+        {
+          "typeId": "plugin.[com.appian.openai].[OpenAI]",
+          "name": "OpenAI Connected System",
+          "description": "Plugin for integrating with OpenAI"
+        },
+        {
+          "typeId": "plugin.[AppianRPA].[AppianRPA]@2",
+          "name": "Appian RPA",
+          "description": "Integrate software robots into your business process, and eliminate repetitive and error-prone tasks that people perform."
+        },
+        {
+          "typeId": "plugin.[MCP].[MCP]",
+          "name": "Model Context Protocol (MCP)",
+          "description": "Connect to Model Context Protocol (MCP) servers"
+        },
+        {
+          "typeId": "system.[DataSource].[SqlServerConnectedSystem]",
+          "name": "SQL Server Data Source",
+          "description": "Connect to a SQL Server database by creating a SQL Server data source."
+        },
+        {
+          "typeId": "system.[DataSource].[OracleConnectedSystem]",
+          "name": "Oracle Data Source",
+          "description": "Connect to an Oracle database by creating an Oracle data source."
+        },
+        {
+          "typeId": "system.[DataSource].[MySqlConnectedSystem]",
+          "name": "MySQL Data Source",
+          "description": "Connect to a MySQL database by creating a MySQL data source."
+        },
+        {
+          "typeId": "system.[DataSource].[PostgreSqlConnectedSystem]",
+          "name": "PostgreSQL Data Source",
+          "description": "Connect to a PostgreSQL database by creating a PostgreSQL data source."
+        },
+        {
+          "typeId": "system.[DataSource].[MariaDbConnectedSystem]",
+          "name": "MariaDB Data Source",
+          "description": "Connect to a MariaDB database by creating a MariaDB data source."
+        },
+        {
+          "typeId": "system.[DataSource].[Db2ConnectedSystem]",
+          "name": "Db2 Data Source",
+          "description": "Connect to a Db2 database."
+        },
+        {
+          "typeId": "system.[DataSource].[SnowflakeConnectedSystem]",
+          "name": "Snowflake Data Source",
+          "description": "Create a Snowflake data source to view Snowflake data in record types"
+        },
+        {
+          "typeId": "system.[DataSource].[DatabricksConnectedSystem]",
+          "name": "Databricks Data Source",
+          "description": "Connect to Databricks to view SQL warehouse data in record types."
+        },
+        {
+          "typeId": "system.[DataSource].[AuroraMySqlConnectedSystem]",
+          "name": "Aurora MySQL Data Source",
+          "description": "Connect to an Aurora MySQL database."
+        },
+        {
+          "typeId": "system.[DataSource].[AuroraPostgreSqlConnectedSystem]",
+          "name": "Aurora PostgreSQL Data Source",
+          "description": "Connect to an Aurora PostgreSQL database."
+        },
+        {
+          "typeId": "plugin.[GoogleDrive].[GoogleDrive]",
+          "name": "Google Drive",
+          "description": "Manage files and folders in Google Drive"
+        },
+        {
+          "typeId": "plugin.[GoogleTranslate].[GoogleTranslate]",
+          "name": "Google Cloud Translation",
+          "description": "Translates text and detects language"
+        },
+        {
+          "typeId": "plugin.[GoogleVision].[GoogleVision]",
+          "name": "Google Cloud Vision",
+          "description": "Extract structure and information from images, including logos, landmarks and text (Optical Character Recognition)."
+        },
+        {
+          "typeId": "plugin.[GoogleCloudNaturalLanguage].[NaturalLanguage]",
+          "name": "Google Cloud Natural Language",
+          "description": "Extract structure and information from text, including key subjects - people, places, events - and sentiment."
+        },
+        {
+          "typeId": "plugin.[com.appiancorp.solutionsconsulting.plugin.mongodb].[MongoDbConnectedSystemTemplate]",
+          "name": "MongoDB",
+          "description": "Connected System for accessing MongoDB servers or clusters using the MongoDB Java Driver"
+        },
+        {
+          "typeId": "plugin.[Recaptcha].[RecaptchaConnectedSystem]",
+          "name": "Google reCAPTCHA",
+          "description": "Protect your portals with Google reCAPTCHA to verify your users are human"
+        },
+        {
+          "typeId": "plugin.[Internal].[bluePrismConnectedSystem]",
+          "name": "Blue Prism",
+          "description": "Integrate software robots into your business process..."
+        },
+        {
+          "typeId": "system.[jdbc]",
+          "name": "Custom JDBC Data Source",
+          "description": "Connect to any relational database by creating a Custom JDBC Data Source."
+        },
+        {
+          "typeId": "system.[jdbc].[com.appiancorp.plugins.jdbcdriver.Snowflake]",
+          "name": "Custom Snowflake Data Source",
+          "description": "Connect to a Snowflake database by creating a Custom Snowflake Data Source"
+        }
+      ]
+    },
+    "getConnectedSystemType": {
+      "description": "Returns a single connected system type with its operations list. Operations are what integrations reference via operationId. Each operation defines the available API methods.",
+      "example_HTTP": {
+        "typeId": "system.http",
+        "name": "HTTP",
+        "description": "Connect to any REST API using HTTP",
+        "operations": [
+          {
+            "operationId": "httpCall",
+            "name": "HTTP Call",
+            "description": "Make an HTTP request to the connected system"
+          }
+        ]
+      }
+    },
+    "listProcessModelNodeTypes": {
+      "description": "Returns all registered process model node types (smart services, events, gateways) in the environment. Categorized as activity, event, or gateway.",
+      "totalInEnvironment": 178,
+      "categories": {
+        "activity": "Action nodes — call integrations, write records, send email, user tasks, script tasks, etc. Most have ATTENDED_OR_UNATTENDED assignment. Some are deprecated.",
+        "event": "Flow control — Start Node, End Node, Timer, Rule, Receive Message, Send Message. All UNATTENDED_ONLY.",
+        "gateway": "Decision paths — AND, OR, XOR, Complex. All UNATTENDED_ONLY."
+      },
+      "sampleNodeTypes": [
+        {
+          "type": "core.0",
+          "typeName": "Start Node",
+          "category": "event",
+          "assignment": "UNATTENDED_ONLY"
+        },
+        {
+          "type": "core.1",
+          "typeName": "End Node",
+          "category": "event",
+          "assignment": "UNATTENDED_ONLY"
+        },
+        {
+          "type": "core.2",
+          "typeName": "AND",
+          "category": "gateway",
+          "assignment": "UNATTENDED_ONLY"
+        },
+        {
+          "type": "core.3",
+          "typeName": "OR",
+          "category": "gateway",
+          "assignment": "UNATTENDED_ONLY"
+        },
+        {
+          "type": "core.4",
+          "typeName": "XOR",
+          "category": "gateway",
+          "assignment": "UNATTENDED_ONLY"
+        },
+        {
+          "type": "core.5",
+          "typeName": "Complex",
+          "category": "gateway",
+          "assignment": "UNATTENDED_ONLY"
+        },
+        {
+          "type": "internal.17",
+          "typeName": "User Input Task",
+          "category": "activity",
+          "assignment": "ATTENDED_ONLY"
+        },
+        {
+          "type": "internal.38",
+          "typeName": "SUB_PROC",
+          "category": "activity",
+          "assignment": "ATTENDED_OR_UNATTENDED"
+        },
+        {
+          "type": "internal3.integration",
+          "typeName": "Call Integration",
+          "category": "activity",
+          "assignment": "ATTENDED_OR_UNATTENDED"
+        },
+        {
+          "type": "internal3.write_records_to_source_23r3",
+          "typeName": "Write Records and Related Records",
+          "category": "activity",
+          "assignment": "ATTENDED_OR_UNATTENDED"
+        },
+        {
+          "type": "internal3.sync_records_from_source",
+          "typeName": "Sync Records",
+          "category": "activity",
+          "assignment": "ATTENDED_OR_UNATTENDED"
+        },
+        {
+          "type": "internal3.delete_records_from_source_23r4",
+          "typeName": "Delete Records and Related Records",
+          "category": "activity",
+          "assignment": "ATTENDED_OR_UNATTENDED"
+        },
+        {
+          "type": "internal3.sendemail3",
+          "typeName": "Send E-Mail",
+          "category": "activity",
+          "assignment": "UNATTENDED_ONLY"
+        },
+        {
+          "type": "internal3.rs2_ai_skill_generative_ai5",
+          "typeName": "Execute Generative AI Skill",
+          "category": "activity",
+          "assignment": "ATTENDED_OR_UNATTENDED"
+        },
+        {
+          "type": "internal3.rs2_robotic_task_remote_smart_service",
+          "typeName": "Execute Robotic Task",
+          "category": "activity",
+          "assignment": "ATTENDED_OR_UNATTENDED"
+        },
+        {
+          "type": "internal3.write_agent_run",
+          "typeName": "Write Agent Run",
+          "category": "activity",
+          "assignment": "ATTENDED_OR_UNATTENDED"
+        },
+        {
+          "type": "event.timer",
+          "typeName": "Timer",
+          "category": "event",
+          "assignment": "UNATTENDED_ONLY"
+        },
+        {
+          "type": "event.rule",
+          "typeName": "Rule",
+          "category": "event",
+          "assignment": "UNATTENDED_ONLY"
+        },
+        {
+          "type": "event.receiveMessage",
+          "typeName": "Receive Message",
+          "category": "event",
+          "assignment": "UNATTENDED_ONLY"
+        },
+        {
+          "type": "event.sendMessage",
+          "typeName": "Send Message",
+          "category": "event",
+          "assignment": "UNATTENDED_ONLY"
+        },
+        {
+          "type": "appian.system.smart-services.start-process-6",
+          "typeName": "Start Process",
+          "category": "activity",
+          "assignment": "UNATTENDED_ONLY"
+        },
+        {
+          "type": "appian.system.smart-services.constant-update-2",
+          "typeName": "Update Constant",
+          "category": "activity",
+          "assignment": "UNATTENDED_ONLY"
+        },
+        {
+          "type": "appian.system.smart-services.constant-increment",
+          "typeName": "Increment Constant",
+          "category": "activity",
+          "assignment": "UNATTENDED_ONLY"
+        },
+        {
+          "type": "internal.pdftemplatemerge601",
+          "typeName": "Generate PDF",
+          "category": "activity",
+          "assignment": "UNATTENDED_ONLY"
+        },
+        {
+          "type": "internal.docxtemplatemerge",
+          "typeName": "Generate Docx",
+          "category": "activity",
+          "assignment": "UNATTENDED_ONLY"
+        },
+        {
+          "type": "internal3.pptxtemplatemerge601",
+          "typeName": "Generate PPTX",
+          "category": "activity",
+          "assignment": "UNATTENDED_ONLY"
+        }
+      ]
+    },
+    "getProcessModelNodeTypeSchema": {
+      "description": "Returns the input/output parameter schema for a specific node type. Inputs define what the node needs; outputs define what it produces (wired to process variables).",
+      "examples": {
+        "User Input Task (internal.17)": {
+          "type": "internal.17",
+          "typeName": "User Input Task",
+          "category": "activity",
+          "assignment": "ATTENDED_ONLY",
+          "inputs": [],
+          "outputs": [],
+          "note": "Inputs come from the form interface and ACPs (Activity Class Parameters). Schema is empty because the base node type has no built-in params."
+        },
+        "Call Integration (internal3.integration)": {
+          "type": "internal3.integration",
+          "typeName": "Call Integration",
+          "category": "activity",
+          "assignment": "ATTENDED_OR_UNATTENDED",
+          "inputs": [
+            {
+              "name": "Integration",
+              "type": "Outbound Integration",
+              "required": true,
+              "description": "The selected integration"
+            }
+          ],
+          "outputs": []
+        },
+        "Write Records and Related Records (internal3.write_records_to_source_23r3)": {
+          "type": "internal3.write_records_to_source_23r3",
+          "typeName": "Write Records and Related Records",
+          "category": "activity",
+          "assignment": "ATTENDED_OR_UNATTENDED",
+          "inputs": [
+            {
+              "name": "Records",
+              "type": "Any Type",
+              "required": true,
+              "multiple": true,
+              "description": "SAIL expression returning the list of records to write"
+            },
+            {
+              "name": "PauseOnError",
+              "type": "Boolean",
+              "description": "Whether to pause by exception if an error occurs"
+            },
+            {
+              "name": "RecordType",
+              "type": "RecordType",
+              "description": "The record type to write events for"
+            },
+            {
+              "name": "CaptureEvents",
+              "type": "Boolean",
+              "required": true,
+              "description": "Whether to capture record events"
+            },
+            {
+              "name": "EventType",
+              "type": "Number (Integer)",
+              "required": true,
+              "description": "Event type ID from the record events lookup table"
+            },
+            {
+              "name": "User",
+              "type": "User",
+              "description": "User to associate with the event. Default: pp!initiator"
+            },
+            {
+              "name": "Timestamp",
+              "type": "Date and Time",
+              "description": "Timestamp for the event. Default: now()"
+            },
+            {
+              "name": "AutomationType",
+              "type": "Number (Integer)",
+              "description": "Automation type. Use a!automationId() with: NONE, RPA, AI, INTEGRATION, OTHER"
+            },
+            {
+              "name": "comment",
+              "type": "Text",
+              "description": "Optional comment for the event"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "RecordsUpdated",
+              "type": "Any Type"
+            },
+            {
+              "name": "ErrorOccurred",
+              "type": "Boolean"
+            },
+            {
+              "name": "Error",
+              "type": "Text"
+            }
+          ]
+        }
+      }
+    },
+    "listApplicationObjects": {
+      "description": "Lists all design objects in an application, grouped by object type. 17 object types in the enum. Returns total counts and item arrays per type. Truncated at 100 items per type — use type-specific list tools for deeper queries.",
+      "objectTypesEnum": [
+        "recordTypes",
+        "interfaces",
+        "expressionRules",
+        "processModels",
+        "processes",
+        "sites",
+        "portals",
+        "groups",
+        "constants",
+        "connectedSystems",
+        "integrations",
+        "webApis",
+        "documents",
+        "folders",
+        "agents",
+        "aiSkills",
+        "roboticTasks"
+      ]
+    }
+  }
+}

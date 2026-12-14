@@ -1,0 +1,86 @@
+{
+  "_provenance": {
+    "applications": [
+      "MyTestApp",
+      "NZC (Net Zero Carbon Reporting)"
+    ],
+    "plugin": "DevMCP 26.6.100",
+    "date": "2026-11-21",
+    "status": "observed evidence; real object names below are observed values from the named applications"
+  },
+  "_description": "Validation notes for MCP enum research. Documents findings from live MCP testing against MyTestApp (6477bedb...) and NZC app on 2026-11-21.",
+  "_summary": "All previously-documented enum values confirmed. Found 1 new undocumented value. Several important clarifications below.",
+  "findings": {
+    "CONFIRMED_VALUES": {
+      "recordType.sourceType": "DATABASE confirmed (MyTestApp 50 RTs, NZC 41 RTs). WEB_SERVICE, PROCESS, SALESFORCE not seen but from docs.",
+      "recordType.field.fieldType": "TEXT, INTEGER, USER, BOOLEAN, DATE, DATETIME confirmed from MyTestApp. DECIMAL confirmed from external DB col. All 14 types from tool schema confirmed available.",
+      "recordType.field.sourceFieldType": "VARCHAR(255), INTEGER, DATE, DATETIME, BOOLEAN, REAL confirmed. TIMESTAMP also seen in NZC app.",
+      "recordType.relationship.relationshipType": "ONE_TO_ONE, MANY_TO_ONE, ONE_TO_MANY all confirmed from live data.",
+      "recordType.relationship.updateBehavior": "NON_CASCADING confirmed (NZC). CASCADING confirmed (MyTestApp — 13 out of 17 relationships use CASCADING). Both values verified.",
+      "recordType.securityRule.membershipType": "FIELDS confirmed (NZC). GROUPS, RELATED_RECORDS from tool schema — not seen in tested RTs.",
+      "recordType.securityRule.conditionOperator": "AND confirmed from live data.",
+      "integration.properties.httpMethod": "GET confirmed (NZC). Other 7 values from tool schema allowedValues.",
+      "integration.properties.usage": "QUERY confirmed (NZC). MODIFY from tool schema.",
+      "integration.properties.responseBodyParsing": "CONVERT_JSON confirmed (NZC). RETURN_RAW, CONVERT_BINARY from tool schema.",
+      "integration.properties.errorHandling": "DEFAULT confirmed (null stored = default). CUSTOM from tool schema.",
+      "processModel.node.category": "activity, event, gateway all confirmed from listProcessModelNodeTypes (178 nodes).",
+      "processModel.node.assignment": "ATTENDED_ONLY, UNATTENDED_ONLY, ATTENDED_OR_UNATTENDED all confirmed (178 node types).",
+      "databaseTable.sourceType": "TABLE confirmed. VIEW from docs/changelog — no VIEW-backed RT found in tested apps.",
+      "folder.folderType": "RULES_FOLDER, KNOWLEDGE_FOLDER, PROCESS_MODEL_FOLDER confirmed from MyTestApp. DOCUMENT_FOLDER from docs.",
+      "site.layout": "HEADER_BAR confirmed from MyTestApp portal. SIDEBAR from tool schema — no sidebar site in tested apps.",
+      "site.style": "MERCURY confirmed (portal). HELIUM, OXYGEN from tool schema.",
+      "site.page.type": "INTERFACE confirmed (portal uses this). RECORD_LIST, ACTION from tool schema.",
+      "portal.page.width": "FULL confirmed (MyTestApp portal). NARROW, STANDARD, WIDE from tool schema.",
+      "portal.page.iconId": "f2ea confirmed (MyTestApp — undocumented/uncommon icon). Common values list is a subset.",
+      "recordAction.actionType": "LIST_ACTION, RELATED_ACTION both confirmed from MyTestApp actions.",
+      "recordAction.dialogWidth": "WIDE confirmed. Other values from tool schema.",
+      "recordAction.dialogHeight": "FIT confirmed. Other values from tool schema.",
+      "recordAction.securityMode": "RULES confirmed (MyTestApp actions use RULES with MEMBERSHIP_ALL). EXPRESSION from tool schema.",
+      "recordView.securityMode": "EXPRESSION confirmed (MyTestApp summary view). RULES from tool schema.",
+      "recordView.launchType": "SAME_TAB confirmed. NEW_TAB, DIALOG from tool schema.",
+      "constant.type": "TEXT, PROCESS_MODEL confirmed (existing). GROUP_TYPE, EMAIL_ADDRESS, USER_OR_GROUP confirmed (test creates). Remaining 18 types from tool schema.",
+      "constant.multiple": "true confirmed (existing M_TestConstant is PROCESS_MODEL multiple=true). false is default.",
+      "user.userType": "BASIC from tool schema (default). SYS_ADMIN from tool schema.",
+      "testCase.assertionType": "NO_ERRORS, EXPECTED_OUTPUT, RESULT_ASSERTIONS all from tool schema. Not tested with live data.",
+      "escalation.type": "REASSIGN, NOTIFY, PRIORITY, EVENT_PRODUCER all from tool schema.",
+      "multipleInstance.instances + continueOn": "All values from tool schema only — not confirmed with live process model nodes."
+    },
+    "UNDOCUMENTED_VALUES": {
+      "portal.publish.status": {
+        "field": "publish.status",
+        "parent": "getPortal.publish",
+        "observed_value": "REPUBLISH_REQUEST_WITH_SAME_URL_SENT",
+        "definition": "A republish was requested with the same URL. The portal was already published.",
+        "likely_values": [
+          "PUBLISH_REQUEST_SENT (initial publish requested)",
+          "REPUBLISH_REQUEST_WITH_SAME_URL_SENT (republish requested, same URL)",
+          "UNPUBLISH_REQUEST_SENT (unpublish requested)",
+          "PUBLISHED (confirmed published)",
+          "UNPUBLISHED (confirmed unpublished)",
+          "ERROR (publish failed)"
+        ],
+        "note": "This is a transient/state field, not an input enum. The actual values depend on the publish subsystem lifecycle."
+      }
+    },
+    "IMPORTANT_CLARIFICATIONS": {
+      "membershipType duality": "Record-level security uses GROUPS|FIELDS|RELATED_RECORDS. View/action-level security uses COMBINED|MEMBERSHIP_ALL. These are DIFFERENT enums on the same field name. The dictionary must document both.",
+      "securityMode duality": "Both record actions and record views use EXPRESSION|RULES but the behavior differs. On a view's summary tab, RULES mode is refused. On actions, RULES mode means guided security. Both correctly documented.",
+      "updateBehavior significance": "CASCADING vs NON_CASCADING is a critical migration concern. CASCADING relationships mimic ON DELETE CASCADE in SQL. 13 of 17 relationships in MyTestApp use CASCADING — this is common for child entities.",
+      "constant.type size": "23 values is the largest single enum. Most used: TEXT, INTEGER, PROCESS_MODEL, FOLDER. Least used: GROUP_TYPE, DOCUMENT_OR_FOLDER, DATA_STORE_ENTITY.",
+      "folderType security implication": "PROCESS_MODEL_FOLDER does NOT pass security inheritance. RULES_FOLDER and KNOWLEDGE_FOLDER DO. This matters for any target whose security model inherits by default.",
+      "portal.publish lifecycle": "publish.status is an observed state, not a user-input enum. The publish subsystem manages it. Users choose publish/unpublish; the system reports status. This field is read-only for migration analysis."
+    },
+    "GAPS_IN_VERIFICATION": {
+      "no_webapi_tested": "No Web API objects exist in MyTestApp or NZC. CRUD tools exist but shape untested.",
+      "no_site_tested": "No Site objects in MyTestApp (only Portal). Site pages with RECORD_LIST or ACTION type unconfirmed.",
+      "no_sideBar_site": "No SIDEBAR-layout site or portal found. Layout=HEADER_BAR is the common default.",
+      "escalations_untested": "Escalation configurations not tested — no attended process models were inspected for escalations.",
+      "mni_untested": "Multiple Node Instances not tested — no MNI-configured nodes were inspected.",
+      "eventConsumer_untested": "No Event Consumer objects exist in tested apps. No MCP tools for them.",
+      "process_instances_none": "No running process instances in MyTestApp. Runtime enums (statusFilter: RUNNING|COMPLETED|CANCELLED|PAUSED) unverified.",
+      "ai_agents_skills_none": "No AI Agents or AI Skills in MyTestApp or any tested app. Tools exist but response shapes unverified.",
+      "robotic_tasks_broken": "listRoboticTasks and getRoboticTask fail with serialization errors in current plugin version (26.6.100)."
+    },
+    "XML_COMPARISON_NOTE": "No XML export files found in the project. The inventory JSON files (inventory/ICP/work/*.json) are parsed from a 21.4 ICP export, not from Appian-design XML. MCP responses are the authoritative source for this dictionary."
+  }
+}

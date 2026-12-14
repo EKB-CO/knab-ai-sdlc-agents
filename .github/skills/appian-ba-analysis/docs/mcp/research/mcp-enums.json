@@ -1,0 +1,1312 @@
+{
+  "_provenance": {
+    "applications": [
+      "not stated per value; values labelled [OBSERVED] come from the live research apps (see mcp-tool-examples.json, validation-notes.json)"
+    ],
+    "plugin": "DevMCP 26.6.100",
+    "date": "2026-11-21",
+    "docs": "Appian docs 26.10 for [DOCS]; vendor server source for [TOOL_SCHEMA]",
+    "status": "observed evidence; real object names below are observed values from the named applications"
+  },
+  "_description": "Complete enumeration of all fixed-list (enum) fields found in Appian DEV MCP tool responses. Each entry documents the field, its parent object/tool, all known values, and definitions. Sources: live MCP calls, tool parameter schemas, and Appian documentation (26.10). Compiled 2026-11-21.",
+  "_note": "Values marked [OBSERVED] were seen in live MCP responses. Values marked [DOCS] come from Appian 26.10 documentation. Values marked [TOOL_SCHEMA] come from tool parameter allowedValues arrays. Values marked [SDK_MODEL] come from enums of the generated plugin client in the vendor server package (read/write models). A \"verification\" field means the value could not be confirmed in code.",
+  "enums": {
+    "recordType.sourceType": {
+      "field": "sourceType",
+      "parent": "getRecordType, createRecordType",
+      "description": "The type of data source backing a record type.",
+      "values": {
+        "DATABASE": {
+          "definition": "Record type backed by a database table or view. Supports full relationships, security rules, and sync.",
+          "source": "[OBSERVED]"
+        },
+        "WEB_SERVICE": {
+          "definition": "Legacy record type backed by a web service. No relationships. Limited security.",
+          "source": "[DOCS]"
+        },
+        "PROCESS": {
+          "definition": "Legacy record type backed by a process model. No relationships. Limited security.",
+          "source": "[DOCS]"
+        },
+        "SALESFORCE": {
+          "definition": "Record type backed by Salesforce connected system.",
+          "source": "[DOCS]"
+        },
+        "SNOWFLAKE": {
+          "definition": "Record type backed by a Snowflake data source. Present in the plugin client enums RecordTypeSourceType and CreateRecordTypeRequestSourceType; semantics not otherwise documented in this repo.",
+          "source": "[SDK_MODEL]"
+        }
+      }
+    },
+    "recordType.field.fieldType": {
+      "field": "fieldType",
+      "parent": "getRecordType.fields[], addRecordTypeField, createRecordType",
+      "description": "The Appian data type of a record field. Each value maps to a database column type.",
+      "values": {
+        "TEXT": {
+          "definition": "Short text (VARCHAR(255)).",
+          "source": "[OBSERVED]"
+        },
+        "EXTRA_LONG_TEXT": {
+          "definition": "Long text (VARCHAR(4000)). For descriptions, notes, comments.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "NUMBER": {
+          "definition": "Generic number.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "INTEGER": {
+          "definition": "Whole number. Maps to INTEGER column.",
+          "source": "[OBSERVED]"
+        },
+        "DECIMAL": {
+          "definition": "Decimal number. Maps to REAL/FLOAT column.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "DATE": {
+          "definition": "Date only (no time). Maps to DATE column.",
+          "source": "[OBSERVED]"
+        },
+        "DATETIME": {
+          "definition": "Date and time. Maps to TIMESTAMP column.",
+          "source": "[OBSERVED]"
+        },
+        "TIME": {
+          "definition": "Time of day only. Available only on custom fields (not database-backed).",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "BOOLEAN": {
+          "definition": "True/false. Maps to BOOLEAN column.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "USER": {
+          "definition": "Appian username. Maps to VARCHAR(255) storing a username/email.",
+          "source": "[OBSERVED]"
+        },
+        "GROUP": {
+          "definition": "Appian group reference. Maps to INTEGER (group ID). Interchangeable with INTEGER.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "DOCUMENT": {
+          "definition": "Appian document reference. Maps to INTEGER (document ID).",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "FOLDER": {
+          "definition": "Appian folder reference. Maps to INTEGER (folder ID).",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "ENCRYPTED_TEXT": {
+          "definition": "Encrypted text value.",
+          "source": "[TOOL_SCHEMA]",
+          "verification": "Not in any plugin client field-type enum and not in any tool description. Unverified."
+        }
+      },
+      "interchangeable_groups": [
+        {
+          "group": [
+            "TEXT",
+            "USER",
+            "EXTRA_LONG_TEXT"
+          ],
+          "note": "Can convert between these types without changing DB column."
+        },
+        {
+          "group": [
+            "INTEGER",
+            "GROUP",
+            "DOCUMENT",
+            "FOLDER"
+          ],
+          "note": "Can convert between integer-based reference types."
+        }
+      ]
+    },
+    "recordType.relationship.relationshipType": {
+      "field": "relationshipType",
+      "parent": "getRecordType.relationships[], addRecordTypeRelationship",
+      "description": "The cardinality of a relationship between record types.",
+      "values": {
+        "ONE_TO_MANY": {
+          "definition": "One record in the source has many related records in the target.",
+          "source": "[OBSERVED]"
+        },
+        "MANY_TO_ONE": {
+          "definition": "Many records in the source relate to one record in the target (foreign key on source).",
+          "source": "[OBSERVED]"
+        },
+        "ONE_TO_ONE": {
+          "definition": "One source record relates to exactly one target record.",
+          "source": "[OBSERVED]"
+        },
+        "MANY_TO_MANY": {
+          "definition": "Many-to-many relationship. Present only in the READ models (RecordTypeRelationshipType); add/update tools accept only ONE_TO_ONE, ONE_TO_MANY, MANY_TO_ONE.",
+          "source": "[SDK_MODEL]"
+        }
+      }
+    },
+    "recordType.relationship.updateBehavior": {
+      "field": "updateBehavior",
+      "parent": "getRecordType.relationships[]",
+      "description": "What happens to related records when the parent record is deleted.",
+      "values": {
+        "NON_CASCADING": {
+          "definition": "Related records are NOT deleted when the parent is deleted. Default.",
+          "source": "[OBSERVED]"
+        },
+        "CASCADING": {
+          "definition": "Related records ARE deleted when the parent is deleted.",
+          "source": "[DOCS]"
+        }
+      }
+    },
+    "recordType.securityRule.membershipType": {
+      "field": "membershipType",
+      "parent": "getRecordType.securityRules[]",
+      "description": "Who the security rule applies to. Record-level security rule types.",
+      "values": {
+        "GROUPS": {
+          "definition": "Rule admits members of specified groups. Record-level only.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "FIELDS": {
+          "definition": "Rule admits users named by specified User/Group fields on the record.",
+          "source": "[OBSERVED]"
+        },
+        "RELATED_RECORDS": {
+          "definition": "Rule admits whoever can see the record reached by a relationship. Record-level only.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "COMBINED": {
+          "definition": "Present in the read model RecordSecurityRuleMembershipType; semantics not documented in this repo.",
+          "source": "[SDK_MODEL]"
+        },
+        "MEMBERSHIP_ALL": {
+          "definition": "Present in the read model RecordSecurityRuleMembershipType; semantics not documented in this repo.",
+          "source": "[SDK_MODEL]"
+        }
+      },
+      "note": "View/action security uses different membership types: COMBINED (union of groups + fields) and MEMBERSHIP_ALL (everyone, filtered only by conditions)."
+    },
+    "recordType.securityRule.conditionOperator": {
+      "field": "conditionOperator",
+      "parent": "getRecordType.securityRules[]",
+      "description": "Joins multiple row conditions on a security rule.",
+      "values": {
+        "AND": {
+          "definition": "All conditions must match.",
+          "source": "[OBSERVED]"
+        },
+        "OR": {
+          "definition": "Any condition must match.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "integration.properties.httpMethod": {
+      "field": "httpMethod",
+      "parent": "getIntegration.properties",
+      "description": "The HTTP method used by the integration.",
+      "values": {
+        "GET": {
+          "definition": "Read-only request. No request body.",
+          "source": "[OBSERVED]",
+          "caching": "Response may be cached by Appian."
+        },
+        "POST": {
+          "definition": "Create resource. Has request body.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "PUT": {
+          "definition": "Replace resource. Has request body.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "PATCH": {
+          "definition": "Partially update resource. Has request body.",
+          "source": "[TOOL_SCHEMA]",
+          "verification": "Labelled TOOL_SCHEMA but integration properties are a free-form object in the server source; the value cannot be confirmed from code (it may come from the live getIntegration schema allowedValues)."
+        },
+        "DELETE": {
+          "definition": "Remove resource.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "HEAD": {
+          "definition": "Get headers only. No response body.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "OPTIONS": {
+          "definition": "Discover supported methods.",
+          "source": "[TOOL_SCHEMA]",
+          "verification": "Labelled TOOL_SCHEMA but integration properties are a free-form object in the server source; the value cannot be confirmed from code (it may come from the live getIntegration schema allowedValues)."
+        },
+        "TRACE": {
+          "definition": "Loop-back test.",
+          "source": "[TOOL_SCHEMA]",
+          "verification": "Labelled TOOL_SCHEMA but integration properties are a free-form object in the server source; the value cannot be confirmed from code (it may come from the live getIntegration schema allowedValues)."
+        }
+      }
+    },
+    "integration.properties.usage": {
+      "field": "usage",
+      "parent": "getIntegration.properties",
+      "description": "Whether the integration reads or writes data. Determines where it can be called.",
+      "values": {
+        "QUERY": {
+          "definition": "Read-only. Can be used in any expression. Response may be cached. GET methods only.",
+          "source": "[OBSERVED]"
+        },
+        "MODIFY": {
+          "definition": "Writes data. Must be called as a smart service (saveInto, web API, or process model). Cannot be used in read-only expressions.",
+          "source": "[TOOL_SCHEMA]",
+          "verification": "Labelled TOOL_SCHEMA but integration properties are a free-form object in the server source; the value cannot be confirmed from code (it may come from the live getIntegration schema allowedValues)."
+        }
+      }
+    },
+    "integration.properties.responseBodyParsing": {
+      "field": "responseBodyParsing",
+      "parent": "getIntegration.properties",
+      "description": "How Appian parses the HTTP response body.",
+      "values": {
+        "RETURN_RAW": {
+          "definition": "Return the raw response text unchanged. No parsing.",
+          "source": "[TOOL_SCHEMA]",
+          "verification": "Labelled TOOL_SCHEMA but integration properties are a free-form object in the server source; the value cannot be confirmed from code (it may come from the live getIntegration schema allowedValues)."
+        },
+        "CONVERT_JSON": {
+          "definition": "Parse the response as JSON. Fields accessible via fv!result.body.fieldName.",
+          "source": "[OBSERVED]"
+        },
+        "CONVERT_BINARY": {
+          "definition": "Convert the response to an Appian document. Used for file downloads.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "integration.properties.errorHandling": {
+      "field": "errorHandling",
+      "parent": "getIntegration.properties",
+      "description": "How HTTP errors are handled.",
+      "values": {
+        "DEFAULT": {
+          "definition": "Errors are returned as-is from the external service.",
+          "source": "[TOOL_SCHEMA]",
+          "verification": "Labelled TOOL_SCHEMA but integration properties are a free-form object in the server source; the value cannot be confirmed from code (it may come from the live getIntegration schema allowedValues)."
+        },
+        "CUSTOM": {
+          "definition": "Custom success criteria and error messages are defined.",
+          "source": "[TOOL_SCHEMA]",
+          "verification": "Labelled TOOL_SCHEMA but integration properties are a free-form object in the server source; the value cannot be confirmed from code (it may come from the live getIntegration schema allowedValues)."
+        }
+      }
+    },
+    "processModel.node.category": {
+      "field": "category",
+      "parent": "listProcessModelNodeTypes.items[], getProcessModelNodeTypeSchema",
+      "description": "The category of a process model node type.",
+      "values": {
+        "activity": {
+          "definition": "Action node — performs work. Can be attended (user task), unattended (system), or both.",
+          "source": "[OBSERVED] (178 types observed)"
+        },
+        "event": {
+          "definition": "Flow control — Start, End, Timer, Rule, Send/Receive Message. Always unattended.",
+          "source": "[OBSERVED]"
+        },
+        "gateway": {
+          "definition": "Decision path — AND (parallel), OR (inclusive), XOR (exclusive), Complex. Always unattended.",
+          "source": "[OBSERVED]"
+        }
+      }
+    },
+    "processModel.node.assignment": {
+      "field": "assignment",
+      "parent": "listProcessModelNodeTypes.items[], getProcessModelNodeTypeSchema",
+      "description": "Whether a node type supports user interaction or runs automatically.",
+      "values": {
+        "ATTENDED_ONLY": {
+          "definition": "Always requires user interaction. Presents a form to an assigned user. Example: User Input Task.",
+          "source": "[OBSERVED]"
+        },
+        "UNATTENDED_ONLY": {
+          "definition": "Always runs automatically. No form, no user assignment. Example: Script Task, Send E-Mail, events, gateways.",
+          "source": "[OBSERVED]"
+        },
+        "ATTENDED_OR_UNATTENDED": {
+          "definition": "Can be configured as either. Designer chooses attended=true or false. Example: Call Integration, Write Records.",
+          "source": "[OBSERVED]"
+        }
+      }
+    },
+    "databaseTable.sourceType": {
+      "field": "sourceType",
+      "parent": "listDatabaseTables.tables[]",
+      "description": "Whether the entry is a table or a view in the database.",
+      "values": {
+        "TABLE": {
+          "definition": "A physical database table. Has a primary key.",
+          "source": "[OBSERVED]"
+        },
+        "VIEW": {
+          "definition": "A database view. May not have a primary key — requires explicit recordIdColumn.",
+          "source": "[DOCS]"
+        }
+      }
+    },
+    "databaseColumn.sqlTypeMapping": {
+      "field": "sourceFieldType (column) → recommendedType (field)",
+      "parent": "listDatabaseTableColumns.columns[]",
+      "description": "How database column types map to Appian field types. Each column has a recommendedType and a set of interchangeableTypes.",
+      "observed_mappings": [
+        {
+          "sqlType": "INTEGER",
+          "recommendedType": "INTEGER",
+          "interchangeableTypes": [
+            "INTEGER",
+            "GROUP"
+          ],
+          "note": "With DOCUMENT if the column is a FK"
+        },
+        {
+          "sqlType": "VARCHAR(255)",
+          "recommendedType": "TEXT",
+          "interchangeableTypes": [
+            "TEXT",
+            "USER"
+          ]
+        },
+        {
+          "sqlType": "VARCHAR(4000)",
+          "recommendedType": "TEXT",
+          "interchangeableTypes": [
+            "TEXT",
+            "USER"
+          ]
+        },
+        {
+          "sqlType": "TIMESTAMP",
+          "recommendedType": "DATETIME",
+          "interchangeableTypes": [
+            "DATETIME"
+          ]
+        },
+        {
+          "sqlType": "DATE",
+          "recommendedType": "DATE",
+          "interchangeableTypes": [
+            "DATE"
+          ]
+        },
+        {
+          "sqlType": "BOOLEAN",
+          "recommendedType": "BOOLEAN",
+          "interchangeableTypes": [
+            "BOOLEAN"
+          ]
+        },
+        {
+          "sqlType": "REAL",
+          "recommendedType": "DECIMAL",
+          "interchangeableTypes": [
+            "DECIMAL"
+          ]
+        }
+      ]
+    },
+    "folder.folderType": {
+      "field": "folderType",
+      "parent": "getFolder, listFolders",
+      "description": "The type of Appian folder. Determines what objects it can contain and its security behavior.",
+      "values": {
+        "RULES_FOLDER": {
+          "definition": "Contains expression rules, interfaces, constants, integrations, web APIs, decisions, and data types. Passes security inheritance to contents.",
+          "source": "[OBSERVED]"
+        },
+        "KNOWLEDGE_FOLDER": {
+          "definition": "Contains documents (files). Passes security inheritance to contents.",
+          "source": "[OBSERVED]"
+        },
+        "PROCESS_MODEL_FOLDER": {
+          "definition": "Contains process models. Does NOT pass security inheritance — each model is set individually.",
+          "source": "[OBSERVED]"
+        },
+        "DOCUMENT_FOLDER": {
+          "definition": "Legacy document folder. Similar to knowledge center.",
+          "source": "[DOCS]",
+          "verification": "Not in any plugin client folder enum (FolderFolderType, ListApplicationFoldersFolderType). Docs-only; the server source uses KNOWLEDGE_CENTER / KNOWLEDGE_FOLDER instead."
+        },
+        "KNOWLEDGE_CENTER": {
+          "definition": "Knowledge center (document container). Present in FolderFolderType and in the listFolders folderType filter; the Appian docs describe it as one of four folder kinds.",
+          "source": "[SDK_MODEL]"
+        },
+        "UNKNOWN": {
+          "definition": "Fallback value of the read model FolderFolderType for a folder kind the plugin does not recognise.",
+          "source": "[SDK_MODEL]"
+        }
+      }
+    },
+    "site.layout": {
+      "field": "layout",
+      "parent": "getSite, createSite",
+      "description": "Navigation bar layout for a site.",
+      "values": {
+        "HEADER_BAR": {
+          "definition": "Horizontal navigation bar at the top. Supports MERCURY, HELIUM, or OXYGEN styles.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "SIDEBAR": {
+          "definition": "Vertical navigation sidebar on the left.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "site.style": {
+      "field": "style",
+      "parent": "getSite, createSite",
+      "description": "Visual style of the site header bar. Only applies when layout is HEADER_BAR.",
+      "values": {
+        "MERCURY": {
+          "definition": "Default modern style. Dark header bar.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "HELIUM": {
+          "definition": "Light header bar style. Site-only (not valid for portals).",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "OXYGEN": {
+          "definition": "Alternative header bar style. Valid for both sites and portals.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "site.page.type": {
+      "field": "type",
+      "parent": "getSite.pages[], createSite.pages[]",
+      "description": "The type of content a site page displays.",
+      "values": {
+        "INTERFACE": {
+          "definition": "Displays an interface object. Default page type.",
+          "source": "[OBSERVED]"
+        },
+        "RECORD_LIST": {
+          "definition": "Displays a record type's configured record list grid.",
+          "source": "[OBSERVED]"
+        },
+        "ACTION": {
+          "definition": "Displays a process model's start form. Target process must have a SAIL start form.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "portal.page.width": {
+      "field": "width",
+      "parent": "getPortal.pages[], createPortal.pages[]",
+      "description": "Content width for a portal page.",
+      "values": {
+        "NARROW": {
+          "definition": "Constrained narrow content area.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "STANDARD": {
+          "definition": "Default width.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "WIDE": {
+          "definition": "Wide content area.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "FULL": {
+          "definition": "Full-width content.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "recordAction.actionType": {
+      "field": "actionType",
+      "parent": "listRecordTypeActions[], addRecordTypeAction",
+      "description": "The scope of a record action.",
+      "values": {
+        "LIST_ACTION": {
+          "definition": "Appears on the record list page. No record context needed.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "RELATED_ACTION": {
+          "definition": "Appears on the record detail view. Receives record context via contextExpr.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "recordAction.dialogWidth": {
+      "field": "dialogWidth",
+      "parent": "listRecordTypeActions[], addRecordTypeAction",
+      "description": "Width of the action dialog.",
+      "values": {
+        "NARROW": {},
+        "MEDIUM": {},
+        "MEDIUM_PLUS": {
+          "note": "Default"
+        },
+        "WIDE": {},
+        "EXTRA_WIDE": {},
+        "FIT": {}
+      }
+    },
+    "recordAction.dialogHeight": {
+      "field": "dialogHeight",
+      "parent": "listRecordTypeActions[], addRecordTypeAction",
+      "description": "Height of the action dialog.",
+      "values": {
+        "AUTO": {
+          "note": "Default"
+        },
+        "FIT": {},
+        "SHORT": {},
+        "MEDIUM": {},
+        "TALL": {},
+        "EXTRA_TALL": {}
+      }
+    },
+    "recordAction.securityMode": {
+      "field": "securityMode",
+      "parent": "listRecordTypeActions[], addRecordTypeAction, updateRecordTypeAction",
+      "description": "How the action's visibility is governed.",
+      "values": {
+        "EXPRESSION": {
+          "definition": "Controlled by a visibilityExpr SAIL expression. Default for new actions.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "RULES": {
+          "definition": "Controlled by guided Security Rules (securityRule object with membershipType, groupUuids, fieldUuids, conditions). No expression evaluated.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "recordView.securityMode": {
+      "field": "securityMode",
+      "parent": "listRecordTypeViews[], addRecordTypeView, updateRecordTypeView",
+      "description": "How the view's visibility is governed. Same values as recordAction.securityMode. The summary view (urlStub 'summary') cannot use RULES mode.",
+      "values": {
+        "EXPRESSION": {
+          "definition": "Controlled by a visibilityExpression SAIL expression. Default."
+        },
+        "RULES": {
+          "definition": "Controlled by guided Security Rules. Refused on the summary view."
+        }
+      }
+    },
+    "recordView.launchType": {
+      "field": "launchType",
+      "parent": "listRecordTypeViews[], addRecordTypeView",
+      "description": "How related action shortcuts open.",
+      "values": {
+        "SAME_TAB": {
+          "definition": "Opens in the current tab. Default.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "NEW_TAB": {
+          "definition": "Opens in a new browser tab.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "DIALOG": {
+          "definition": "Opens in a dialog overlay.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "userFilter.facetType": {
+      "field": "facetType",
+      "parent": "listRecordTypeUserFilters[], addRecordTypeUserFilter",
+      "description": "The type of user filter widget.",
+      "values": {
+        "EXPRESSION": {
+          "definition": "Custom SAIL expression using a!recordFilterList() or a!recordFilterDateRange().",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "LIST_OF_VALUES": {
+          "definition": "Predefined list of filter options (buckets). Each option has a label, operator, and value/range.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "DATE_RANGE": {
+          "definition": "Date range picker. Uses sourceRef for the date field.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "userFilter.operator": {
+      "field": "operator (within user filter options)",
+      "parent": "listRecordTypeUserFilters[].options[]",
+      "description": "Comparison operator within a user filter bucket option.",
+      "values": {
+        "EQUALS": {
+          "definition": "Field value equals the option value (=).",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "NOT_EQUALS": {
+          "definition": "Field value does not equal the option value (<>).",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "BETWEEN": {
+          "definition": "Field value falls between lowerLimitExpression and upperLimitExpression.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "customField.calculationType": {
+      "field": "calculationType",
+      "parent": "addCustomRecordField, updateCustomRecordField",
+      "description": "When the custom field expression is evaluated.",
+      "values": {
+        "REAL_TIME": {
+          "definition": "Evaluated on every query. Must use a!customField*() functions. Can reference related record fields, today(), constants.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "SYNC_TIME": {
+          "definition": "Evaluated on data sync. Uses rv!record[...] syntax with standard functions. Can only reference base-record fields.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "escalation.type": {
+      "field": "type",
+      "parent": "createProcessModelNode.escalations[], updateProcessModelNode.escalations[]",
+      "description": "What happens when an attended task's escalation timer fires.",
+      "values": {
+        "REASSIGN": {
+          "definition": "Moves the task to new recipients (users or groups).",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "NOTIFY": {
+          "definition": "Sends a notification with a message and subject to recipients.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "PRIORITY": {
+          "definition": "Changes the task priority via typeOfChange + priority.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "EVENT_PRODUCER": {
+          "definition": "Fires a Send Message event. Only SEND_MESSAGE is valid (TERMINATE belongs on its own node).",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "escalation.delayUnit": {
+      "field": "delayUnit",
+      "parent": "createProcessModelNode.escalations[].delay",
+      "description": "Time unit for the escalation delay.",
+      "values": {
+        "MINUTES": {},
+        "HOURS": {},
+        "DAYS": {},
+        "WEEKS": {},
+        "MONTHS": {},
+        "YEARS": {}
+      }
+    },
+    "escalation.recipient.type": {
+      "field": "type",
+      "parent": "createProcessModelNode.escalations[].recipients[]",
+      "description": "The type of escalation recipient.",
+      "values": {
+        "USER": {
+          "definition": "A specific user. Value is a username or user UUID.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "GROUP": {
+          "definition": "A specific group. Value is a group UUID.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "EXPRESSION": {
+          "definition": "A SAIL expression returning users/groups. Value written without leading '='.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "FUNCTION": {
+          "definition": "Echo-only. Read from existing escalations; only accepted on write when the whole escalation is sent back unchanged.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "ACTOR": {
+          "definition": "Echo-only. Same as FUNCTION — only round-trippable.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "eventProducer.type": {
+      "field": "type",
+      "parent": "createProcessModelNode.eventProducers[]",
+      "description": "The type of event a node fires as flow reaches it.",
+      "values": {
+        "SEND_MESSAGE": {
+          "definition": "Publishes a message to a topic (usually 'Process' for process-to-process). Addressed via DestinationPMUUID, DestinationPMID, DestinationProcessID, or DestinationEventPersistentID mappings.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "TERMINATE": {
+          "definition": "Stops every active flow in the process. Has no configuration — topic, body, and mappings must be omitted.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "multipleInstance.instances": {
+      "field": "instances",
+      "parent": "createProcessModelNode.multipleInstance, updateProcessModelNode.multipleInstance",
+      "description": "How the count of loop instances is determined.",
+      "values": {
+        "FIXED_COUNT": {
+          "definition": "A literal number of instances. value is the count (integer > 0).",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "PROCESS_VARIABLE_VALUE": {
+          "definition": "An integer process variable holds the count. value names the PV.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "PROCESS_VARIABLE_ITEM_COUNT": {
+          "definition": "A multiple-valued PV; one instance per item. value names the PV. onlyNewItems spawns only for items added since the last spawn.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "ASSIGNEE_COUNT": {
+          "definition": "One instance per assignee. Attended nodes only. No value needed.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "EXPRESSION": {
+          "definition": "An expression returning the count. value is the expression without leading '='.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "multipleInstance.continueOn": {
+      "field": "continueOn",
+      "parent": "createProcessModelNode.multipleInstance, updateProcessModelNode.multipleInstance",
+      "description": "When the flow leaves a parallel multiple-instance node.",
+      "values": {
+        "EACH_INSTANCE": {
+          "definition": "Next node runs once per instance. Default for parallel execution.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "FIRST_INSTANCE": {
+          "definition": "Flow continues as soon as any instance finishes.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "ALL_INSTANCES": {
+          "definition": "Flow waits until every instance has finished.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "EXPRESSION": {
+          "definition": "Flow continues once continueExpression-many instances have finished.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "groupMember.type": {
+      "field": "type",
+      "parent": "listGroupMembers.items[], addGroupMembers.members[]",
+      "description": "Whether the member is a user or a sub-group.",
+      "values": {
+        "user": {
+          "definition": "An individual Appian user. id is the username.",
+          "source": "[OBSERVED]"
+        },
+        "group": {
+          "definition": "A nested group. id is the group UUID. Membership ascends the hierarchy.",
+          "source": "[OBSERVED]"
+        }
+      }
+    },
+    "user.userType": {
+      "field": "userType",
+      "parent": "createUser",
+      "description": "The type of Appian user to create.",
+      "values": {
+        "BASIC": {
+          "definition": "Standard user. Default.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "SYS_ADMIN": {
+          "definition": "System administrator with full privileges.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "testCase.assertionType": {
+      "field": "assertionType",
+      "parent": "createExpressionRuleTestCase, updateExpressionRuleTestCase",
+      "description": "How the test case validates the rule output.",
+      "values": {
+        "NO_ERRORS": {
+          "definition": "Passes if no errors occur during execution. Default. No expected output needed.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "EXPECTED_OUTPUT": {
+          "definition": "Passes if the result equals expectedOutput. Requires expectedOutput and expectedOutputType.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "RESULT_ASSERTIONS": {
+          "definition": "Passes if resultAssertion evaluates to true. Has access to 'result' variable.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "portal.page.iconId": {
+      "field": "iconId",
+      "parent": "getPortal.pages[], createPortal.pages[]",
+      "description": "Font Awesome icon hex code for the page tab. Common values documented in the tool schema.",
+      "common_values": {
+        "f015": "home",
+        "f03a": "list",
+        "f080": "analytics",
+        "f013": "settings",
+        "f0c0": "users",
+        "f073": "calendar",
+        "f07b": "files",
+        "f002": "search",
+        "f01c": "inbox",
+        "f05a": "info",
+        "f0f3": "notifications",
+        "f041": "map",
+        "f155": "finance",
+        "f1da": "history"
+      },
+      "note": "Other Font Awesome hex codes are accepted. NOT semantic names like 'home' — use the 4-character hex code."
+    },
+    "recordView.relatedActionShortcuts.launchType": {
+      "field": "launchType (same values as recordView.launchType above)",
+      "values": {
+        "SAME_TAB": {},
+        "NEW_TAB": {},
+        "DIALOG": {}
+      }
+    },
+    "validateDesignObject.severity": {
+      "field": "severity",
+      "parent": "validateDesignObject errors[].severity, warnings[].severity",
+      "description": "Diagnostic severity level from the design object validator.",
+      "values": {
+        "ERROR": {
+          "definition": "The object is broken — cannot be saved or published.",
+          "source": "[TOOL_SCHEMA]"
+        },
+        "WARNING": {
+          "definition": "The modeler flags this but the object still saves, publishes, and runs.",
+          "source": "[TOOL_SCHEMA]"
+        }
+      }
+    },
+    "listApplicationObjects.objectTypes": {
+      "field": "objectTypes (input filter)",
+      "parent": "listApplicationObjects",
+      "description": "The 17 object types in the listApplicationObjects enum. Used to filter which types are returned.",
+      "values": {
+        "recordTypes": {},
+        "interfaces": {},
+        "expressionRules": {},
+        "processModels": {},
+        "processes": {},
+        "sites": {},
+        "portals": {},
+        "groups": {},
+        "constants": {},
+        "connectedSystems": {},
+        "integrations": {},
+        "webApis": {},
+        "documents": {},
+        "folders": {},
+        "agents": {},
+        "aiSkills": {},
+        "roboticTasks": {}
+      }
+    },
+    "constant.type": {
+      "field": "type",
+      "parent": "getConstant, createConstant, updateConstant",
+      "description": "The Appian type of a constant's value. Determines what values are accepted.",
+      "values": {
+        "TEXT": {
+          "definition": "A text string.",
+          "value_format": "literal string"
+        },
+        "NUMBER": {
+          "definition": "A number.",
+          "value_format": "literal number"
+        },
+        "INTEGER": {
+          "definition": "An integer value.",
+          "value_format": "literal integer"
+        },
+        "BOOLEAN": {
+          "definition": "A boolean value.",
+          "value_format": "literal true/false"
+        },
+        "DATE": {
+          "definition": "A date.",
+          "value_format": "YYYY-MM-DD string"
+        },
+        "DATETIME": {
+          "definition": "Date and time.",
+          "value_format": "YYYY-MM-DD HH:MM:SS string"
+        },
+        "TIME": {
+          "definition": "Time of day.",
+          "value_format": "HH:MM:SS string"
+        },
+        "USER": {
+          "definition": "An Appian user.",
+          "value_format": "username string"
+        },
+        "EMAIL_ADDRESS": {
+          "definition": "An email address.",
+          "value_format": "email string"
+        },
+        "GROUP": {
+          "definition": "An Appian group.",
+          "value_format": "group name string"
+        },
+        "USER_OR_GROUP": {
+          "definition": "Username or group name.",
+          "value_format": "username or group name string"
+        },
+        "GROUP_TYPE": {
+          "definition": "A group type.",
+          "value_format": "group type ID string"
+        },
+        "FOLDER": {
+          "definition": "An Appian folder reference.",
+          "value_format": "folder UUID string"
+        },
+        "DOCUMENT": {
+          "definition": "An Appian document reference.",
+          "value_format": "document UUID string"
+        },
+        "PROCESS_MODEL": {
+          "definition": "A process model reference.",
+          "value_format": "process model UUID string"
+        },
+        "RECORD_TYPE": {
+          "definition": "A record type reference.",
+          "value_format": "record type UUID string"
+        },
+        "CONNECTED_SYSTEM": {
+          "definition": "A connected system reference.",
+          "value_format": "connected system UUID string"
+        },
+        "APPLICATION": {
+          "definition": "An application reference.",
+          "value_format": "application UUID string"
+        },
+        "KNOWLEDGE_CENTER": {
+          "definition": "A knowledge center reference.",
+          "value_format": "KC UUID string"
+        },
+        "TEMPO_REPORT": {
+          "definition": "A Tempo report reference.",
+          "value_format": "report UUID string"
+        },
+        "TASK_REPORT": {
+          "definition": "A task report reference.",
+          "value_format": "report UUID string"
+        },
+        "DOCUMENT_OR_FOLDER": {
+          "definition": "Either a document or folder.",
+          "value_format": "object UUID string"
+        },
+        "DATA_STORE_ENTITY": {
+          "definition": "A data store entity reference.",
+          "value_format": "entity UUID string"
+        }
+      }
+    }
+  },
+  "_summary": {
+    "total_enums_documented": 35,
+    "sources": {
+      "live_mcp_observed": "Values seen in actual MCP tool responses from the live research apps (plugin 26.6.100)",
+      "tool_schema_allowedValues": "Values extracted from MCP tool parameter allowedValues arrays in the server definitions",
+      "appian_docs_26_10": "Values confirmed from Appian 26.10 documentation pages"
+    }
+  },
+  "typeNamingSystems": {
+    "description": "Appian uses multiple naming conventions for the same underlying types in different contexts. This cross-reference maps all five naming systems to each other.",
+    "contexts": [
+      {
+        "context": "interface/expression rule inputs",
+        "field": "inputs[].type",
+        "mcpSource": "getInterface, getExpressionRule",
+        "naming": "Human-readable display names + URN references",
+        "scalarExamples": [
+          "Text",
+          "Number (Integer)",
+          "Number (Decimal)",
+          "Boolean",
+          "Date",
+          "Date and Time",
+          "Time",
+          "User",
+          "Group",
+          "Document",
+          "Folder",
+          "Encrypted Text",
+          "Map",
+          "Password",
+          "SafeURI"
+        ],
+        "referenceExample": "{urn:com:appian:recordtype:datatype}<uuid>"
+      },
+      {
+        "context": "record type fields",
+        "field": "fieldType",
+        "mcpSource": "getRecordType.fields[], addRecordTypeField",
+        "naming": "UPPER_SNAKE_CASE codes",
+        "scalarExamples": [
+          "TEXT",
+          "INTEGER",
+          "DECIMAL",
+          "BOOLEAN",
+          "DATE",
+          "DATETIME",
+          "TIME",
+          "USER",
+          "GROUP",
+          "DOCUMENT",
+          "FOLDER",
+          "EXTRA_LONG_TEXT",
+          "NUMBER"
+        ]
+      },
+      {
+        "context": "constant types",
+        "field": "type",
+        "mcpSource": "getConstant, createConstant, updateConstant",
+        "naming": "UPPER_SNAKE_CASE (extended set, 23 values)",
+        "scalarExamples": [
+          "TEXT",
+          "NUMBER",
+          "INTEGER",
+          "BOOLEAN",
+          "DATE",
+          "DATETIME",
+          "TIME",
+          "USER",
+          "EMAIL_ADDRESS",
+          "GROUP",
+          "USER_OR_GROUP",
+          "FOLDER",
+          "DOCUMENT",
+          "PROCESS_MODEL",
+          "RECORD_TYPE",
+          "CONNECTED_SYSTEM",
+          "APPLICATION",
+          "KNOWLEDGE_CENTER",
+          "TEMPO_REPORT",
+          "TASK_REPORT",
+          "DOCUMENT_OR_FOLDER",
+          "DATA_STORE_ENTITY",
+          "GROUP_TYPE"
+        ]
+      },
+      {
+        "context": "process variable types",
+        "field": "type",
+        "mcpSource": "getProcessModel.processVariables[], updateProcessModel",
+        "naming": "Same as interface inputs (human-readable)",
+        "scalarExamples": [
+          "Text",
+          "Number (Integer)",
+          "Boolean",
+          "Date and Time"
+        ]
+      },
+      {
+        "context": "ICP legacy v21.4 constant types",
+        "field": "const_type",
+        "mcpSource": "ICP export only (not in MCP)",
+        "naming": "PascalCase/lowercase with ?list suffix",
+        "scalarExamples": [
+          "string",
+          "time",
+          "ProcessModel",
+          "Group",
+          "Group?list",
+          "Text?list",
+          "DataStoreEntity",
+          "RecordType2",
+          "CollaborationDocument",
+          "CollaborationFolder"
+        ]
+      }
+    ],
+    "typeCrosswalk": {
+      "description": "Maps the same underlying type across all naming systems.",
+      "types": [
+        {
+          "underlying": "text",
+          "inputType": "Text",
+          "fieldType": "TEXT",
+          "constantType": "TEXT",
+          "icpLegacy": "string"
+        },
+        {
+          "underlying": "integer",
+          "inputType": "Number (Integer)",
+          "fieldType": "INTEGER",
+          "constantType": "INTEGER",
+          "icpLegacy": null
+        },
+        {
+          "underlying": "decimal",
+          "inputType": "Number (Decimal)",
+          "fieldType": "DECIMAL",
+          "constantType": "NUMBER",
+          "icpLegacy": null
+        },
+        {
+          "underlying": "boolean",
+          "inputType": "Boolean",
+          "fieldType": "BOOLEAN",
+          "constantType": "BOOLEAN",
+          "icpLegacy": null
+        },
+        {
+          "underlying": "date",
+          "inputType": "Date",
+          "fieldType": "DATE",
+          "constantType": "DATE",
+          "icpLegacy": null
+        },
+        {
+          "underlying": "datetime",
+          "inputType": "Date and Time",
+          "fieldType": "DATETIME",
+          "constantType": "DATETIME",
+          "icpLegacy": null
+        },
+        {
+          "underlying": "time",
+          "inputType": "Time",
+          "fieldType": "TIME",
+          "constantType": "TIME",
+          "icpLegacy": "time"
+        },
+        {
+          "underlying": "user",
+          "inputType": "User",
+          "fieldType": "USER",
+          "constantType": "USER",
+          "icpLegacy": null
+        },
+        {
+          "underlying": "group",
+          "inputType": "Group",
+          "fieldType": "GROUP",
+          "constantType": "GROUP",
+          "icpLegacy": "Group"
+        },
+        {
+          "underlying": "document",
+          "inputType": "Document",
+          "fieldType": "DOCUMENT",
+          "constantType": "DOCUMENT",
+          "icpLegacy": "CollaborationDocument"
+        },
+        {
+          "underlying": "folder",
+          "inputType": "Folder",
+          "fieldType": "FOLDER",
+          "constantType": "FOLDER",
+          "icpLegacy": "CollaborationFolder"
+        },
+        {
+          "underlying": "long_text",
+          "inputType": null,
+          "fieldType": "EXTRA_LONG_TEXT",
+          "constantType": null,
+          "icpLegacy": null
+        },
+        {
+          "underlying": "number",
+          "inputType": null,
+          "fieldType": "NUMBER",
+          "constantType": "NUMBER",
+          "icpLegacy": null
+        },
+        {
+          "underlying": "encrypted",
+          "inputType": "Encrypted Text",
+          "fieldType": null,
+          "constantType": null,
+          "icpLegacy": null
+        },
+        {
+          "underlying": "map",
+          "inputType": "Map",
+          "fieldType": null,
+          "constantType": null,
+          "icpLegacy": null
+        },
+        {
+          "underlying": "password",
+          "inputType": "Password",
+          "fieldType": null,
+          "constantType": null,
+          "icpLegacy": null
+        },
+        {
+          "underlying": "safe_uri",
+          "inputType": "SafeURI",
+          "fieldType": null,
+          "constantType": null,
+          "icpLegacy": null
+        },
+        {
+          "underlying": "email",
+          "inputType": null,
+          "fieldType": null,
+          "constantType": "EMAIL_ADDRESS",
+          "icpLegacy": null
+        },
+        {
+          "underlying": "user_or_group",
+          "inputType": null,
+          "fieldType": null,
+          "constantType": "USER_OR_GROUP",
+          "icpLegacy": null
+        },
+        {
+          "underlying": "group_type",
+          "inputType": null,
+          "fieldType": null,
+          "constantType": "GROUP_TYPE",
+          "icpLegacy": null
+        },
+        {
+          "underlying": "process_model",
+          "inputType": null,
+          "fieldType": null,
+          "constantType": "PROCESS_MODEL",
+          "icpLegacy": "ProcessModel"
+        },
+        {
+          "underlying": "record_type",
+          "inputType": "{urn:...}<uuid>",
+          "fieldType": null,
+          "constantType": "RECORD_TYPE",
+          "icpLegacy": "RecordType2"
+        },
+        {
+          "underlying": "connected_sys",
+          "inputType": null,
+          "fieldType": null,
+          "constantType": "CONNECTED_SYSTEM",
+          "icpLegacy": null
+        },
+        {
+          "underlying": "application",
+          "inputType": null,
+          "fieldType": null,
+          "constantType": "APPLICATION",
+          "icpLegacy": null
+        },
+        {
+          "underlying": "data_store_ent",
+          "inputType": null,
+          "fieldType": null,
+          "constantType": "DATA_STORE_ENTITY",
+          "icpLegacy": "DataStoreEntity"
+        }
+      ]
+    }
+  }
+}

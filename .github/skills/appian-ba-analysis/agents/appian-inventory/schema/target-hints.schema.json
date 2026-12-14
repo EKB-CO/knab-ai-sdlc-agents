@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Optional target-hints overlay (schema 2.2)",
+  "description": "Optional file inventory/<prefix>/target-hints.json. Holds technology-specific hints keyed by inventory IDs or names; never part of inventory.json. Subset of JSON Schema as used by tools/inv_validate.py.",
+  "type": "object",
+  "required": ["schemaVersion"],
+  "properties": {
+    "schemaVersion": { "type": "string" },
+    "objects": { "type": "object" },
+    "dataModel": { "type": "object" },
+    "stateModels": { "type": "object" },
+    "configuration": { "type": "object" },
+    "plugins": { "type": "object" }
+  }
+}

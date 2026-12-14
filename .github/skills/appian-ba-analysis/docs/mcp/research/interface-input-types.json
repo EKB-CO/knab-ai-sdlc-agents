@@ -1,0 +1,302 @@
+{
+  "_provenance": {
+    "applications": [
+      "MyTestApp",
+      "W0102ER",
+      "NZC (Net Zero Carbon Reporting)"
+    ],
+    "plugin": "DevMCP 26.6.100",
+    "date": "2026-11-21",
+    "status": "observed evidence; real object names below are observed values from the named applications"
+  },
+  "_description": "Complete enumeration of interface/expression rule input types. Updated with verified observations, naming conventions, and the scalar-vs-structured distinction.",
+  "_verified_through": "Live MCP calls against MyTestApp (19 interfaces, 19 expression rules), W0102ER, and NZC apps. DevMCP plugin 26.6.100, 2026-11-21.",
+  "_key_finding": "Two distinct type categories: scalar built-in types (15 values) and structured type references (Record Type URNs, CDT URNs). Different naming from record field fieldType (UPPER_SNAKE_CASE).",
+  "inputTypeCategories": {
+    "scalar_builtin": {
+      "description": "Single-value Appian types. All support multiple=true for list-of-type inputs.",
+      "naming": "Human-readable display names (e.g. 'Number (Integer)'), NOT the UPPER_SNAKE_CASE codes used by record field fieldType.",
+      "types": [
+        {
+          "name": "Text",
+          "fieldType_equiv": "TEXT",
+          "observed": true
+        },
+        {
+          "name": "Number (Integer)",
+          "fieldType_equiv": "INTEGER",
+          "observed": true
+        },
+        {
+          "name": "Number (Decimal)",
+          "fieldType_equiv": "DECIMAL",
+          "observed": true
+        },
+        {
+          "name": "Boolean",
+          "fieldType_equiv": "BOOLEAN",
+          "observed": true
+        },
+        {
+          "name": "Date",
+          "fieldType_equiv": "DATE",
+          "observed": false
+        },
+        {
+          "name": "Date and Time",
+          "fieldType_equiv": "DATETIME",
+          "observed": false
+        },
+        {
+          "name": "Time",
+          "fieldType_equiv": "TIME",
+          "observed": false
+        },
+        {
+          "name": "User",
+          "fieldType_equiv": "USER",
+          "observed": false
+        },
+        {
+          "name": "Group",
+          "fieldType_equiv": "GROUP",
+          "observed": false
+        },
+        {
+          "name": "Document",
+          "fieldType_equiv": "DOCUMENT",
+          "observed": false
+        },
+        {
+          "name": "Folder",
+          "fieldType_equiv": "FOLDER",
+          "observed": false
+        },
+        {
+          "name": "Encrypted Text",
+          "fieldType_equiv": null,
+          "observed": false
+        },
+        {
+          "name": "Map",
+          "fieldType_equiv": null,
+          "observed": false
+        },
+        {
+          "name": "Password",
+          "fieldType_equiv": null,
+          "observed": false
+        },
+        {
+          "name": "SafeURI",
+          "fieldType_equiv": null,
+          "observed": false
+        }
+      ]
+    },
+    "structured_reference": {
+      "description": "References to complex object types: record types and custom data types. The input receives the full object with all its fields.",
+      "types": [
+        {
+          "format": "{urn:com:appian:recordtype:datatype}<uuid>",
+          "description": "A record of a specific record type. Carries all record fields and relationships as sub-fields accessible via recordType! references in the interface expression. Example: ri!onbApplication['recordType!{uuid}Name.fields.{fieldUuid}status'].",
+          "observed": true,
+          "observed_in": "4 interfaces in MyTestApp (record view summaries + form), 1 in W0102ER",
+          "multiple_support": true,
+          "multiple_example": "M_CreateOrUpdateOnbApplication has 11 inputs typed as record type references with multiple=true (deletedOnbAuditLogRecords, etc.)"
+        },
+        {
+          "format": "{urn:com:appian:types:<namespace>}<cdtName>",
+          "description": "A Custom Data Type (CDT). Expected format based on ICP export and documentation. Not yet observed in MCP getInterface/getExpressionRule responses — all observed structured inputs use record type references.",
+          "observed": false,
+          "observed_in": "ICP export parsed.json: entities have type '{urn:com:appian:types:ICP}ICP_ClaimDetails'. Likely appears when interface inputs are typed as CDTs.",
+          "multiple_support": true
+        }
+      ]
+    }
+  },
+  "naming_systems_comparison": {
+    "description": "Appian uses THREE different naming conventions for the same underlying types, depending on context. Mappers must handle all three.",
+    "systems": [
+      {
+        "context": "Interface/expression rule inputs (ri!)",
+        "naming": "Human-readable display names",
+        "examples": [
+          "Text",
+          "Number (Integer)",
+          "Number (Decimal)",
+          "Boolean",
+          "Date",
+          "Date and Time"
+        ],
+        "record_types": "{urn:com:appian:recordtype:datatype}<uuid>",
+        "source": "getInterface.inputs[].type, getExpressionRule.inputs[].type"
+      },
+      {
+        "context": "Record type fields (fieldType)",
+        "naming": "UPPER_SNAKE_CASE codes",
+        "examples": [
+          "TEXT",
+          "INTEGER",
+          "DECIMAL",
+          "BOOLEAN",
+          "DATE",
+          "DATETIME",
+          "USER",
+          "GROUP",
+          "DOCUMENT",
+          "FOLDER",
+          "EXTRA_LONG_TEXT",
+          "NUMBER"
+        ],
+        "source": "getRecordType.fields[].fieldType, addRecordTypeField.fieldType"
+      },
+      {
+        "context": "Constant types",
+        "naming": "UPPER_SNAKE_CASE, different set (23 values, includes reference types)",
+        "examples": [
+          "TEXT",
+          "NUMBER",
+          "INTEGER",
+          "BOOLEAN",
+          "DATE",
+          "DATETIME",
+          "TIME",
+          "USER",
+          "GROUP",
+          "FOLDER",
+          "DOCUMENT",
+          "PROCESS_MODEL",
+          "RECORD_TYPE",
+          "CONNECTED_SYSTEM",
+          "APPLICATION",
+          "KNOWLEDGE_CENTER",
+          "TEMPO_REPORT",
+          "TASK_REPORT",
+          "DOCUMENT_OR_FOLDER",
+          "DATA_STORE_ENTITY",
+          "EMAIL_ADDRESS",
+          "USER_OR_GROUP",
+          "GROUP_TYPE"
+        ],
+        "source": "createConstant.type, getConstant.type, listConstants.items[].type"
+      },
+      {
+        "context": "Process variable types",
+        "naming": "Same as interface inputs (human-readable)",
+        "examples": [
+          "Text",
+          "Number (Integer)",
+          "Boolean",
+          "Date and Time"
+        ],
+        "source": "getProcessModel.processVariables[].type, updateProcessModel.processVariables[].type"
+      },
+      {
+        "context": "ICP legacy (v21.4) constant types",
+        "naming": "PascalCase/lowercase with ?list suffix",
+        "examples": [
+          "string",
+          "time",
+          "ProcessModel",
+          "Group?list",
+          "DataStoreEntity",
+          "RecordType2",
+          "CollaborationDocument"
+        ],
+        "source": "ICP export parsed.json constants: const_type field"
+      }
+    ]
+  },
+  "observed_type_usage": {
+    "myTestApp_interfaces": [
+      {
+        "interface": "M_RetailClientOnboardingDashboard",
+        "inputs": [],
+        "note": "Dashboard — no ri! inputs"
+      },
+      {
+        "interface": "M_ComplianceWorkbench",
+        "inputs": [],
+        "note": "Dashboard — no ri! inputs"
+      },
+      {
+        "interface": "M_OrchestratorDashboard",
+        "inputs": [],
+        "note": "Dashboard — no ri! inputs"
+      },
+      {
+        "interface": "M_OnbApplicationSummary",
+        "inputs": [
+          {
+            "name": "onbApplication",
+            "type": "recordType",
+            "multiple": false
+          }
+        ],
+        "note": "Record view"
+      },
+      {
+        "interface": "M_OnbComplianceCaseSummary",
+        "inputs": [
+          {
+            "name": "onbComplianceCase",
+            "type": "recordType",
+            "multiple": false
+          }
+        ],
+        "note": "Record view"
+      },
+      {
+        "interface": "M_CreateOrUpdateOnbApplication",
+        "inputs": [
+          {
+            "name": "onbApplication",
+            "type": "recordType",
+            "multiple": false
+          },
+          {
+            "name": "cancel",
+            "type": "Boolean"
+          },
+          {
+            "name": "isUpdate",
+            "type": "Boolean"
+          },
+          {
+            "name": "deleted*Records (x11)",
+            "type": "recordType",
+            "multiple": true
+          }
+        ],
+        "note": "Form — 14 total inputs"
+      }
+    ],
+    "myTestApp_expressionRules": [
+      {
+        "rule": "M_CalculateDataCompletenessPercentage",
+        "inputs": [
+          "Number (Integer) x2"
+        ]
+      },
+      {
+        "rule": "M_RoutingDecisionLogic",
+        "inputs": [
+          "Text x3",
+          "Boolean",
+          "Text (multiple)"
+        ]
+      },
+      {
+        "rule": "M_CalculateAMLRiskScore",
+        "inputs": [
+          "Text x8",
+          "Boolean x2",
+          "Number (Decimal) x12",
+          "Number (Integer)",
+          "Text (multiple) x3"
+        ]
+      }
+    ]
+  }
+}

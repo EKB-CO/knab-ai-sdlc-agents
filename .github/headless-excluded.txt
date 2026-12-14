@@ -34,3 +34,22 @@ appian-analyser
 appian-interface-capture
 appian-migration-reviewer
 angular-developer
+
+# Appian BA analysis (inventory, user stories, verification): interactive team use, not a headless run
+appian-ba-analysis
+appian-inventory
+appian-inventory-coordinator
+appian-inventory-analyzer
+appian-inventory-data
+appian-inventory-security
+appian-inventory-reviewer
+appian-stories-coordinator
+appian-stories-behavior
+appian-stories-data
+appian-stories-integration
+appian-verification-coordinator
+appian-verify-inventory
+appian-verify-correctness
+appian-verify-consistency
+appian-verify-structure
+appian-verify-cross-application

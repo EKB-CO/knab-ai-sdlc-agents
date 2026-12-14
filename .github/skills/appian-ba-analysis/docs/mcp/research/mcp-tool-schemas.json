@@ -1,0 +1,1064 @@
+{
+  "_provenance": {
+    "applications": [
+      "NZC (Net Zero Carbon Reporting)",
+      "W0102ER"
+    ],
+    "plugin": "DevMCP 26.6.100",
+    "date": "2026-11-21",
+    "note": "response sketches are one-call shapes; docs/mcp/tool-spec.json (from server source) is authoritative for parameters",
+    "status": "observed evidence; real object names below are observed values from the named applications"
+  },
+  "_description": "Schema definitions for Appian DEV MCP tools. Shows input parameters and response shapes with data types (no concrete values). Tools classified as: discovery (list* - shallow enumeration), analysis (get* - full detail for one object), reference (list*Type*/get*Schema - type system enumeration).",
+  "_verified_through": "Live MCP calls against Net Zero Carbon Reporting and W0102ER applications, 2026-11-21.",
+  "_classification_confirmed": true,
+  "objectTypes": {
+    "Record Type": {
+      "category": "Data",
+      "discovery": {
+        "listRecordTypes": {
+          "inputs": {
+            "appUuid": "string (UUID)",
+            "query": "string",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": {
+            "items": "array of {uuid: string, name: string, description: string, pluralName: string}",
+            "total": "integer",
+            "limit": "integer",
+            "offset": "integer"
+          }
+        }
+      },
+      "analysis": {
+        "getRecordType": {
+          "inputs": {
+            "uuid": "string (UUID)",
+            "version": "string (optional)"
+          },
+          "output": {
+            "uuid": "string",
+            "name": "string",
+            "description": "string",
+            "pluralName": "string",
+            "typeReference": "string (format: {urn:com:appian:recordtype:datatype}<uuid>)",
+            "sourceType": "string (DATABASE|WEB_SERVICE|PROCESS|SALESFORCE)",
+            "tableName": "string",
+            "dataSourceName": "string (UUID-key)",
+            "fields": "array of {uuid: string, fieldName: string, fieldType: string, displayName: string, isPrimaryKey: boolean, isUnique: boolean, sourceFieldName: string, sourceFieldType: string}",
+            "relationships": "array of {updateBehavior: string, relationshipUuid: string, relationshipName: string, sourceRecordTypeFieldUuid: string, targetRecordTypeFieldUuid: string, targetRecordTypeUuid: string, relationshipType: string}",
+            "hasRecordEvents": "boolean",
+            "securityRules": "array of {uuid: string, isActive: boolean, membershipType: string, fieldUuids: array of string, groupUuids: array of string, conditionOperator: string, conditions: array}",
+            "titleExpression": "string (SAIL expression)",
+            "hideNewsView": "boolean",
+            "hideRelatedActionsView": "boolean",
+            "listColumns": "array of string (field UUIDs)",
+            "versionId": "string",
+            "_rest": "{url: string}"
+          }
+        }
+      },
+      "subObject": {
+        "listRecordTypeFields": {
+          "inputs": {
+            "uuid": "string"
+          },
+          "output": "array of {isCustomField: boolean, name: string, uuid: string, type: string}"
+        },
+        "listRecordTypeRelationships": {
+          "inputs": {
+            "uuid": "string"
+          },
+          "output": "array of {name: string, uuid: string, sourceField: string, targetRecordName: string, targetRecordUuid: string, targetField: string, type: string}"
+        },
+        "listRecordTypeActions": {
+          "inputs": {
+            "uuid": "string"
+          },
+          "output": "array of {uuid: string, displayName: string, processModelUuid: string, actionType: string, description: string, icon: string, visibilityExpr: string, dialogWidth: string, dialogHeight: string, contextExpr: string}"
+        },
+        "listRecordTypeViews": {
+          "inputs": {
+            "uuid": "string"
+          },
+          "output": "array of {urlStub: string, nameExpr: string, uiExpr: string, visibilityExpr: string, relatedActionShortcuts: array of string, launchType: string, securityMode: string, securityRule: object}"
+        },
+        "listRecordTypeUserFilters": {
+          "inputs": {
+            "uuid": "string"
+          },
+          "output": "array of {name: string, facetType: string, expression: string, sourceRef: string, orderIndex: integer}"
+        },
+        "listRecordData": {
+          "inputs": {
+            "uuid": "string",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "string (CSV format with field-name headers)"
+        },
+        "insertRecordData": {
+          "inputs": {
+            "uuid": "string",
+            "csvData": "string"
+          },
+          "output": "array of {inserted row with assigned primary keys}"
+        },
+        "updateRecordData": {
+          "inputs": {
+            "uuid": "string",
+            "csvData": "string"
+          },
+          "output": "array of {updated rows}"
+        },
+        "deleteRecordData": {
+          "inputs": {
+            "uuid": "string",
+            "csvData": "string"
+          },
+          "output": "empty or confirmation"
+        },
+        "getRecordEventsConfig": {
+          "inputs": {
+            "uuid": "string"
+          },
+          "output": "{baseRecordTypeUuid: string, eventHistoryRecordTypeUuid: string, eventTypeLookupRecordTypeUuid: string, replyThreadRecordTypeUuid: string, subscriberRecordTypeUuid: string, eventTypes: array of string, generateCommonEvents: boolean, *RelationshipUuid: string, *FieldUuid: string, commentEventTypeId: integer}"
+        },
+        "getRecordTypeField": {
+          "inputs": {
+            "uuid": "string",
+            "field_name": "string"
+          },
+          "output": "{uuid: string, fieldName: string, fieldType: string, displayName: string, isPrimaryKey: boolean, isUnique: boolean, sourceFieldName: string, sourceFieldType: string}"
+        }
+      },
+      "test": {}
+    },
+    "Data Store": {
+      "category": "Data",
+      "discovery": {
+        "listDataSources": {
+          "inputs": {},
+          "output": "array of {dataSourceName: string, displayName: string, databaseType: string}"
+        }
+      },
+      "subObject": {
+        "listDatabaseTables": {
+          "inputs": {
+            "dataSourceName": "string",
+            "schema": "string (optional)",
+            "includeViews": "boolean",
+            "query": "string (optional)",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "{dataSourceName: string, schema: string, defaultSchema: string, schemas: array of string, tables: array of {name: string, schema: string, sourceType: string}, total: integer, limit: integer, offset: integer}"
+        },
+        "listDatabaseTableColumns": {
+          "inputs": {
+            "dataSourceName": "string",
+            "tableName": "string",
+            "schema": "string (optional)"
+          },
+          "output": "{columns: array of {name: string, sqlType: string, recommendedType: string, interchangeableTypes: array of string, suggestedFieldName: string, suggestedDisplayName: string, isPrimaryKey: boolean, isUnique: boolean}, eligibility: {canBackRecordType: boolean, reason: string}}"
+        }
+      }
+    },
+    "Connected System": {
+      "category": "Integration",
+      "discovery": {
+        "listConnectedSystems": {
+          "inputs": {
+            "appUuid": "string",
+            "query": "string (optional)",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "array of {uuid: string, name: string, type: string, description: string}"
+        }
+      },
+      "analysis": {
+        "getConnectedSystem": {
+          "inputs": {
+            "uuid": "string",
+            "version": "string (optional)"
+          },
+          "output": {
+            "_rest": "{url: string}",
+            "uuid": "string",
+            "name": "string",
+            "type": "string",
+            "description": "string",
+            "properties": "object (type-specific, e.g. {baseUrl, authType, apiKeySendAs, apiKeyName, apiKeyValue})",
+            "schema": "array of {key: string, label: string, type: string, required: boolean, allowedValues: array of string (optional), description: string (optional)}",
+            "versionId": "string"
+          }
+        }
+      },
+      "reference": {
+        "listConnectedSystemTypes": {
+          "inputs": {},
+          "output": {
+            "result": "array of {typeId: string, name: string, description: string}",
+            "note": "No pagination. Returns all installed connected system types. Independent of applications."
+          }
+        },
+        "getConnectedSystemType": {
+          "inputs": {
+            "typeId": "string"
+          },
+          "output": {
+            "typeId": "string",
+            "name": "string",
+            "description": "string",
+            "operations": "array of {operationId: string, name: string, description: string}",
+            "note": "Focuses on operations list which is what integrations reference via operationId."
+          }
+        }
+      },
+      "test": {}
+    },
+    "Integration": {
+      "category": "Integration",
+      "discovery": {
+        "listIntegrations": {
+          "inputs": {
+            "appUuid": "string",
+            "query": "string (optional)",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "array of {uuid: string, name: string, description: string, connectedSystemUuid: string}"
+        }
+      },
+      "analysis": {
+        "getIntegration": {
+          "inputs": {
+            "uuid": "string",
+            "version": "string (optional)"
+          },
+          "output": {
+            "_rest": "{url: string}",
+            "uuid": "string",
+            "name": "string",
+            "description": "string",
+            "connectedSystemUuid": "string",
+            "operationId": "string",
+            "properties": "object (type-specific: {useConnectedSystem, inheritBaseUrl, relativePath, httpMethod, requestTimeout, usage, queryParameters, headers, responseBodyParsing, errorHandling, ...})",
+            "inputs": "array of {name: string, type: string, multiple: boolean}",
+            "schema": "array of {key: string, label: string, type: string, required: boolean, allowedValues: array of string (optional), isExpressionable: boolean (optional)}",
+            "versionId": "string"
+          }
+        }
+      },
+      "test": {}
+    },
+    "Web API": {
+      "category": "Integration",
+      "discovery": {
+        "listWebApis": {
+          "inputs": {
+            "appUuid": "string",
+            "query": "string (optional)",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "array of {uuid: string, name: string, description: string}"
+        }
+      },
+      "analysis": {
+        "getWebApi": {
+          "inputs": {
+            "uuid": "string",
+            "expressionFilePath": "string (optional, writes expression body to file)",
+            "version": "string (optional)"
+          },
+          "output": {
+            "uuid": "string",
+            "name": "string",
+            "description": "string",
+            "expression": "string (SAIL a!httpResponse)",
+            "inputs": "array",
+            "versionId": "string",
+            "_rest": "{url: string}"
+          }
+        }
+      },
+      "test": {}
+    },
+    "Interface": {
+      "category": "User experience",
+      "discovery": {
+        "listInterfaces": {
+          "inputs": {
+            "appUuid": "string",
+            "query": "string (optional)",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "array of {uuid: string, name: string, description: string}"
+        }
+      },
+      "analysis": {
+        "getInterface": {
+          "inputs": {
+            "uuid": "string",
+            "expressionFilePath": "string (optional)",
+            "version": "string (optional)"
+          },
+          "output": {
+            "uuid": "string",
+            "name": "string",
+            "description": "string",
+            "expression": "string (SAIL component tree, body written to expressionFilePath when given; otherwise inlined)",
+            "inputs": "array of {name: string, type: string (CDT typeReference for record-typed), multiple: boolean}",
+            "versionId": "string",
+            "_rest": "{url: string}"
+          }
+        }
+      },
+      "subObject": {},
+      "test": {
+        "testInterface": {
+          "inputs": {
+            "uuid": "string",
+            "inputs": "object (key/value map of literal values)",
+            "timeoutSeconds": "integer",
+            "maxResponseSizeBytes": "integer"
+          },
+          "output": "{rendered SAIL component tree, diagnostics: {error: string | null}}"
+        },
+        "listInterfaceTestCases": {
+          "inputs": {
+            "uuid": "string"
+          },
+          "output": "array of {uuid: string, name: string, description: string, isDefault: boolean}"
+        },
+        "getInterfaceTestCase": {
+          "inputs": {
+            "uuid": "string",
+            "testCaseUuid": "string"
+          },
+          "output": "{uuid: string, name: string, inputs: array of {name, value, type}}"
+        },
+        "runInterfaceTestCase": {
+          "inputs": {
+            "uuid": "string",
+            "testCaseUuid": "string"
+          },
+          "output": "{success: boolean, output: any, duration: integer, errors: array of string}"
+        },
+        "runAllInterfaceTestCases": {
+          "inputs": {
+            "uuid": "string"
+          },
+          "output": "{totalCount: integer, passCount: integer, failCount: integer, results: array of {testCaseUuid, success, output, duration}}"
+        },
+        "createInterfaceTestCase": {
+          "inputs": {
+            "uuid": "string",
+            "name": "string",
+            "inputs": "array of {name, value (SAIL expression string), type}",
+            "description": "string (optional)",
+            "isDefault": "boolean (optional)"
+          },
+          "output": "created test case object"
+        },
+        "createInterfaceTestCases": {
+          "inputs": {
+            "uuid": "string",
+            "testCases": "array of test case objects"
+          },
+          "output": "{created: array, errors: array}"
+        },
+        "updateInterfaceTestCase": {
+          "inputs": {
+            "uuid": "string",
+            "testCaseUuid": "string",
+            "name": "string",
+            "inputs": "array (optional)"
+          },
+          "output": "updated test case object"
+        },
+        "deleteInterfaceTestCase": {
+          "inputs": {
+            "uuid": "string",
+            "testCaseUuid": "string"
+          },
+          "output": "empty"
+        }
+      }
+    },
+    "Site": {
+      "category": "User experience",
+      "discovery": {
+        "listSites": {
+          "inputs": {
+            "appUuid": "string",
+            "query": "string (optional)",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "array of {uuid: string, name: string, displayName: string, webAddressIdentifier: string, description: string}"
+        }
+      },
+      "analysis": {
+        "getSite": {
+          "inputs": {
+            "uuid": "string",
+            "version": "string (optional)"
+          },
+          "output": {
+            "uuid": "string",
+            "name": "string",
+            "displayName": "string",
+            "webAddressIdentifier": "string",
+            "description": "string",
+            "layout": "string",
+            "style": "string",
+            "pages": "array of {name: string, targetUuid: string, uuid: string, type: string, description: string, webAddressIdentifier: string, iconId: string, visibilityExpr: string}",
+            "versionId": "string"
+          }
+        }
+      },
+      "test": {}
+    },
+    "Portal": {
+      "category": "User experience",
+      "discovery": {
+        "listPortals": {
+          "inputs": {
+            "appUuid": "string",
+            "query": "string (optional)",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "array of {uuid: string, name: string, description: string}"
+        }
+      },
+      "analysis": {
+        "getPortal": {
+          "inputs": {
+            "uuid": "string",
+            "version": "string (optional)"
+          },
+          "output": {
+            "uuid": "string",
+            "name": "string",
+            "displayName": "string",
+            "webAddressIdentifier": "string",
+            "pages": "array of {name: string, targetUuid: string, uuid: string, description: string, webAddressIdentifier: string, iconId: string, width: string, visibilityExpr: string}",
+            "publish": "{status: string, published: boolean, error: string | null}",
+            "versionId": "string"
+          }
+        }
+      },
+      "subObject": {
+        "publishPortal": {
+          "inputs": {
+            "uuid": "string",
+            "versionId": "string (optional)"
+          },
+          "output": "{completed: boolean, publish: {status, published, error}}"
+        },
+        "unpublishPortal": {
+          "inputs": {
+            "uuid": "string",
+            "versionId": "string (optional)"
+          },
+          "output": "{completed: boolean (always true, synchronous)}"
+        }
+      }
+    },
+    "Expression Rule": {
+      "category": "Logic",
+      "discovery": {
+        "listExpressionRules": {
+          "inputs": {
+            "appUuid": "string",
+            "query": "string (optional)",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "array of {uuid: string, name: string, description: string}"
+        }
+      },
+      "analysis": {
+        "getExpressionRule": {
+          "inputs": {
+            "uuid": "string",
+            "expressionFilePath": "string (optional)",
+            "version": "string (optional)"
+          },
+          "output": {
+            "uuid": "string",
+            "name": "string",
+            "description": "string",
+            "expression": "string (SAIL expression, body written to expressionFilePath when given)",
+            "inputs": "array of {name: string, type: string, multiple: boolean}",
+            "versionId": "string",
+            "_rest": "{url: string}"
+          }
+        }
+      },
+      "test": {
+        "testRule": {
+          "inputs": {
+            "uuid": "string",
+            "type": "string (EXPRESSION_RULE|INTEGRATION)",
+            "inputs": "object (key/value map of literal values)",
+            "timeoutSeconds": "integer",
+            "maxResponseSizeBytes": "integer"
+          },
+          "output": "{result: any, errors: array | null}"
+        },
+        "validateExpression": {
+          "inputs": {
+            "expression": "string (raw SAIL expression)",
+            "bindings": "array (optional)",
+            "isInterface": "boolean"
+          },
+          "output": "{errors: array of {source: string, message: string, severity: string}}"
+        },
+        "listExpressionRuleTestCases": {
+          "inputs": {
+            "uuid": "string"
+          },
+          "output": "array of {uuid: string, name: string, description: string, isDefault: boolean}"
+        },
+        "getExpressionRuleTestCase": {
+          "inputs": {
+            "uuid": "string",
+            "testCaseUuid": "string"
+          },
+          "output": "{uuid: string, name: string, inputs: array, assertionType: string, expectedOutput: string, resultAssertion: string}"
+        },
+        "runExpressionRuleTestCase": {
+          "inputs": {
+            "uuid": "string",
+            "testCaseUuid": "string"
+          },
+          "output": "{success: boolean, output: any, duration: integer, errors: array}"
+        },
+        "runAllExpressionRuleTestCases": {
+          "inputs": {
+            "uuid": "string"
+          },
+          "output": "{totalCount: integer, passCount: integer, failCount: integer, results: array}"
+        },
+        "createExpressionRuleTestCase": {
+          "inputs": {
+            "uuid": "string",
+            "name": "string",
+            "inputs": "array",
+            "description": "string (optional)",
+            "isDefault": "boolean (optional)",
+            "assertionType": "string (optional)",
+            "expectedOutput": "string (optional)",
+            "resultAssertion": "string (optional)"
+          },
+          "output": "created test case object"
+        },
+        "createExpressionRuleTestCases": {
+          "inputs": {
+            "uuid": "string",
+            "testCases": "array"
+          },
+          "output": "{created: array, errors: array}"
+        },
+        "updateExpressionRuleTestCase": {
+          "inputs": {
+            "uuid": "string",
+            "testCaseUuid": "string",
+            "name": "string",
+            "inputs": "array (optional)",
+            "description": "string (optional)",
+            "isDefault": "boolean (optional)",
+            "assertionType": "string (optional)",
+            "expectedOutput": "string (optional)",
+            "resultAssertion": "string (optional)"
+          },
+          "output": "updated test case object"
+        },
+        "deleteExpressionRuleTestCase": {
+          "inputs": {
+            "uuid": "string",
+            "testCaseUuid": "string"
+          },
+          "output": "empty"
+        }
+      }
+    },
+    "Constant": {
+      "category": "Logic",
+      "discovery": {
+        "listConstants": {
+          "inputs": {
+            "appUuid": "string",
+            "query": "string (optional)",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "array of {uuid: string, name: string, type: string, value: any, description: string, multiple: boolean}"
+        }
+      },
+      "analysis": {
+        "getConstant": {
+          "inputs": {
+            "uuid": "string",
+            "version": "string (optional)"
+          },
+          "output": {
+            "uuid": "string",
+            "name": "string",
+            "type": "string",
+            "value": "any",
+            "description": "string",
+            "multiple": "boolean",
+            "versionId": "string",
+            "_rest": "{url: string}"
+          }
+        }
+      },
+      "test": {}
+    },
+    "Process Model": {
+      "category": "Workflow",
+      "discovery": {
+        "listProcessModels": {
+          "inputs": {
+            "appUuid": "string",
+            "query": "string (optional)",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": {
+            "items": "array of {uuid: string, name: {locale: string}, description: {}}",
+            "note": "Name is locale map (e.g. {en_US: 'Approval Flow'})"
+          }
+        }
+      },
+      "analysis": {
+        "getProcessModel": {
+          "inputs": {
+            "uuid": "string",
+            "version": "string (optional)"
+          },
+          "output": {
+            "creator": "string",
+            "uuid": "string",
+            "name": "object (locale map: {en_US: string, ...})",
+            "description": "object (locale map)",
+            "parentFolderUuid": "string",
+            "processVariables": "array of {name: string, type: string, isParameter: boolean, isRequired: boolean, multiple: boolean, value: string}",
+            "nodes": "array of {id: integer, type: string, name: object (locale map), coordinates: [integer, integer], uuid: string, typeName: string, connections: array of {targetNodeId: integer, activityChained: boolean, overridesAssignment: boolean, synchronizeData: boolean}}",
+            "lanes": "array",
+            "versionId": "string",
+            "_rest": "{url: string}"
+          }
+        }
+      },
+      "subObject": {
+        "listProcessModelNodes": {
+          "inputs": {
+            "processModelUuid": "string"
+          },
+          "output": "{totalCount: integer, nodes: array of {id, type, name, coordinates, uuid, typeName, connections, data, assignment, forms, decision}}"
+        },
+        "getProcessModelNode": {
+          "inputs": {
+            "processModelUuid": "string",
+            "nodeId": "integer"
+          },
+          "output": "single node object"
+        },
+        "listProcessVariables": {
+          "inputs": {
+            "processId": "integer"
+          },
+          "output": "object (keyed by variable name, runtime values of a process instance)"
+        },
+        "listProcessInstances": {
+          "inputs": {
+            "processModelUuid": "string",
+            "statusFilter": "string (optional)",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "{items: array, total: integer}"
+        },
+        "getProcessInstance": {
+          "inputs": {
+            "processId": "integer"
+          },
+          "output": "{status, timing, ownership, error, runtime variable values}"
+        },
+        "listProcessEvents": {
+          "inputs": {
+            "processId": "integer",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "array of audit-trail events sorted newest-first"
+        },
+        "listProcessModelFolders": {
+          "inputs": {
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "array of {uuid: string, name: string, description: string, numberOfProcessModels: integer, numberOfChildFolders: integer}"
+        },
+        "listMyTasks": {
+          "inputs": {
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "array of assigned tasks for current user"
+        },
+        "completeTask": {
+          "inputs": {
+            "taskId": "integer",
+            "inputs": "array (optional)"
+          },
+          "output": "confirmation"
+        }
+      },
+      "reference": {
+        "listProcessModelNodeTypes": {
+          "inputs": {},
+          "output": {
+            "items": "array of {type: string, typeName: string, category: string (activity|event|gateway), assignment: string (ATTENDED_ONLY|UNATTENDED_ONLY|ATTENDED_OR_UNATTENDED), deprecated: boolean (optional)}",
+            "totalCount": "integer",
+            "note": "No pagination params in output wrapper but totalCount reported. Returns all registered node types (178 in test environment)."
+          }
+        },
+        "getProcessModelNodeTypeSchema": {
+          "inputs": {
+            "type": "string",
+            "referenceUuid": "string (optional)",
+            "formInterfaceUuid": "string (optional)"
+          },
+          "output": {
+            "type": "string",
+            "typeName": "string",
+            "category": "string",
+            "assignment": "string",
+            "inputs": "array of {name: string, type: string, required: boolean, description: string}",
+            "outputs": "array of {name: string, type: string, description: string}"
+          }
+        }
+      },
+      "test": {
+        "testProcessModel": {
+          "inputs": {
+            "uuid": "string",
+            "inputs": "object (optional key/value map)",
+            "timeoutSeconds": "integer",
+            "maxResponseSizeBytes": "integer"
+          },
+          "output": "{processId: integer, status: string, processVariables: object}"
+        }
+      }
+    },
+    "Robotic Task": {
+      "category": "Workflow",
+      "discovery": {
+        "listRoboticTasks": {
+          "inputs": {
+            "name": "string (optional)",
+            "appUuid": "string (optional)",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "array of {uuid: string, name: string, description: string}"
+        }
+      },
+      "analysis": {
+        "getRoboticTask": {
+          "inputs": {
+            "uuid": "string"
+          },
+          "output": "robot task detail object"
+        }
+      }
+    },
+    "Document": {
+      "category": "Organization",
+      "discovery": {
+        "listDocuments": {
+          "inputs": {
+            "appUuid": "string",
+            "query": "string (optional)",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "array of {uuid: string, name: string, description: string}"
+        }
+      },
+      "analysis": {
+        "getDocument": {
+          "inputs": {
+            "uuid": "string",
+            "version": "string (optional)"
+          },
+          "output": "document metadata object"
+        },
+        "getDocumentText": {
+          "inputs": {
+            "uuid": "string",
+            "includeMetadata": "boolean (optional)"
+          },
+          "output": "string (extracted text content)"
+        },
+        "getDocumentContent": {
+          "inputs": {
+            "uuid": "string"
+          },
+          "output": "binary content"
+        }
+      },
+      "subObject": {
+        "replaceDocumentContent": {
+          "inputs": {
+            "uuid": "string",
+            "content": "string"
+          },
+          "output": "confirmation"
+        },
+        "uploadDocument": {
+          "inputs": {
+            "name": "string",
+            "parentFolderUuid": "string",
+            "content": "string",
+            "appUuid": "string",
+            "description": "string (optional)",
+            "extension": "string (optional)"
+          },
+          "output": "created document object"
+        }
+      }
+    },
+    "Folder": {
+      "category": "Organization",
+      "discovery": {
+        "listFolders": {
+          "inputs": {
+            "appUuid": "string",
+            "query": "string (optional)",
+            "folderType": "string (optional)",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "array of {uuid: string, name: string, folderType: string, description: string, createdAt: string, modifiedAt: string, parentFolderUuid: string}"
+        }
+      },
+      "analysis": {
+        "getFolder": {
+          "inputs": {
+            "uuid": "string"
+          },
+          "output": {
+            "uuid": "string",
+            "name": "string",
+            "folderType": "string (RULES_FOLDER|KNOWLEDGE_FOLDER|PROCESS_MODEL_FOLDER)",
+            "description": "string",
+            "createdAt": "string",
+            "modifiedAt": "string",
+            "parentFolderUuid": "string",
+            "_rest": "{url: string}"
+          }
+        }
+      },
+      "subObject": {
+        "listFolderContents": {
+          "inputs": {
+            "uuid": "string"
+          },
+          "output": "array of child objects"
+        }
+      }
+    },
+    "Group": {
+      "category": "Organization",
+      "discovery": {
+        "listGroups": {
+          "inputs": {
+            "appUuid": "string",
+            "query": "string (optional)",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "array of {uuid: string, groupName: string, displayName: string, description: string}"
+        }
+      },
+      "analysis": {
+        "getGroup": {
+          "inputs": {
+            "uuid": "string"
+          },
+          "output": {
+            "creator": "string",
+            "groupName": "string",
+            "uuid": "string",
+            "displayName": "string",
+            "description": "string",
+            "_rest": "{url: string}"
+          }
+        }
+      },
+      "subObject": {
+        "listGroupMembers": {
+          "inputs": {
+            "uuid": "string",
+            "directOnly": "boolean",
+            "memberType": "string (optional: user|group)",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "array of {type: string (user|group), name: string, displayName: string}"
+        }
+      }
+    },
+    "User": {
+      "category": "Organization",
+      "analysis": {
+        "createUser": {
+          "inputs": {
+            "username": "string",
+            "password": "string",
+            "firstName": "string (optional)",
+            "lastName": "string (optional)",
+            "email": "string (optional)",
+            "userType": "string (optional: BASIC|SYS_ADMIN)",
+            "temporaryPassword": "boolean"
+          },
+          "output": "created user object"
+        }
+      }
+    },
+    "AI Agent": {
+      "category": "AI",
+      "discovery": {
+        "listAgents": {
+          "inputs": {
+            "name": "string (optional)",
+            "appUuid": "string (optional)",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "array of agent summaries"
+        }
+      },
+      "analysis": {
+        "getAgent": {
+          "inputs": {
+            "uuid": "string",
+            "expand": "string (optional: variables,tools,testCases)"
+          },
+          "output": "full agent definition with expanded sub-resources"
+        }
+      }
+    },
+    "AI Skill": {
+      "category": "AI",
+      "discovery": {
+        "listAiSkills": {
+          "inputs": {
+            "name": "string (optional)",
+            "appUuid": "string (optional)",
+            "limit": "integer",
+            "offset": "integer"
+          },
+          "output": "array of AI skill summaries"
+        }
+      },
+      "analysis": {
+        "getAiSkill": {
+          "inputs": {
+            "uuid": "string"
+          },
+          "output": "full AI skill definition"
+        }
+      }
+    }
+  },
+  "crossCutting": {
+    "discovery": {
+      "listApplications": {
+        "inputs": {
+          "query": "string (optional)",
+          "limit": "integer",
+          "offset": "integer"
+        },
+        "output": "{items: array of {uuid: string, name: string, description: string, prefix: string, urlIdentifier: string}, total: integer, limit: integer, offset: integer}"
+      },
+      "listApplicationObjects": {
+        "inputs": {
+          "appUuid": "string",
+          "objectTypes": "array of string (optional)"
+        },
+        "output": "object keyed by type, each with {total: integer, items: array | truncated: boolean + message}. 17 types in enum. No limit/offset; truncated at 100 items."
+      }
+    },
+    "analysis": {
+      "getApplication": {
+        "inputs": {
+          "appUuid": "string"
+        },
+        "output": {
+          "uuid": "string",
+          "name": "string",
+          "description": "string",
+          "prefix": "string",
+          "urlIdentifier": "string",
+          "defaultObjects": "{administratorsGroupUuid: string, usersGroupUuid: string, processModelFolderUuid: string}"
+        }
+      },
+      "getObjectDependents": {
+        "inputs": {
+          "uuid": "string (any object type)"
+        },
+        "output": {
+          "uuid": "string",
+          "dependents": "array of {uuid: string, type: string, name: string, breadcrumb: string}",
+          "totalCount": "integer"
+        }
+      },
+      "getObjectSecurity": {
+        "inputs": {
+          "uuid": "string (any object type)"
+        },
+        "output": {
+          "objectType": "string",
+          "uuid": "string",
+          "roles": "array of {roleName: string, groupUuids: array of string, inheritedGroupUuids: array of string}"
+        }
+      }
+    },
+    "meta": {
+      "getDevMcpVersionInfo": {
+        "inputs": {},
+        "output": {
+          "plugin": "{name, version, key, buildTimestamp, pluginSrcSha, mcpSrcSha, composerCommit, composerBranch, aeCommit, appMarket: {status, latestVersion, downloadLink}}",
+          "mcpServer": "{available, versions}",
+          "recommendations": "array of string"
+        }
+      },
+      "listObjectVersions": {
+        "inputs": {
+          "uuid": "string",
+          "limit": "integer",
+          "offset": "integer"
+        },
+        "output": "{uuid: string, type: string, total: integer, versions: array of {version: string, isCurrent: boolean, isDraft: boolean, name: string, description: string, savedBy: string, savedOn: string}, limit: integer, offset: integer}"
+      },
+      "validateDesignObject": {
+        "inputs": {
+          "uuid": "string"
+        },
+        "output": "{hasErrors: boolean, hasWarnings: boolean, errors: array of {source, message, severity}, warnings: array of {source, message, severity}}"
+      }
+    }
+  }
+}
