@@ -14,6 +14,15 @@ description: Run a bounded .NET-to-Java migration stage locally or on an approve
    applicable consumer instructions. Load [semantic parity](references/parity.md)
    only for discovery, design, tests or implementation. Do not eagerly load
    every stage's knowledge.
+   Then load only what the stage needs from the on-demand knowledge:
+   the stage playbook `references/stages/<id>-<name>.md` (procedure, exit checks;
+   artifact templates in `templates/artifacts/`); [guardrails](references/guardrails.md)
+   for every stage; [mapping](references/mapping.md) and
+   [pitfalls](references/pitfalls.md) when choosing Java technology or porting
+   logic; [conventions](references/conventions.md) (IDs, traceability, statuses);
+   [roles](references/roles.md); [Gradle baseline](references/gradle-baseline.md)
+   for the foundation task; [CRAP measurement](references/crap-measurement.md)
+   for stage 09.
 3. Work one stage or one dependency-ready task at a time. A headless stage 07
    invocation executes the approved plan sequentially, one dependency-ready
    task at a time, and completes only when every task is done. Requirements stage 03

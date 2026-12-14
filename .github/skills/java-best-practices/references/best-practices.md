@@ -40,7 +40,7 @@ are not universal requirements.
 - AAA structure, one behaviour per test, descriptive names (`shouldReject_whenQuantityNegative`).
 - Deterministic: inject `Clock`/id generators; no sleeps; no test-order dependence.
 - Testcontainers for PostgreSQL (reuse containers via singleton), WireMock for HTTP.
-- Test pyramid: many unit, focused contract/integration; JaCoCo ≥ 80% on application/domain.
+- Test pyramid: many unit, focused contract/integration; JaCoCo floor = the project's configured gate (80% only if none is configured; migrated apps use 90% line coverage). See `testing-standards.md`.
 
 **Quality gates**
 - Gradle Wrapper build green (`.\gradlew.bat build` on Windows, `./gradlew build` on Linux), plus the project's additional Gradle gate tasks; compile with `-Xlint:all -Werror` where practical; Checkstyle/SpotBugs configured and clean (or documented suppressions with reason).

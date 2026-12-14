@@ -62,8 +62,14 @@ completion. No quality metric or approval can be invented by the worker.
 Reviewed read-only source: the local `eduardo-net-to-java-migration` toolkit,
 revision `07324bed867455b346be498de64309e0e89ba8ad`. Its README, pipeline, config,
 mapping skill and approval guard describe the migration concepts considered here.
-No tracked license was present. These integration assets are independently
-authored; no upstream scaffolder, code, templates or role bodies were copied.
+No tracked license was present. The stage contract, adapter and execution
+documents are independently authored. The later-added knowledge references
+(`mapping.md`, `pitfalls.md`, `guardrails.md`, `roles.md`, `conventions.md`, the
+stage playbooks, `templates/artifacts/` and the `java-best-practices` principles,
+Java/testing/IaC standards) were ported from that toolkit and adapted to Gradle,
+the `result.json` contract and Copilot-native layout; its Maven baseline,
+`crap4java` guidance, scaffolder and Claude-specific output were not ported.
+Confirm the upstream license position with its owner before wider distribution.
 There is no dependency on that local source path, no vendored snapshot and no
 automatic synchronization with upstream. Review future changes explicitly.
 

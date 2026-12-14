@@ -8,7 +8,12 @@ description: >
 
 # Java best practices
 
-Read the bundled [full rule set](references/best-practices.md) on demand.
+Read the bundled [full rule set](references/best-practices.md) on demand. Further
+on-demand references, loaded only when the task needs them:
+[engineering principles](references/engineering-principles.md) (SOLID/DRY/YAGNI/KISS,
+choosing patterns), [Java standards](references/java-standards.md),
+[testing standards](references/testing-standards.md) and
+[IaC/container/CI standards](references/iac-standards.md).
 Copy this complete skill directory, including `references`, for user-level or
 repository-level installation; it has no dependency on an instructions directory.
 Resolve conflicts with project-approved versions, architecture and gate tasks.
