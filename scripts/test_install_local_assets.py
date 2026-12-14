@@ -73,7 +73,7 @@ class InstallTests(unittest.TestCase):
                 command.append(bash_path(project))
             if dry:
                 command.append("--dry-run")
-        return subprocess.run(command, env=env, capture_output=True, text=True, timeout=60)
+        return subprocess.run(command, env=env, capture_output=True, text=True, timeout=300)
 
     def test_dry_run_writes_nothing_in_both_scopes(self):
         for runtime, executable in self.runtimes:
@@ -262,7 +262,7 @@ class HeadlessTests(unittest.TestCase):
                 command += ["--exclude", item]
             if dry:
                 command.append("--dry-run")
-        return subprocess.run(command, env=env, capture_output=True, text=True, timeout=120)
+        return subprocess.run(command, env=env, capture_output=True, text=True, timeout=300)
 
     def test_copies_catalog_minus_exclusions_and_stays_out_of_git(self):
         for runtime, executable in self.runtimes:

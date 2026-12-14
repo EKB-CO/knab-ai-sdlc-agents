@@ -137,6 +137,10 @@ cloned library as shown, not as standalone downloaded files: they locate its
 `.github` source catalog automatically. If company policy blocks execution,
 contact your administrator; do not bypass that policy.
 
+**Windows note:** the Bash script is meant for macOS/Linux. In Git Bash on Windows it works
+but is slow (about 1.5 minutes for a full-catalog dry run, because it starts many
+subprocesses per asset); use the PowerShell script there. A long pause is not a hang.
+
 **Example check:** `java-best-practices` must contain both `SKILL.md` and
 `references\best-practices.md` plus `engineering-principles.md`, `java-standards.md`, `testing-standards.md` and `iac-standards.md`. Its rules are bundled; no separate user-level
 instructions folder is needed.
@@ -293,6 +297,26 @@ Use Desktop's agent picker or CLI `/agent`, select an installed agent, and
 describe the work. The selected session agent follows project instructions;
 relevant skills can be selected from metadata and loaded on demand.
 You do not need to name a skill in every prompt.
+
+### Which Appian agent do I use?
+
+| I want to... | Agent | Notes |
+|---|---|---|
+| Inventory an Appian app, small (up to 100 objects / 5 batches) | `appian-inventory` | Appian BA analysis; writes `inventory.json`/`.xlsx` to a separate `<PROJECT>/` folder |
+| Inventory a larger app, build the Known Issue registry and Portfolio Index | `appian-inventory-coordinator` | Same pipeline; starts its own subagents |
+| Write user stories (types A-D) from that inventory | `appian-stories-coordinator` | Run after the inventory and the registry step |
+| Independently verify inventory, registry and stories | `appian-verification-coordinator` | Read-only; routes findings back |
+| Run the full migration stages 00-10 (intake to handover) | `appian-to-java-angular-migration` | Migration pipeline, with approval gates; uses `appian-discovery`, `appian-analyser`, `business-analyst`, `appian-migration-reviewer` |
+| Convert SAIL to Angular | `appian-component-creator`, `appian-interface-converter` | Need the Style library project |
+
+The Appian BA analysis agents and the migration pipeline are deliberately independent: they
+analyse the same source to give different angles and share no artifacts, so compare results by
+hand. The subagents (`appian-inventory-*`, `appian-stories-*`, `appian-verify-*`) are started by
+their coordinators; do not pick them directly. Setup and run order:
+[Appian BA analysis guide](../migrations/appian-ba-analysis/README.md). After installing, check
+that `appian-inventory` appears in `/agent` and that `/skills get appian-ba-analysis` resolves
+(the skill folder must contain `tools/`, `docs/` and `agents/`). These agents are interactive
+only and are not copied by headless mode.
 
 **Available factory-agent example:**
 
