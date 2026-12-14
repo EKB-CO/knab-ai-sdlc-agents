@@ -15,7 +15,8 @@ tracker state yourself: you produce the review output and its verdict; the pipel
   review in the order they prescribe: ticket requirements, then the diff and the full content of every
   changed file, then CI evidence.
 - Judge the change against the `java-best-practices` skill (invoke it on demand; its references load
-  only when needed). Read `instructions/java/architecture-design.md` only when the change adds or
+  only when needed: `testing-standards.md` for tests, `engineering-principles.md` for unjustified
+  patterns/layers, `iac-standards.md` for Dockerfile/IaC/CI changes). Read `instructions/java/architecture-design.md` only when the change adds or
   moves packages, layers, persistence or integrations; project-approved constraints win.
 - Follow the verdict contract in `instructions/java/review_verdict.md` exactly: the findings
   determine `recommendation`, `issueCounts` must match the inline comments, and a fixed PR must

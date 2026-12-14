@@ -51,6 +51,8 @@ test('all stage entrypoints and optional requirements use the shared contract', 
     assert.deepEqual(Object.keys(bridge), ['params']);
     assert.equal(bridge.params.cliPrompts.length, 1);
     assert.ok(bridge.params.cliPrompts[0].includes(`stage ${stage}`));
+    assert.ok(bridge.params.cliPrompts[0].includes('references/guardrails.md'));
+    assert.match(bridge.params.cliPrompts[0], new RegExp(`references/stages/${stage}-[a-z-]+\\.md`));
     assert.ok(JSON.stringify(bridge).length < 3000);
   }
 });

@@ -132,7 +132,7 @@ cloned library as shown, not as standalone downloaded files: they locate its
 contact your administrator; do not bypass that policy.
 
 **Example check:** `java-best-practices` must contain both `SKILL.md` and
-`references\best-practices.md`. Its rules are bundled; no separate user-level
+`references\best-practices.md` plus `engineering-principles.md`, `java-standards.md`, `testing-standards.md` and `iac-standards.md`. Its rules are bundled; no separate user-level
 instructions folder is needed.
 
 Do not globally copy this library's `.github\instructions`: project conventions
@@ -172,6 +172,8 @@ C:\repos\payments-service\
     skills\dmtools-dart\references\runtime-setup.md
     skills\java-best-practices\SKILL.md
     skills\java-best-practices\references\best-practices.md
+    skills\java-best-practices\references\<engineering-principles, java-standards,
+      testing-standards, iac-standards>.md
 ```
 
 The tree shows two example skills; the scripts copy the whole shared catalog.

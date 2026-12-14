@@ -137,7 +137,9 @@ long plain `.md` guides remain on demand rather than eagerly loaded checklists.
 Legacy consumer references to removed root paths need a deliberate integration
 update; this repository change does not patch external runners.
 `java-best-practices` now bundles its rules in
-`references\best-practices.md`; copy its complete directory to either local
+`references\best-practices.md` and four supplements (engineering principles, Java,
+testing and IaC standards). The migration skill bundles ported mapping/pitfalls,
+guardrails, per-stage playbooks and artifact templates, loaded on demand; copy its complete directory to either local
 scope. The old `.github\instructions\java\best_practices.md` is a compatibility
 link only, not a skill dependency.
 Discovery uses immediate unique skill directories.

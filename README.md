@@ -144,6 +144,10 @@ agents to resolve skills.
     token-spend-tracking\fixtures\ledger.json
     java-best-practices\SKILL.md
     java-best-practices\references\best-practices.md
+    java-best-practices\references\engineering-principles.md
+    java-best-practices\references\java-standards.md
+    java-best-practices\references\testing-standards.md
+    java-best-practices\references\iac-standards.md
     net-to-java-migration\SKILL.md
     net-to-java-migration\references\...
     net-to-java-migration\templates\...
