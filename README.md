@@ -75,6 +75,16 @@ The `appian-component-creator` and `appian-interface-converter` agents and the
 `appian-style-library` skill convert Appian SAIL to Angular inside a project that
 contains the Appian Style library. See the [guide](migrations/appian-to-angular/README.md).
 
+## Appian-to-Java+Angular migration pipeline
+
+The `appian-to-java-angular-migration` agent and skill run the full SDLC (stages 00-10) for migrating an
+Appian application: read-only Appian evidence agents (`appian-discovery`, `appian-analyser`,
+`appian-interface-capture`), independent `appian-migration-reviewer`, `angular-developer` plus
+`java-developer`, and the generic role agents `business-analyst`, `solutions-architect`, `technical-lead`,
+`qa-engineer`, `devops-engineer` under shared guardrails, approval gates and quality gates. See the
+[usage guide](migrations/appian-to-java-angular/README.md) and the
+[merge analysis](docs/APPIAN-PIPELINE-MERGE.md). Interactive only; not copied by headless mode.
+
 ## .NET-to-Java migration capability
 
 The native `net-to-java-migration` agent and self-contained skill now provide

@@ -26,3 +26,11 @@ instructions/native-assets.instructions.md
 appian-component-creator
 appian-interface-converter
 appian-style-library
+
+# Appian-to-Java+Angular migration: needs Appian MCP/browser access or is not yet wired for headless runs
+appian-to-java-angular-migration
+appian-discovery
+appian-analyser
+appian-interface-capture
+appian-migration-reviewer
+angular-developer

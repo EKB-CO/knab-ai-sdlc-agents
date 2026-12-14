@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "direction": "appian-to-java-angular",
+  "paths": {
+    "workspace": "migration",
+    "javaTarget": "java",
+    "angularTarget": "angular",
+    "infra": "infra",
+    "styleLibrary": "../knab-appian-style-library"
+  },
+  "source": {
+    "system": "appian",
+    "access": "read-only",
+    "devMcp": true,
+    "runtimeMcp": false,
+    "browserCapture": true,
+    "isolatedTestEnvironment": false,
+    "authProfile": "REPLACE_WITH_GITIGNORED_PLAYWRIGHT_STORAGE_STATE_PATH_OUTSIDE_GIT"
+  },
+  "target": {
+    "java": { "version": "21", "basePackage": "REPLACE_WITH_BASE_PACKAGE" },
+    "framework": "spring-boot",
+    "buildTool": "gradle",
+    "angular": { "version": "18", "style": "standalone", "unitRunner": "karma" }
+  },
+  "architecture": {
+    "mode": "conformance",
+    "reference": "REPLACE_WITH_PATH_OR_LINK_TO_APPROVED_TARGET_ARCHITECTURE",
+    "referenceStatus": "approved",
+    "constraints": []
+  },
+  "pipeline": {
+    "skipStages": ["03"],
+    "approvalRequired": ["00", "04", "06"],
+    "execution": { "mode": "sequential" }
+  },
+  "quality": {
+    "coverage": { "counter": "LINE", "minimum": 0.9 },
+    "crap": {
+      "threshold": 8.0,
+      "javaMeasurement": "REPLACE_WITH_APPROVED_GRADLE_COMPATIBLE_TOOL",
+      "angularMeasurement": "REPLACE_WITH_APPROVED_ANGULAR_COMPATIBLE_TOOL"
+    },
+    "format": { "java": "spotless-google-java-format", "angular": "prettier-eslint" },
+    "visualDiff": { "pass": 95, "passWithGaps": 80 }
+  },
+  "infra": {
+    "iac": "REPLACE_AT_INTAKE",
+    "containers": "docker",
+    "ci": "REPLACE_AT_INTAKE"
+  }
+}

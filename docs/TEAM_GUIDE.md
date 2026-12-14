@@ -14,8 +14,11 @@ self-contained `java-best-practices` skill, and the
 [`net-to-java-migration` agent/skill](../migrations/net-to-java/README.md).
 The [`appian-component-creator` / `appian-interface-converter` agents](../migrations/appian-to-angular/README.md)
 convert Appian SAIL to Angular (requires the Style library project).
-BA, SA, Java developer and other
-specialist agents remain planned; use only names actually shown in your picker.
+The [Appian-to-Java+Angular migration pipeline](../migrations/appian-to-java-angular/README.md)
+(agent `appian-to-java-angular-migration`, evidence agents, reviewer, `angular-developer`) and the generic role
+agents `business-analyst`, `solutions-architect`, `technical-lead`, `qa-engineer` and `devops-engineer` are
+available; the Appian set is local/interactive only (not copied by headless mode). Other specialist agents
+remain planned; use only names actually shown in your picker.
 Local copy scripts are supplied for Windows and macOS; no dmtools is involved.
 See the [overview](../README.md) and [implementation plan](IMPLEMENTATION_PLAN.md)
 for the catalog, release gates and headless factory design.

@@ -1,0 +1,13 @@
+{
+  "_comment": "Example only. Copy to your client's MCP configuration (user level or an untracked project file). Values come from your shell environment or the client's secret store; never commit real values. Browser authentication is preferred over a stored password. The Appian Dev MCP server package is distributed by Appian and is installed separately; this library does not vendor it.",
+  "mcpServers": {
+    "appian": {
+      "command": "uv",
+      "args": ["run", "--directory", "${APPIAN_MCP_SERVER_PATH}", "python", "-m", "lcp_mcp_server"],
+      "env": {
+        "LCP_URL": "${LCP_URL}",
+        "LCP_AUTH_METHOD": "browser"
+      }
+    }
+  }
+}
