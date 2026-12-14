@@ -22,6 +22,8 @@
 | Architecture mode | mirror / custom | |
 | Requirements stage (03) | enabled / skipped | |
 
+Config keys to set after approval: `architecture.mode`/`constraints`, `quality.format`, `quality.crap` (`tool`, `version`).
+
 ## Architecture constraints
 (none) or list. Each constraint states what it forces.
 

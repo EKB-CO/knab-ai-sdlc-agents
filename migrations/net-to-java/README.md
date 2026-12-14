@@ -52,6 +52,9 @@ project/shared refs at run startup, then freeze and record those resolved snapsh
 no SHA/release approval is needed for ordinary local skill installation.
 Dart dmtools remains the default; Java dmtools requires explicit selection.
 
+The configuration seed also records approved intake decisions: `architecture.mode`
+(`mirror` default), `quality.format` (Spotless/google-java-format default) and,
+once approved, `quality.crap` (`tool`, `version`), which stage 09 requires.
 Coverage is at least 90%, with per-method CRAP at most 8. Java builds remain
 Gradle-based. The Maven-only `crap4java` tool is deliberately not imported;
 absence of an approved Gradle-compatible CRAP measurement blocks quality

@@ -96,10 +96,41 @@ export function context(project, configFile, stageId) {
   requireCondition(Number.isFinite(config.quality.maximumMethodCrap)
     && config.quality.maximumMethodCrap >= 0 && config.quality.maximumMethodCrap <= 8,
   'Maximum method CRAP must be between 0 and 8');
+  validateDecisions(config);
   const stage = stages.find(item => item.id === stageId);
   requireCondition(stage, `Unknown stage: ${stageId}`);
   return { root, config, roots, stage,
     directory: relativePath(roots.workspace, `${stage.id}-${stage.name}`, 'stage directory') };
+}
+
+// Optional approved intake decisions. Absent keys mean "not decided"; present keys must be well formed.
+function validateDecisions(config) {
+  const identifier = /^[a-z0-9][a-z0-9._-]*$/;
+  if (config.architecture !== undefined) {
+    object(config.architecture, 'config.architecture');
+    requireCondition(['mirror', 'custom'].includes(config.architecture.mode),
+      'architecture.mode must be mirror or custom');
+    const constraints = config.architecture.constraints ?? [];
+    requireCondition(Array.isArray(constraints) && constraints.every(item =>
+      typeof item === 'string' && item.trim().length > 0), 'architecture.constraints must be nonempty strings');
+    requireCondition(config.architecture.mode === 'custom' ? constraints.length > 0 : constraints.length === 0,
+      'custom architecture needs constraints; mirror takes none');
+  }
+  const { format, crap } = config.quality;
+  if (format !== undefined) {
+    object(format, 'quality.format');
+    requireCondition(typeof format.tool === 'string' && identifier.test(format.tool),
+      'quality.format.tool must be a simple identifier');
+    requireCondition(format.style === undefined
+      || (typeof format.style === 'string' && identifier.test(format.style)),
+    'quality.format.style must be a simple identifier');
+  }
+  if (crap !== undefined) {
+    object(crap, 'quality.crap');
+    text(crap.tool, 'quality.crap.tool');
+    text(crap.version, 'quality.crap.version');
+    requireCondition(!/maven|crap4java/i.test(crap.tool), 'CRAP measurement must be Gradle-compatible');
+  }
 }
 
 function artifact(directory, name) {
@@ -157,6 +188,9 @@ export function validate(ctx, resultFile) {
 }
 
 function validateQuality(ctx, result) {
+  const crap = ctx.config.quality.crap;
+  requireCondition(crap && crap.tool && crap.version,
+    'Approved Gradle-compatible CRAP tool and version are not configured (quality.crap): blocked');
   object(result.quality, 'quality');
   const quality = result.quality;
   requireCondition(quality.buildPassed === true && quality.formatPassed === true,

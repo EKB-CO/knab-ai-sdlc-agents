@@ -10,6 +10,8 @@ import { context, prompt, validate } from './stage-contract.mjs';
 const script = fileURLToPath(new URL('./stage-contract.mjs', import.meta.url));
 const seed = JSON.parse(fs.readFileSync(new URL('../templates/project.config.json', import.meta.url)));
 
+const approvedCrap = { tool: 'gradle-crap-plugin', version: '1.0.0' };
+
 function fixture(t, stage = '00', modify = () => {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'knab-migration-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -34,7 +36,7 @@ function fixture(t, stage = '00', modify = () => {}) {
 test('all stage entrypoints and optional requirements use the shared contract', t => {
   for (let i = 0; i <= 10; i++) {
     const stage = String(i).padStart(2, '0');
-    const f = fixture(t, stage, config => { config.requirementsEnabled = true; });
+    const f = fixture(t, stage, config => { config.requirementsEnabled = true; config.quality.crap = approvedCrap; });
     if (stage === '07') f.result.taskId = 'T-001';
     if (stage === '09') {
       f.result.quality = { buildPassed: true, formatPassed: true, lineCoverage: 0.9,
@@ -118,7 +120,7 @@ test('source and output roots cannot overlap or use Maven/weakened gates', t => 
 });
 
 test('quality cannot pass on missing evidence or failing boundary measurements', t => {
-  const f = fixture(t, '09');
+  const f = fixture(t, '09', config => { config.quality.crap = approvedCrap; });
   assert.throws(() => validate(f.ctx, f.resultFile), /quality/);
   f.result.quality = { buildPassed: true, formatPassed: true, lineCoverage: 0.9,
     maximumMethodCrap: 8, evidence: {
@@ -201,4 +203,44 @@ test('native skill references and script still work after complete bundle reloca
     'prompt', '--project', f.root, '--config', f.configFile, '--stage', '00'], { encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
   assert.ok(JSON.parse(run.stdout).params.cliPrompts[0].includes('net-to-java-migration'));
+});
+
+test('stage 09 completion requires an approved CRAP tool in the configuration', t => {
+  const f = fixture(t, '09');
+  f.result.quality = { buildPassed: true, formatPassed: true, lineCoverage: 0.9,
+    maximumMethodCrap: 8, evidence: {
+      build: 'build.txt', format: 'format.txt', coverage: 'jacoco.xml', crap: 'crap.json' } };
+  for (const name of Object.values(f.result.quality.evidence)) {
+    f.result.artifacts.push(name);
+    fs.writeFileSync(path.join(f.ctx.directory, name), 'measured evidence');
+  }
+  f.save();
+  assert.throws(() => validate(f.ctx, f.resultFile), /CRAP tool and version are not configured/);
+});
+
+test('optional intake decisions are validated when present', t => {
+  const f = fixture(t);
+  for (const modify of [
+    c => { c.architecture = { mode: 'hybrid' }; },
+    c => { c.architecture = { mode: 'custom', constraints: [] }; },
+    c => { c.architecture = { mode: 'mirror', constraints: ['split services'] }; },
+    c => { c.quality.format = { tool: 'Spotless Plugin' }; },
+    c => { c.quality.format = { tool: 'spotless', style: '' }; },
+    c => { c.quality.crap = { tool: 'crap4java', version: '0.1.0' }; },
+    c => { c.quality.crap = { tool: 'gradle-crap-plugin' }; }
+  ]) {
+    const config = structuredClone(seed);
+    modify(config);
+    fs.writeFileSync(f.configFile, JSON.stringify(config));
+    assert.throws(() => context(f.root, f.configFile, '00'));
+  }
+  const ok = structuredClone(seed);
+  ok.architecture = { mode: 'custom', constraints: ['Split billing into its own service'] };
+  ok.quality.crap = approvedCrap;
+  fs.writeFileSync(f.configFile, JSON.stringify(ok));
+  assert.equal(context(f.root, f.configFile, '00').stage.id, '00');
+  const minimal = structuredClone(seed);
+  delete minimal.architecture; delete minimal.quality.format;
+  fs.writeFileSync(f.configFile, JSON.stringify(minimal));
+  assert.equal(context(f.root, f.configFile, '00').stage.id, '00');
 });

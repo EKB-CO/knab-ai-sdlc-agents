@@ -21,7 +21,8 @@ and a metric must never be invented.
   carries `COMPLEXITY` and `INSTRUCTION`/`LINE` counters, so CC and coverage per
   method are available without a separate tool. The formula and counter choice
   (instruction vs line coverage) must be approved and recorded.
-Either way, write the per-method results to the evidence file named in the stage 09
+Record the chosen tool and version in `quality.crap` of `migration.config.json`
+(stage 09 cannot complete without it). Either way, write the per-method results to the evidence file named in the stage 09
 `quality.evidence.crap` field (for example `method-crap.json`).
 
 ## Interpreting findings

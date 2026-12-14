@@ -10,9 +10,17 @@
     "framework": "spring-boot",
     "buildTool": "gradle"
   },
+  "architecture": {
+    "mode": "mirror",
+    "constraints": []
+  },
   "requirementsEnabled": false,
   "quality": {
     "minimumLineCoverage": 0.9,
-    "maximumMethodCrap": 8
+    "maximumMethodCrap": 8,
+    "format": {
+      "tool": "spotless",
+      "style": "google-java-format"
+    }
   }
 }

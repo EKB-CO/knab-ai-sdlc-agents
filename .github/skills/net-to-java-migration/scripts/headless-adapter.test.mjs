@@ -73,7 +73,7 @@ function fixture(t, mode = 'normal') {
   fs.mkdirSync(path.join(project, 'dotnet'), { recursive: true });
   fs.writeFileSync(path.join(project, 'dotnet', 'source.cs'), 'protected source');
   const config = path.join(project, 'migration.config.json');
-  fs.writeFileSync(config, JSON.stringify(seed));
+  fs.writeFileSync(config, JSON.stringify({ ...seed, quality: { ...seed.quality, crap: { tool: 'gradle-crap-plugin', version: '1.0.0' } } }));
   for (const parts of [
     ['agents', 'net-to-java-migration.agent.md'],
     ['skills', 'net-to-java-migration'], ['skills', 'java-best-practices']

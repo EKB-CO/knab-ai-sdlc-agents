@@ -11,6 +11,12 @@ Node 20+ is needed only for offline prompt/output checks, not native discovery.
 Place a reviewed copy of `templates/project.config.json` at the consumer root
 as `migration.config.json`. Its source, target and workspace paths are relative
 to that root, non-overlapping and free of links. The source must already exist.
+Optional approved decisions, validated when present: `architecture` (`mode` `mirror`
+or `custom`; `custom` needs nonempty `constraints`, `mirror` takes none),
+`quality.format` (`tool`, optional `style`) and `quality.crap` (`tool`, `version`;
+must be Gradle-compatible, never `crap4java`/Maven). Stage 09 completion requires
+`quality.crap` to be configured; otherwise it is `blocked`. The headless adapter
+digests the whole file, so these decisions are pinned with the rest of the config.
 The validator never creates or edits files. A human must approve changes to
 configuration, thresholds, optional stages and protected boundaries.
 
