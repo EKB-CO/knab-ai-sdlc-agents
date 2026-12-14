@@ -1,0 +1,32 @@
+# SM kicker: watchdog that re-dispatches the Jira SM when GitHub drops a schedule tick.
+# Thin stub over dmtools-agentic-workflows. Pin {{UPSTREAM_REF}} to a reviewed SHA.
+name: SM kicker
+
+on:
+  push:
+    branches-ignore: [{{BASE_BRANCH}}]
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_run:
+    workflows: ['{{CI_WORKFLOW_NAME}}']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+  pull-requests: read
+  checks: read
+
+concurrency:
+  group: sm-kicker
+  cancel-in-progress: false
+
+jobs:
+  kicker:
+    uses: IstiN/dmtools-agentic-workflows/.github/workflows/factory-sm-kicker.yml@{{UPSTREAM_REF}}
+    with:
+      sm_workflow: jira-sm.yml
+      ci_workflow: {{CI_WORKFLOW_FILE}}
+      ci_display_name: '{{CI_WORKFLOW_NAME}}'
+      required_contexts: '{{CI_REQUIRED_CONTEXTS}}'

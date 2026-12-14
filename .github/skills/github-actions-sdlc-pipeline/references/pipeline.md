@@ -38,3 +38,18 @@ Propose first, validate schemas and worker bootstrap, then obtain authorization
 for a nonpublishing isolated test and separately for schedules/live targets.
 Do not assume `dryRun` covers post-actions. Document failure/needs-input, recovery
 and rollback; record executed evidence separately from planned checks.
+
+## Shipped knab workflows (Linux runners only)
+
+| Reusable workflow | Caller stub | Purpose |
+|---|---|---|
+| `knab-jira-teammate.yml` | `jira-teammate.yml` (workflow_dispatch from the SM) | One agent leg (dev, review, rework) for one ticket |
+| `knab-jira-sm.yml` | `jira-sm.yml` (schedule + manual) | SM tick from `.dmtools/runners/generic/jira-sm.json`; dry run supported |
+| `knab-jira-rework-signal.yml` | `jira-rework-signal.yml` | CI failure or merge conflict -> rework status |
+
+Consumption: **vendored** (default; `uses: ./.github/workflows/knab-*.yml`, library copy committed at
+`.knab-agents`, `fetch_library: false`) or **referenced** (`uses: owner/knab-ai-sdlc-agents/.github/workflows/...@<sha>`,
+`fetch_library: true`, `library_ref` the same SHA). Callers own triggers, `permissions` and `concurrency`.
+Runtime pins (`dmtools_version`, `copilot_cli_version`, `agents_version`) are required inputs, normally repository
+variables; the word `latest` is an explicit opt-in. Merge trigger and SM kicker remain stubs over
+`IstiN/dmtools-agentic-workflows`, pinned by SHA.

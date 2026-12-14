@@ -1,0 +1,24 @@
+# Merge trigger: thin stub over the canonical pr_approved merge bot in dmtools-agentic-workflows.
+# Needs repo variable MERGE_TRIGGER_ENABLED=true. Pin {{UPSTREAM_REF}} to a reviewed SHA.
+name: Merge Trigger
+
+on:
+  workflow_run:
+    workflows: ['{{CI_WORKFLOW_NAME}}']
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: read
+
+jobs:
+  merge-trigger:
+    uses: IstiN/dmtools-agentic-workflows/.github/workflows/factory-merge-trigger.yml@{{UPSTREAM_REF}}
+    with:
+      runner: ubuntu-latest
+      remove_pr_label: true
+      map_pr_labels: true
+      gh_branch_pattern: true
+    secrets: inherit

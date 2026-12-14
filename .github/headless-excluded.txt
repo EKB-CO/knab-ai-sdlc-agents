@@ -13,6 +13,7 @@ ai-context-engineering
 agent-repo-scaffolding
 agentic-orchestration-patterns
 github-actions-sdlc-pipeline
+client-repo-onboarding
 factory-ops-troubleshooting
 sdlc-tracker-integrations
 token-burn-monitoring

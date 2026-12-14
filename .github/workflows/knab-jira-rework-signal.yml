@@ -1,0 +1,122 @@
+# knab · Jira rework signal: moves the ticket to the rework status when its PR fails CI or
+# conflicts with the base branch. It never starts an agent; the Jira SM's rework rule does.
+#
+# Reusable workflow, Linux runners only. The caller stub owns the triggers (workflow_run on
+# CI, push to the base branch, schedule, dispatch) and `permissions: pull-requests: write`.
+# Off until repo variable JIRA_SM_ENABLED is 'true' (same switch as the SM).
+
+name: knab Jira rework signal
+
+on:
+  workflow_call:
+    inputs:
+      jira_project_key:
+        type: string
+        required: true
+      base_branch:
+        type: string
+        required: false
+        default: 'main'
+      max_attempts:
+        type: string
+        required: false
+        default: '3'
+      runs_on:
+        type: string
+        required: false
+        default: '"ubuntu-latest"'
+      fetch_library:
+        type: boolean
+        required: false
+        default: true
+      library_repository:
+        type: string
+        required: false
+        default: ''
+      library_ref:
+        type: string
+        required: false
+        default: ''
+      library_path:
+        type: string
+        required: false
+        default: '.knab-agents'
+    secrets:
+      JIRA_API_TOKEN:
+        required: true
+      JIRA_EMAIL:
+        required: false
+      PAT_TOKEN:
+        required: false
+
+env:
+  REPO: ${{ github.repository }}
+  GH_TOKEN: ${{ github.token }}
+  JIRA_EMAIL: ${{ secrets.JIRA_EMAIL || vars.JIRA_EMAIL }}
+  JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+  JIRA_BASE_PATH: ${{ vars.JIRA_BASE_PATH }}
+  JIRA_PROJECT_KEY: ${{ inputs.jira_project_key }}
+  BASE_BRANCH: ${{ inputs.base_branch }}
+  MAX_ATTEMPTS: ${{ vars.JIRA_REWORK_MAX_ATTEMPTS || inputs.max_attempts }}
+  KNAB_SCRIPTS: ${{ inputs.library_path }}/scripts/pipeline
+
+jobs:
+  ci-failed:
+    if: >-
+      vars.JIRA_SM_ENABLED == 'true' &&
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 5
+    concurrency:
+      group: jira-rework-signal-${{ github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.id }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the knab library
+        if: ${{ inputs.fetch_library }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.library_repository || format('{0}/knab-ai-sdlc-agents', github.repository_owner) }}
+          ref: ${{ inputs.library_ref }}
+          path: ${{ inputs.library_path }}
+          token: ${{ secrets.PAT_TOKEN || github.token }}
+      - name: Move the ticket to rework
+        env:
+          PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: bash "$KNAB_SCRIPTS/jira-rework-signal.sh" ci-failed
+
+  conflicts:
+    if: >-
+      vars.JIRA_SM_ENABLED == 'true' &&
+      (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 10
+    concurrency:
+      group: jira-rework-signal-conflicts
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the knab library
+        if: ${{ inputs.fetch_library }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.library_repository || format('{0}/knab-ai-sdlc-agents', github.repository_owner) }}
+          ref: ${{ inputs.library_ref }}
+          path: ${{ inputs.library_path }}
+          token: ${{ secrets.PAT_TOKEN || github.token }}
+      # After a push GitHub recomputes mergeability asynchronously and reports UNKNOWN until done.
+      - name: Wait for mergeability
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            unknown=$(gh pr list --repo "$REPO" --state open --base "$BASE_BRANCH" \
+              --json mergeable --jq '[.[] | select(.mergeable == "UNKNOWN")] | length')
+            echo "Attempt $attempt: $unknown PR(s) still UNKNOWN"
+            [ "$unknown" -eq 0 ] && break
+            sleep 15
+          done
+      - name: Move tickets of conflicting PRs to rework
+        run: bash "$KNAB_SCRIPTS/jira-rework-signal.sh" conflicts

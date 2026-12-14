@@ -1,0 +1,33 @@
+# Jira rework signal: CI failed on a PR, or the PR conflicts with {{BASE_BRANCH}} -> ticket to the
+# rework status. Starts no agent; the SM's rework rule does. Off until JIRA_SM_ENABLED is 'true'.
+name: Jira rework signal
+
+on:
+  workflow_run:
+    workflows: ['{{CI_WORKFLOW_NAME}}']
+    types: [completed]
+  push:
+    branches: [{{BASE_BRANCH}}]
+  schedule:
+    - cron: '11,41 * * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  signal:
+    uses: {{WORKFLOW_REWORK_SIGNAL}}
+    with:
+      jira_project_key: '{{JIRA_PROJECT}}'
+      base_branch: '{{BASE_BRANCH}}'
+      runs_on: '{{RUNS_ON}}'
+      fetch_library: {{FETCH_LIBRARY}}
+      library_repository: '{{LIBRARY_REPOSITORY}}'
+      library_ref: '{{LIBRARY_REF}}'
+      library_path: '{{LIBRARY_PATH}}'
+    secrets:
+      JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+      JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+      PAT_TOKEN: ${{ secrets.PAT_TOKEN }}

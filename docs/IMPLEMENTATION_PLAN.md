@@ -73,7 +73,7 @@ gate wiring, and thresholds remain project-owned; do not introduce Maven.
 
 | Area | Evidence/current state | Target/pending work |
 |---|---|---|
-| Shared content | Factory agent/13 factory skills, self-contained `java-best-practices` and native .NET-to-Java migration agent/skill | Remaining lean roles/directions; verify actual provider use of bundled migration stages/contracts |
+| Shared content | Factory agent/14 factory skills, self-contained `java-best-practices` and native .NET-to-Java migration agent/skill | Remaining lean roles/directions; verify actual provider use of bundled migration stages/contracts |
 | Java architecture | Java 21/Spring Boot 3/PostgreSQL 16/Azure target with .NET mappings; build guidance corrected to Gradle | Separate generic guidance from explicit project target constraints; retain Gradle for Java builds |
 | Discovery | Legacy consumer `.knab-agents` paths embedded through `cliPrompts`; native source files are present | Local personal/repository discovery verified in supported clients; headless pinned repository payload in actual launch cwd |
 | Context loading | Prompt arrays include skill bodies and extensive instructions | Small runtime bridge; selected skill loads natively; references load on demand |
@@ -81,7 +81,7 @@ gate wiring, and thresholds remain project-owned; do not introduce Maven.
 | Orchestration | Reference dmtools runners inherit development/review packs and merge prompt arrays | Pin and audit inherited packs, provider launch, and effective permissions |
 | CI dispatch | Reference Jira SM dispatches an Actions workflow; merge trigger uses `workflow_run` | Jenkins dispatch, state reconciliation, and GitHub commit-status adapter |
 | Releases/install | Personal/repository scripts sync additions and ownership-checked updates on Windows/macOS; no release manager delivered | Optional release/rollback tooling; latest-at-startup headless snapshots and separate runtime locks |
-| Factory specialist | Native local-only `ai-sdlc-factory-agent` and all 13 skill bundles now present | Verify selected-client discovery; keep procedures on demand, without local dmtools or headless use of this agent |
+| Factory specialist | Native local-only `ai-sdlc-factory-agent` and all 14 skill bundles now present | Verify selected-client discovery; keep procedures on demand, without local dmtools or headless use of this agent |
 
 The inspected dmtools `cli_command_builder.dart` joins `cliPrompt`/`cliPrompts`;
 its `InstructionProcessor` embeds recognized file paths. Missing/unreadable
@@ -185,7 +185,7 @@ need only relevant capabilities, not an entire multi-agent ceremony.
 
 The specialist is present at
 `.github\agents\ai-sdlc-factory-agent.agent.md`, with native
-13 native skill bundles under `.github\skills`, including `dmtools-dart` and
+14 native skill bundles under `.github\skills`, including `dmtools-dart` and
 `dmtools-java` plus the 11 focused factory skills in the table below.
 Select it locally in Copilot to design, configure, extend or review factory
 configuration and analyze sanitized evidence without installing dmtools.
@@ -632,11 +632,11 @@ must not become global library policy. Gradle itself is the agreed Java build to
 Phases 2 and 3 depend on inventory/contracts; native entrypoints and migrations
 depend on native integration. Unattended rollout depends on validated agents/
 procedures and Jenkins boundaries.
-The factory entrypoint/13 factory skills, self-contained Java application skill,
+The factory entrypoint/14 factory skills, self-contained Java application skill,
 native .NET-to-Java migration agent/skill, bounded nonpublishing headless stage
 adapter with protected receipt validation, and ownership-safe local sync scripts
 are implemented; other role
-agents remain planned. No runtime fix, release manager, Jenkinsfile/Actions workflow or
+agents remain planned. The knab Actions workflows, pipeline installer and onboarding skill are implemented and tested offline only (not run against live Jira/Copilot). No runtime fix, release manager, Jenkinsfile or
 release is implemented. Open validation questions are the pinned provider invocation
 mechanism, reviewer skill permissions, observability, and Jenkins lifecycle
 adapter behavior; resolve them with evidence before declaring a supported release.

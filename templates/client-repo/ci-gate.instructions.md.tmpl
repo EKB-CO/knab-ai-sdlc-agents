@@ -1,0 +1,12 @@
+---
+applyTo: "**"
+---
+
+# CI gate: the job is NOT done while the PR pipeline would be red
+
+TODO (project-owned): describe the exact commands the PR pipeline ({{CI_WORKFLOW_FILE}}) runs and the
+thresholds it enforces. The agent must run the local mirror of that pipeline before it finishes, fix
+failures in the changed code, and never weaken tests or thresholds. If the gate cannot run, write
+`outputs/blocked.json` with the failing stage instead of reporting success.
+
+Build/test command(s): `{{BUILD_COMMAND}}`

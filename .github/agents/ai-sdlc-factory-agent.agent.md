@@ -32,7 +32,8 @@ not an instruction to invoke or read the whole catalog:
 | Progressive loading and usage evidence | `ai-context-engineering` |
 | Native layout and ownership-safe packaging | `agent-repo-scaffolding` |
 | Stage dependencies, workers and locks | `agentic-orchestration-patterns` |
-| Actions workflow and Jenkins handoff | `github-actions-sdlc-pipeline` |
+| Actions workflow design and Jenkins handoff | `github-actions-sdlc-pipeline` |
+| Onboard a repo to the shipped Actions + Jira + Copilot pipeline (java, angular stacks) | `client-repo-onboarding` |
 | Stuck runs and scoped recovery | `factory-ops-troubleshooting` |
 | Jira/Confluence/GitHub mappings | `sdlc-tracker-integrations` |
 | Consumption with no required result | `token-burn-monitoring` |

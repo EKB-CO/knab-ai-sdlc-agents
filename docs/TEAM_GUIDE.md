@@ -9,7 +9,7 @@ project-specific skills, instructions and specifications in each repository.
 Alternatively, install the shared catalog in a single repository only.
 Local work uses **Copilot CLI or Desktop directly, without dmtools**.
 
-Currently available: `ai-sdlc-factory-agent`, its 13 factory skills, the
+Currently available: `ai-sdlc-factory-agent`, its 14 factory skills, the
 self-contained `java-best-practices` skill, and the
 [`net-to-java-migration` agent/skill](../migrations/net-to-java/README.md).
 The [`appian-component-creator` / `appian-interface-converter` agents](../migrations/appian-to-angular/README.md)

@@ -1,0 +1,10 @@
+{
+  "name": "angular",
+  "runners_dir": ".dmtools/runners/angular",
+  "preflight_skills": "",
+  "preflight_agents": "",
+  "java_version": "",
+  "java_cache": "",
+  "exclude_assets": "",
+  "notes": "Preview. The library has no generic headless Angular developer/reviewer agent or best-practices skill yet (angular-developer is Appian-specific and excluded from headless). Runners rely on shared common instructions plus the project's own .github agents/skills; set preflight_skills/preflight_agents once the project has them. Allowed commands: npm,npx,node,ng."
+}

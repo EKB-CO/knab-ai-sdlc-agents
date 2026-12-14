@@ -1,0 +1,67 @@
+# Jira AI teammate: dispatched by jira-sm.yml (workflowFile in the SM rules) with the runner
+# config and the ticket key. The single place agents run (dev, review, rework), so a ticket
+# never has two agent runs at once. Logic: {{WORKFLOW_TEAMMATE}}
+name: Jira AI Teammate
+
+run-name: '${{ inputs.config_file }} : ${{ inputs.display_key || inputs.concurrency_key }}'
+
+on:
+  workflow_dispatch:
+    inputs:
+      config_file:
+        description: 'Runner config, e.g. {{RUNNERS_DIR}}/copilot-story-dev.json'
+        required: true
+      encoded_config:
+        description: 'Encoded or JSON agent config override'
+        required: false
+      concurrency_key:
+        description: 'Jira ticket key (e.g. {{JIRA_PROJECT}}-52)'
+        required: true
+      project_key:
+        description: 'Jira project key'
+        required: false
+      display_key:
+        description: 'Ticket key shown in the run name'
+        required: false
+      input_jql:
+        description: 'JQL selecting the ticket (e.g. key = {{JIRA_PROJECT}}-53)'
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+
+# one run per runner config and ticket (jobs that call a reusable workflow cannot set concurrency)
+concurrency:
+  group: jira-teammate-${{ inputs.config_file }}-${{ inputs.display_key || inputs.concurrency_key }}
+  cancel-in-progress: false
+
+jobs:
+  agent:
+    uses: {{WORKFLOW_TEAMMATE}}
+    with:
+      config_file: ${{ inputs.config_file }}
+      encoded_config: ${{ inputs.encoded_config }}
+      concurrency_key: ${{ inputs.concurrency_key }}
+      display_key: ${{ inputs.display_key }}
+      runs_on: '{{RUNS_ON}}'
+      dmtools_version: ${{ vars.DMTOOLS_VERSION }}
+      copilot_cli_version: ${{ vars.COPILOT_CLI_VERSION }}
+      java_version: '{{JAVA_VERSION}}'
+      java_cache: '{{JAVA_CACHE}}'
+      preflight_skills: '{{PREFLIGHT_SKILLS}}'
+      preflight_agents: '{{PREFLIGHT_AGENTS}}'
+      exclude_assets: '{{EXCLUDE_ASSETS}}'
+      fetch_library: {{FETCH_LIBRARY}}
+      library_repository: '{{LIBRARY_REPOSITORY}}'
+      library_ref: '{{LIBRARY_REF}}'
+      library_path: '{{LIBRARY_PATH}}'
+    secrets:
+      JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+      COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+      PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+      SOURCE_GITHUB_TOKEN: ${{ secrets.SOURCE_GITHUB_TOKEN }}
+      JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+      APP_ID: ${{ secrets.APP_ID }}
+      APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}

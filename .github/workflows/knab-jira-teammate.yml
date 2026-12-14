@@ -1,0 +1,293 @@
+# knab · Jira AI teammate leg: runs ONE dmtools agent config against ONE Jira ticket.
+#
+# Reusable workflow, Linux runners only, bash only. The caller stub owns the triggers
+# (workflow_dispatch from the Jira SM), `permissions:` and `concurrency:`; see
+# templates/client-repo/workflows/jira-teammate.yml.
+#
+# Two ways to consume it from the same file:
+#   vendored   uses: ./.github/workflows/knab-jira-teammate.yml   with fetch_library: false,
+#              library_path pointing at the committed library copy (default .knab-agents)
+#   referenced uses: <owner>/knab-ai-sdlc-agents/.github/workflows/knab-jira-teammate.yml@<sha>
+#              with fetch_library: true and library_ref set to the SAME sha
+#
+# Runtime versions are pins, not floats: pass a tag/version, or the word `latest` on purpose.
+
+name: knab Jira AI Teammate
+
+on:
+  workflow_call:
+    inputs:
+      config_file:
+        description: 'Runner config, e.g. .dmtools/runners/java/copilot-story-dev.json'
+        type: string
+        required: true
+      encoded_config:
+        description: 'Encoded or JSON agent config override (from the SM dispatch)'
+        type: string
+        required: false
+        default: ''
+      concurrency_key:
+        description: 'Jira ticket key (used for artifact names)'
+        type: string
+        required: true
+      display_key:
+        description: 'Ticket key shown in artifact names, when different from concurrency_key'
+        type: string
+        required: false
+        default: ''
+      runs_on:
+        description: 'JSON for runs-on, e.g. "ubuntu-latest" or ["self-hosted","linux"]'
+        type: string
+        required: false
+        default: '"ubuntu-latest"'
+      timeout_minutes:
+        type: number
+        required: false
+        default: 90
+      dmtools_version:
+        description: 'epam/dmtools-dart release tag (pin) or latest'
+        type: string
+        required: true
+      copilot_cli_version:
+        description: '@github/copilot version (pin) or latest'
+        type: string
+        required: true
+      node_version:
+        type: string
+        required: false
+        default: '22'
+      java_version:
+        description: 'Temurin JDK for the agent work; empty installs nothing'
+        type: string
+        required: false
+        default: ''
+      java_cache:
+        description: 'setup-java cache (gradle, maven or empty)'
+        type: string
+        required: false
+        default: 'gradle'
+      fetch_library:
+        description: 'true: check out the library repo; false: library_path is already in the repo'
+        type: boolean
+        required: false
+        default: true
+      library_repository:
+        description: 'owner/name of the library, used when fetch_library is true'
+        type: string
+        required: false
+        default: ''
+      library_ref:
+        description: 'library branch/tag/SHA, used when fetch_library is true (pin a SHA)'
+        type: string
+        required: false
+        default: ''
+      library_path:
+        description: 'Directory holding the library (scripts/, .github/)'
+        type: string
+        required: false
+        default: '.knab-agents'
+      exclude_assets:
+        description: 'Space separated asset names the headless install must skip'
+        type: string
+        required: false
+        default: ''
+      preflight_skills:
+        description: 'Space separated native skill names that must be discoverable (required)'
+        type: string
+        required: true
+      preflight_agents:
+        description: 'Space separated native agent names that must be present'
+        type: string
+        required: false
+        default: ''
+      pack_registry:
+        description: 'DMTOOLS_PACK_REGISTRY override (agents pack release URL); empty keeps the default'
+        type: string
+        required: false
+        default: ''
+      integrations:
+        description: 'DMTOOLS_INTEGRATIONS'
+        type: string
+        required: false
+        default: 'jira,ai,cli,file,github'
+    secrets:
+      JIRA_API_TOKEN:
+        required: true
+      COPILOT_GITHUB_TOKEN:
+        required: true
+      PAT_TOKEN:
+        required: false
+      SOURCE_GITHUB_TOKEN:
+        required: false
+      JIRA_EMAIL:
+        required: false
+      APP_ID:
+        required: false
+      APP_PRIVATE_KEY:
+        required: false
+
+jobs:
+  agent:
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: ${{ inputs.timeout_minutes }}
+    env:
+      KNAB_LIB: ${{ inputs.library_path }}
+      KNAB_SCRIPTS: ${{ inputs.library_path }}/scripts/pipeline
+      HAS_APP_CREDS: ${{ secrets.APP_ID != '' && secrets.APP_PRIVATE_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.PAT_TOKEN || secrets.SOURCE_GITHUB_TOKEN || github.token }}
+
+      - name: Fetch the knab library
+        if: ${{ inputs.fetch_library }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.library_repository || format('{0}/knab-ai-sdlc-agents', github.repository_owner) }}
+          ref: ${{ inputs.library_ref }}
+          path: ${{ inputs.library_path }}
+          token: ${{ secrets.PAT_TOKEN || secrets.SOURCE_GITHUB_TOKEN || github.token }}
+
+      - name: Check library layout
+        run: |
+          test -f "$KNAB_SCRIPTS/materialize-native-assets.sh" || { echo "::error::library not found at $KNAB_LIB (fetch_library=${{ inputs.fetch_library }})"; exit 1; }
+
+      - name: Materialize shared native assets (library headless mode)
+        env:
+          EXCLUDES: ${{ inputs.exclude_assets }}
+        run: |
+          args=(); for n in $EXCLUDES; do args+=(--exclude "$n"); done
+          bash "$KNAB_SCRIPTS/materialize-native-assets.sh" "$KNAB_LIB" . "${args[@]}"
+
+      - name: Set up JDK
+        if: ${{ inputs.java_version != '' }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ inputs.java_version }}
+          distribution: temurin
+          cache: ${{ inputs.java_cache }}
+
+      - name: Prepare Gradle wrapper
+        if: ${{ inputs.java_version != '' }}
+        run: |
+          # ignore the mode change so it never dirties the tree and blocks the agent's branch checkout
+          git config core.fileMode false
+          [ ! -f gradlew ] || chmod +x gradlew
+
+      - name: Resolve runtime versions
+        id: ver
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.SOURCE_GITHUB_TOKEN || github.token }}
+        run: |
+          echo "dmtools=$(bash "$KNAB_SCRIPTS/resolve-version.sh" dmtools '${{ inputs.dmtools_version }}')" >> "$GITHUB_OUTPUT"
+          echo "copilot=$(bash "$KNAB_SCRIPTS/resolve-version.sh" copilot '${{ inputs.copilot_cli_version }}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache dmtools CLI
+        id: dmtools-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.dmtools
+          key: dmtools-${{ steps.ver.outputs.dmtools }}-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Install dmtools CLI (cache miss only)
+        if: ${{ steps.dmtools-cache.outputs.cache-hit != 'true' }}
+        run: bash "$KNAB_SCRIPTS/install-dmtools.sh" '${{ steps.ver.outputs.dmtools }}'
+
+      - name: Add dmtools to PATH
+        run: |
+          echo "$HOME/.dmtools/bin" >> "$GITHUB_PATH"
+          "$HOME/.dmtools/bin/dmtools" --version
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node_version }}
+
+      - name: Cache Copilot CLI
+        id: copilot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm-global
+          key: copilot-cli-${{ steps.ver.outputs.copilot }}-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Install Copilot CLI (cache miss only)
+        if: ${{ steps.copilot-cache.outputs.cache-hit != 'true' }}
+        run: bash "$KNAB_SCRIPTS/install-copilot-cli.sh" '${{ steps.ver.outputs.copilot }}'
+
+      - name: Add Copilot CLI to PATH
+        run: |
+          echo "$HOME/.npm-global/bin" >> "$GITHUB_PATH"
+          "$HOME/.npm-global/bin/copilot" --version
+
+      - name: Configure git author
+        run: |
+          git config --global user.name "ai-teammate"
+          git config --global user.email "ai-teammate@users.noreply.github.com"
+
+      - name: Configure Copilot backend
+        env:
+          CONFIG_FILE: ${{ inputs.config_file }}
+          COPILOT_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          COPILOT_MODEL_VAR: ${{ vars.COPILOT_MODEL }}
+        run: bash "$KNAB_SCRIPTS/configure-copilot.sh"
+
+      # Native discovery preflight. Repo variables: PREFLIGHT_SKILLS_LIVE=false skips the live model
+      # call; PREFLIGHT_SKILLS_STRICT=false turns a failed live check into a warning.
+      - name: Preflight native skills
+        env:
+          PREFLIGHT_SKILLS: ${{ inputs.preflight_skills }}
+          PREFLIGHT_AGENTS: ${{ inputs.preflight_agents }}
+          PREFLIGHT_SKILLS_LIVE: ${{ vars.PREFLIGHT_SKILLS_LIVE || 'true' }}
+          PREFLIGHT_SKILLS_STRICT: ${{ vars.PREFLIGHT_SKILLS_STRICT || 'true' }}
+          KNAB_AGENTS_DIR: ${{ inputs.library_path }}
+        run: bash "$KNAB_SCRIPTS/preflight-skills.sh"
+
+      - name: Create GitHub App token
+        id: app-token
+        if: ${{ env.HAS_APP_CREDS == 'true' }}
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+      - name: Run agent
+        env:
+          CONFIG_FILE: ${{ inputs.config_file }}
+          ENCODED_CONFIG: ${{ inputs.encoded_config }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL || vars.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          JIRA_BASE_PATH: ${{ vars.JIRA_BASE_PATH }}
+          JIRA_AUTH_TYPE: ${{ vars.JIRA_AUTH_TYPE }}
+          JIRA_CLEAR_CACHE: 'true'
+          GH_TOKEN: ${{ steps.app-token.outputs.token || secrets.PAT_TOKEN || secrets.SOURCE_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token || secrets.PAT_TOKEN || secrets.SOURCE_GITHUB_TOKEN }}
+          SOURCE_GITHUB_TOKEN: ${{ steps.app-token.outputs.token || secrets.PAT_TOKEN || secrets.SOURCE_GITHUB_TOKEN }}
+          SOURCE_GITHUB_WORKSPACE: ${{ github.repository_owner }}
+          SOURCE_GITHUB_REPOSITORY: ${{ github.event.repository.name }}
+          DMTOOLS_INTEGRATIONS: ${{ inputs.integrations }}
+          DEFAULT_TRACKER: jira
+          DMTOOLS_PACK_REGISTRY: ${{ inputs.pack_registry || vars.DMTOOLS_PACK_REGISTRY }}
+          COPILOT_USD_PER_CREDIT: ${{ vars.COPILOT_USD_PER_CREDIT }}
+        run: |
+          ci_run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          if [ -n "$ENCODED_CONFIG" ]; then
+            dmtools --debug run "$CONFIG_FILE" "$ENCODED_CONFIG" --ciRunUrl "$ci_run_url"
+          else
+            dmtools --debug run "$CONFIG_FILE" --ciRunUrl "$ci_run_url"
+          fi
+
+      # The pack's copilot provider writes outputs/copilot_usage.json; print it, add it to the run
+      # summary and archive the JSON.
+      - name: Report Copilot usage
+        if: ${{ always() }}
+        env:
+          USAGE_LABEL: ${{ inputs.config_file }} ${{ inputs.display_key || inputs.concurrency_key }}
+        run: node "$KNAB_SCRIPTS/report-copilot-usage.js" .dmtools-logs/usage || true
+
+      - name: Upload Copilot usage
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: copilot-usage-${{ github.run_id }}-${{ inputs.display_key || inputs.concurrency_key }}
+          path: .dmtools-logs/usage/
+          if-no-files-found: ignore
+          retention-days: 30

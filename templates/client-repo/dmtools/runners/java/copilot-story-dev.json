@@ -1,0 +1,32 @@
+{
+  "parent": {
+    "path": "story_development@latest"
+  },
+  "merge": [
+    "params.cliPrompts"
+  ],
+  "params": {
+    "envVariables": {
+      "DEFAULT_TRACKER": "jira",
+      "AI_AGENT_PROVIDER": "copilot",
+      "CLI_ALLOWED_COMMANDS": "find,ls,cat,mkdir,bash,run-agent.sh,gradle,gradlew,java,docker"
+    },
+    "inputJql": "",
+    "cliPromptsByTracker": {
+      "github": [
+        "pack:instructions/common/github_comment_format.md"
+      ]
+    },
+    "customParams": {
+      "targetRepository": {
+        "workingDir": ".",
+        "baseBranch": "main"
+      }
+    },
+    "cliPrompts": [
+      "./.github/instructions/common/scope_and_git_hygiene.md",
+      "./.github/instructions/ci-gate.instructions.md",
+      "./.dmtools/instructions/java/headless_contract.md"
+    ]
+  }
+}

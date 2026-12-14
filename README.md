@@ -27,7 +27,7 @@ GitHub Actions/Jenkins, Jira, Confluence and Copilot.
 
 It uses **[dmtools-dart](.github/skills/dmtools-dart/SKILL.md)** by default and
 **[dmtools-java](.github/skills/dmtools-java/SKILL.md)** for an explicitly
-requested Java runtime switch/comparison. Its complete **13-skill catalog** has
+requested Java runtime switch/comparison. Its complete **14-skill catalog** has
 demand-loaded references; selecting the agent does not load every skill.
 This agent must not be selected by headless runners.
 
@@ -61,7 +61,7 @@ Do not run dmtools locally, dispatch jobs or publish external changes.
 ```
 
 To use this agent across projects, install its `.agent.md` file and complete
-13-skill bundle under your home `.copilot\agents` and `.copilot\skills`.
+14-skill bundle under your home `.copilot\agents` and `.copilot\skills`.
 Alternatively, use one project's `.github\agents` and `.github\skills`.
 Keep project-specific skills/instructions/specs in the project and preserve
 existing files. A library checkout alone is not discovery in another project.
@@ -129,7 +129,7 @@ CI runs this after cloning the library, so a headless leg sees the same native
 `.github` layout a developer has locally; no skill body is pasted into prompts.
 It copies the whole catalog (agents, skills, instructions) into `PROJECT/.github`
 except entries in [`.github/headless-excluded.txt`](.github/headless-excluded.txt)
-(the local-only `ai-sdlc-factory-agent`, its 13 factory skills and library-maintenance
+(the local-only `ai-sdlc-factory-agent`, its 14 factory skills and library-maintenance
 notes) and any `--exclude` names (for example `net-to-java-migration`). It never parses
 agents to resolve skills.
 
@@ -141,6 +141,15 @@ agents to resolve skills.
 - **Persistent workspaces.** `.github/.knab-headless-manifest` records what was copied
   and the library revision; the next run removes copies that are no longer wanted
   (excluded or removed from the library) and replaces the rest.
+
+## Pipeline for client repositories
+
+The library also ships the headless pipeline: reusable GitHub Actions workflows
+(`.github/workflows/knab-*.yml`, Linux runners only), CI scripts (`scripts/pipeline/`), runner and stub
+templates (`templates/client-repo/`, stacks `java` and `angular`) and an ownership-safe installer
+(`scripts/install-pipeline.ps1|.sh`). Use it vendored (copied into the repo) or referenced (called from this
+repo at a pinned SHA). The local `ai-sdlc-factory-agent` can drive it through the `client-repo-onboarding`
+skill. See the [client onboarding guide](docs/CLIENT_ONBOARDING.md). Jenkins is not covered yet.
 
 ## Folder structure
 
@@ -210,7 +219,7 @@ integration changes belong in dmtools-dart and its effective wrappers.
 ## Current status
 
 All shared agents, skills and instructions now live under `.github`; the old
-root `skills` and `instructions` trees have been moved. There are 13 factory
+root `skills` and `instructions` trees have been moved. There are 14 factory
 skills plus the native migration capability and
 [java-best-practices](.github/skills/java-best-practices/SKILL.md) stack skill.
 The Java skill is self-contained for personal or repository installation.

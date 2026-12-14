@@ -1,0 +1,46 @@
+# Jira SM: reads Jira ticket status and starts the matching step (dev, review, rework, merge).
+# Rules: {{SM_CONFIG}}. Off until repo variable JIRA_SM_ENABLED is 'true'; a manual dry run
+# (the default for manual dispatch) logs the plan and performs no action.
+name: Jira SM
+
+run-name: >-
+  Jira SM ${{ github.event_name == 'workflow_dispatch' && 'manual' || 'tick' }}${{
+  github.event.inputs.dryRun == 'true' && ' (dry)' || '' }}
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      dryRun:
+        description: 'Log the plan, perform no action'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: write   # dispatches jira-teammate.yml
+
+concurrency:
+  group: jira-sm
+  cancel-in-progress: false
+
+jobs:
+  sm:
+    uses: {{WORKFLOW_SM}}
+    with:
+      sm_config: '{{SM_CONFIG}}'
+      dry_run: ${{ github.event.inputs.dryRun == 'true' }}
+      runs_on: '{{RUNS_ON}}'
+      dmtools_version: ${{ vars.DMTOOLS_VERSION }}
+      agents_version: ${{ vars.AGENTS_VERSION }}
+      fetch_library: {{FETCH_LIBRARY}}
+      library_repository: '{{LIBRARY_REPOSITORY}}'
+      library_ref: '{{LIBRARY_REF}}'
+      library_path: '{{LIBRARY_PATH}}'
+    secrets:
+      JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+      PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+      SOURCE_GITHUB_TOKEN: ${{ secrets.SOURCE_GITHUB_TOKEN }}
+      JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}

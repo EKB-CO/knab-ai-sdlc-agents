@@ -1,0 +1,10 @@
+{
+  "name": "java",
+  "runners_dir": ".dmtools/runners/java",
+  "preflight_skills": "java-best-practices",
+  "preflight_agents": "java-developer java-reviewer",
+  "java_version": "21",
+  "java_cache": "gradle",
+  "exclude_assets": "",
+  "notes": "Starter example: Gradle wrapper builds, java-developer / java-reviewer agents. Edit CLI_ALLOWED_COMMANDS and the ci-gate instruction to match the project."
+}

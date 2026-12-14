@@ -1,0 +1,90 @@
+{
+  "parent": {
+    "path": "sm@latest"
+  },
+  "params": {
+    "envVariables": {
+      "DEFAULT_TRACKER": "jira"
+    },
+    "jobParams": {
+      "maxTriggeredWorkflows": 3,
+      "rules": [
+        {
+          "description": "To Do / Ready For Development Bugs -> trigger copilot-bug-dev",
+          "jql": "project = {{JIRA_PROJECT}} AND issuetype = Bug AND status in ({{STATUS_READY}}) ORDER BY updated ASC",
+          "targetStatus": "{{STATUS_IN_PROGRESS}}",
+          "configFile": "{{RUNNERS_DIR}}/copilot-bug-dev.json",
+          "workflowFile": "jira-teammate.yml",
+          "skipIfLabels": [
+            "sm_bug_development_triggered",
+            "ai_questions_asked"
+          ],
+          "concurrencyKey": "bug_development",
+          "addLabel": "sm_bug_development_triggered",
+          "limit": 1,
+          "enabled": true
+        },
+        {
+          "description": "To Do / Ready For Development Stories -> trigger copilot-story-dev",
+          "jql": "project = {{JIRA_PROJECT}} AND issuetype = Story AND status in ({{STATUS_READY}}) ORDER BY updated ASC",
+          "targetStatus": "{{STATUS_IN_PROGRESS}}",
+          "configFile": "{{RUNNERS_DIR}}/copilot-story-dev.json",
+          "workflowFile": "jira-teammate.yml",
+          "skipIfLabels": [
+            "sm_story_development_triggered",
+            "ai_questions_asked"
+          ],
+          "concurrencyKey": "story_development",
+          "addLabel": "sm_story_development_triggered",
+          "limit": 1,
+          "enabled": true
+        },
+        {
+          "description": "In Review Stories and Bugs -> trigger copilot-review (posts review comments on the PR)",
+          "jql": "project = {{JIRA_PROJECT}} AND issuetype in (Story, Bug) AND status in ('{status.IN_REVIEW:In Review}') AND (labels is EMPTY OR labels NOT IN ('pr_approved')) ORDER BY updated ASC",
+          "configFile": "{{RUNNERS_DIR}}/copilot-review.json",
+          "workflowFile": "jira-teammate.yml",
+          "skipIfLabel": "sm_story_review_triggered",
+          "concurrencyKey": "pr_review",
+          "addLabel": "sm_story_review_triggered",
+          "limit": 1,
+          "enabled": true
+        },
+        {
+          "description": "In Rework Stories and Bugs -> trigger copilot-rework (addresses the PR review comments, then returns the ticket to In Review)",
+          "jql": "project = {{JIRA_PROJECT}} AND issuetype in (Story, Bug) AND status = '{{STATUS_IN_REWORK}}' ORDER BY updated ASC",
+          "configFile": "{{RUNNERS_DIR}}/copilot-rework.json",
+          "workflowFile": "jira-teammate.yml",
+          "skipIfLabel": "sm_story_rework_triggered",
+          "concurrencyKey": "pr_rework",
+          "addLabel": "sm_story_rework_triggered",
+          "limit": 1,
+          "enabled": true
+        },
+        {
+          "description": "In Review Stories and Bugs (pr_approved) -> retry merge (pack agent; covers an approval that arrives after CI finished)",
+          "jql": "project = {{JIRA_PROJECT}} AND issuetype in (Story, Bug) AND status in ('{status.IN_REVIEW:In Review}') AND labels = 'pr_approved' ORDER BY created ASC",
+          "configFile": "agents/retry_merge.json",
+          "localExecution": true,
+          "enabled": true
+        },
+        {
+          "description": "Review / Rework / Blocked Stories and Bugs with an already merged PR -> recover the Merged status (project copy of the pack agent)",
+          "jql": "project = {{JIRA_PROJECT}} AND issuetype in (Story, Bug) AND status in ('{status.IN_REVIEW:In Review}', '{status.IN_REWORK:In Rework}', '{status.BLOCKED:Blocked}') ORDER BY updated ASC",
+          "configFile": ".dmtools/runners/generic/recover-merged-pr.json",
+          "localExecution": true,
+          "enabled": true
+        },
+        {
+          "description": "Merged Stories and Bugs -> Ready for Testing (pack agent)",
+          "jql": "project = {{JIRA_PROJECT}} AND issuetype in (Story, Bug) AND {stage.MERGED:Merged}",
+          "targetStatus": "{{STATUS_READY_FOR_TESTING}}",
+          "configFile": "agents/bug_merged.json",
+          "skipIfLabel": "sm_bug_merged_triggered",
+          "localExecution": true,
+          "enabled": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,148 @@
+# knab · Jira SM tick: reads Jira ticket status and starts the matching leg.
+#
+# Reusable workflow, Linux runners only. Runs the dmtools `sm` agent pack with the project's
+# rules file (default .dmtools/runners/generic/jira-sm.json). Each dispatching rule starts the
+# caller's teammate stub (workflowFile in the rules). The caller stub owns schedule,
+# `permissions: actions: write`, and `concurrency`.
+#
+# Safety: a tick only runs when repo variable JIRA_SM_ENABLED is 'true'. A dry run
+# (dry_run: true, the default for manual dispatch in the stub) always works and performs no action.
+
+name: knab Jira SM
+
+on:
+  workflow_call:
+    inputs:
+      sm_config:
+        type: string
+        required: false
+        default: '.dmtools/runners/generic/jira-sm.json'
+      dry_run:
+        type: boolean
+        required: false
+        default: false
+      runs_on:
+        type: string
+        required: false
+        default: '"ubuntu-latest"'
+      timeout_minutes:
+        type: number
+        required: false
+        default: 15
+      dmtools_version:
+        description: 'epam/dmtools-dart release tag (pin) or latest'
+        type: string
+        required: true
+      agents_version:
+        description: 'IstiN/dmtools-agents release tag (pin) or latest'
+        type: string
+        required: true
+      fetch_library:
+        type: boolean
+        required: false
+        default: true
+      library_repository:
+        type: string
+        required: false
+        default: ''
+      library_ref:
+        type: string
+        required: false
+        default: ''
+      library_path:
+        type: string
+        required: false
+        default: '.knab-agents'
+      integrations:
+        type: string
+        required: false
+        default: 'jira,ai,cli,file,github'
+    secrets:
+      JIRA_API_TOKEN:
+        required: true
+      PAT_TOKEN:
+        required: false
+      SOURCE_GITHUB_TOKEN:
+        required: false
+      JIRA_EMAIL:
+        required: false
+
+jobs:
+  sm:
+    if: ${{ vars.JIRA_SM_ENABLED == 'true' || inputs.dry_run }}
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: ${{ inputs.timeout_minutes }}
+    env:
+      KNAB_SCRIPTS: ${{ inputs.library_path }}/scripts/pipeline
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the knab library
+        if: ${{ inputs.fetch_library }}
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.library_repository || format('{0}/knab-ai-sdlc-agents', github.repository_owner) }}
+          ref: ${{ inputs.library_ref }}
+          path: ${{ inputs.library_path }}
+          token: ${{ secrets.PAT_TOKEN || secrets.SOURCE_GITHUB_TOKEN || github.token }}
+
+      - name: Resolve runtime versions
+        id: ver
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.SOURCE_GITHUB_TOKEN || github.token }}
+        run: |
+          test -f "$KNAB_SCRIPTS/resolve-version.sh" || { echo "::error::library not found at ${{ inputs.library_path }}"; exit 1; }
+          echo "dmtools=$(bash "$KNAB_SCRIPTS/resolve-version.sh" dmtools '${{ inputs.dmtools_version }}')" >> "$GITHUB_OUTPUT"
+          echo "agents=$(bash "$KNAB_SCRIPTS/resolve-version.sh" agents '${{ inputs.agents_version }}')" >> "$GITHUB_OUTPUT"
+
+      # The pack's built-in agent configs are referenced as agents/*.json
+      - name: Fetch the agents pack
+        uses: actions/checkout@v4
+        with:
+          repository: IstiN/dmtools-agents
+          ref: ${{ steps.ver.outputs.agents }}
+          path: agents
+
+      - name: Cache dmtools CLI
+        id: dmtools-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.dmtools
+          key: dmtools-${{ steps.ver.outputs.dmtools }}-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Install dmtools CLI (cache miss only)
+        if: ${{ steps.dmtools-cache.outputs.cache-hit != 'true' }}
+        run: bash "$KNAB_SCRIPTS/install-dmtools.sh" '${{ steps.ver.outputs.dmtools }}'
+
+      - name: Add dmtools to PATH
+        run: |
+          echo "$HOME/.dmtools/bin" >> "$GITHUB_PATH"
+          "$HOME/.dmtools/bin/dmtools" --version
+
+      - name: Run Jira SM
+        env:
+          SM_CONFIG: ${{ inputs.sm_config }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL || vars.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          JIRA_BASE_PATH: ${{ vars.JIRA_BASE_PATH }}
+          JIRA_AUTH_TYPE: ${{ vars.JIRA_AUTH_TYPE }}
+          JIRA_CLEAR_CACHE: 'true'
+          DMTOOLS_INTEGRATIONS: ${{ inputs.integrations }}
+          DEFAULT_TRACKER: jira
+          # registry follows the same resolved tag as the agents/ checkout so configs and pack JS never drift
+          DMTOOLS_PACK_REGISTRY: https://github.com/IstiN/dmtools-agents/releases/download/${{ steps.ver.outputs.agents }}
+          GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.SOURCE_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.PAT_TOKEN || secrets.SOURCE_GITHUB_TOKEN }}
+          SOURCE_GITHUB_TOKEN: ${{ secrets.PAT_TOKEN || secrets.SOURCE_GITHUB_TOKEN }}
+          SOURCE_GITHUB_WORKSPACE: ${{ github.repository_owner }}
+          SOURCE_GITHUB_REPOSITORY: ${{ github.event.repository.name }}
+        run: |
+          ci_run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          # the SM needs the GitHub repo it dispatches in ("owner/repo")
+          if [ "$DRY_RUN" = "true" ]; then
+            override="{\"params\":{\"jobParams\":{\"repo\":\"${GITHUB_REPOSITORY}\",\"dryRun\":true}}}"
+          else
+            override="{\"params\":{\"jobParams\":{\"repo\":\"${GITHUB_REPOSITORY}\"}}}"
+          fi
+          dmtools --debug run "$SM_CONFIG" "$override" --ciRunUrl "$ci_run_url"
