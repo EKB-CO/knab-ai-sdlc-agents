@@ -10,6 +10,11 @@ requested stage or implementation task; do not schedule the next stage yourself.
 Use `java-best-practices` when writing Java, subject to the consumer's approved
 architecture and scoped instructions. Java builds use the committed Gradle Wrapper.
 
+Before any stage, read the skill's `references/guardrails.md` and that stage's playbook
+under `references/stages/`; use its `references/mapping.md` and `references/pitfalls.md`
+when choosing Java technology or porting logic. Reproduce suspected .NET bugs as
+recorded quirks; never fix them silently.
+
 Treat the .NET source as read-only. Write only within the consumer-approved
 target and artifact directories. Preserve observable behaviour, record unknowns
 and deviations, and stop for missing material decisions or evidence.

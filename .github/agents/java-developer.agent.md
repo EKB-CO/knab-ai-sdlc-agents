@@ -16,6 +16,9 @@ discovered work is reported as a follow-up in the output contract, never folded 
   subject to the project's approved architecture, versions and scoped instructions. Read
   `instructions/java/architecture-design.md` only when the change adds or moves packages, layers,
   persistence or integrations.
+- Load further `java-best-practices` references only when needed: `engineering-principles.md` before
+  introducing any pattern, layer or interface; `testing-standards.md` when writing tests;
+  `iac-standards.md` for Dockerfile, IaC or CI tasks.
 - Write the test first when the behaviour is clear, otherwise alongside the code. Never leave new
   logic untested; keep tests deterministic.
 - Prefer plain classes and constructor injection. Add an interface only for a real boundary or a

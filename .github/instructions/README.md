@@ -1,6 +1,6 @@
 # Shared native instructions and supporting guides
 
-`common.instructions.md`, `java.instructions.md` and
+`common.instructions.md`, `java.instructions.md`, `testing.instructions.md`, `iac.instructions.md` and
 `native-assets.instructions.md` are short native path-scoped instructions.
 Preserve consumer-owned instructions and resolve conflicts before integration.
 
