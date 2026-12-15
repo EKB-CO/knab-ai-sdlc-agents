@@ -56,9 +56,28 @@ function concludeResolvedMerge(run) {
 // customParams.jsPath ("agents/js/pushReworkChanges.js"); dmtools rewrites that to the absolute
 // path inside the unpacked pack, so it can be required from here. './' stays as the fallback for
 // runtimes that resolve it from the pack bundle.
+// Newest unpacked pack that contains the module (~/.dmtools/packs/<agent>-<version>/js/).
+function findPackModule() {
+    try {
+        var out = String(cli_execute_command({
+            command: 'bash -c \'ls -dt "$HOME"/.dmtools/packs/*/js/pushReworkChanges.js 2>/dev/null | head -1\''
+        }) || '').trim();
+        return out.split('\n')[0].trim();
+    } catch (e) {
+        return '';
+    }
+}
+
 function requirePackModule(params) {
     var jp = (params && params.jobParams) || params || {};
-    var packPath = jp.customParams && jp.customParams.jsPath;
+    var cp = jp.customParams || {};
+    var packPath = cp.jsPath;
+    if (!packPath || packPath.charAt(0) !== '/') {
+        // not rewritten to an absolute pack path: say what arrived, then look the pack up
+        console.warn('customParams.jsPath not resolved by dmtools (got: ' + JSON.stringify(packPath) +
+            '; customParams keys: ' + Object.keys(cp).join(',') + '); searching ~/.dmtools/packs');
+        packPath = findPackModule() || packPath;
+    }
     if (packPath) return require(packPath);
     return require('./pushReworkChanges.js');
 }
