@@ -17,11 +17,13 @@
     "inputJql": "",
     "customParams": {
       "allowApproveWithSuggestions": true,
-      "formalGithubReview": true
+      "formalGithubReview": true,
+      "jsPath": "agents/js/postPRReviewComments.js"
     },
     "cliPrompts": [
-      "pack:instructions/pr_review/review_verdict_rules.md",
+      "pack:instructions/pr_review/base/review_verdict_rules.md",
       "./.dmtools/instructions/angular/headless_contract.md"
-    ]
+    ],
+    "postJSAction": ".dmtools/js/postWithoutJiraUsage.js"
   }
 }

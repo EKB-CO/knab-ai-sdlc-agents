@@ -48,8 +48,9 @@ jobs:
       runs_on: '{{RUNS_ON}}'
       dmtools_version: ${{ vars.DMTOOLS_VERSION }}
       copilot_cli_version: ${{ vars.COPILOT_CLI_VERSION }}
-      java_version: '{{JAVA_VERSION}}'
-      java_cache: '{{JAVA_CACHE}}'
+      # the review leg reads the diff and runs no build: skip the JDK and the Gradle cache restore
+      java_version: ${{ contains(inputs.config_file, 'copilot-review') && '' || '{{JAVA_VERSION}}' }}
+      java_cache: ${{ contains(inputs.config_file, 'copilot-review') && '' || '{{JAVA_CACHE}}' }}
       preflight_skills: '{{PREFLIGHT_SKILLS}}'
       preflight_agents: '{{PREFLIGHT_AGENTS}}'
       exclude_assets: '{{EXCLUDE_ASSETS}}'

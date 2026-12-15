@@ -83,6 +83,9 @@ function requirePackModule(params) {
 }
 
 function action(params) {
+    // Usage is reported as the GitHub job summary only: empty the manifest so the pack posts no
+    // usage comment to Jira (see postWithoutJiraUsage.js).
+    try { file_write('outputs/token_usage_files.json', '[]'); } catch (e) { /* best effort */ }
     var outcome = concludeResolvedMerge(git);
     if (outcome === 'concluded') {
         console.log('Concluded the resolved base-branch merge (staged result equalled HEAD, so the pack would have left MERGE_HEAD open).');

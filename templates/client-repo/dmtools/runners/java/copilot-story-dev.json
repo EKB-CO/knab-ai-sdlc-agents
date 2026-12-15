@@ -21,12 +21,14 @@
       "targetRepository": {
         "workingDir": ".",
         "baseBranch": "main"
-      }
+      },
+      "jsPath": "agents/js/developTicketAndCreatePR.js"
     },
     "cliPrompts": [
       "./.github/instructions/common/scope_and_git_hygiene.md",
       "./.github/instructions/ci-gate.instructions.md",
       "./.dmtools/instructions/java/headless_contract.md"
-    ]
+    ],
+    "postJSAction": ".dmtools/js/postWithoutJiraUsage.js"
   }
 }
