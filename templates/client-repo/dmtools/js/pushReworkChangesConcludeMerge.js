@@ -51,6 +51,17 @@ function concludeResolvedMerge(run) {
     }
 }
 
+// dmtools-dart resolves './x' against THIS file's directory (.dmtools/js), where the pack's module
+// is not. The pack is checked out at agents/ in the workspace, so reach it relatively; the plain
+// './' form is kept as the first try for runtimes that resolve it from the pack bundle.
+function requirePackModule() {
+    try {
+        return require('./pushReworkChanges.js');
+    } catch (e) {
+        return require('../../agents/js/pushReworkChanges.js');
+    }
+}
+
 function action(params) {
     var outcome = concludeResolvedMerge(git);
     if (outcome === 'concluded') {
@@ -60,7 +71,7 @@ function action(params) {
     } else if (outcome === 'failed') {
         console.warn('Could not conclude the merge; leaving it to the pack.');
     }
-    return require('./pushReworkChanges.js').action(params);
+    return requirePackModule().action(params);
 }
 
 if (typeof module !== 'undefined' && module.exports) {
