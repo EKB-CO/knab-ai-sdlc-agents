@@ -51,15 +51,16 @@ function concludeResolvedMerge(run) {
     }
 }
 
-// dmtools-dart resolves './x' against THIS file's directory (.dmtools/js), where the pack's module
-// is not. The pack is checked out at agents/ in the workspace, so reach it relatively; the plain
-// './' form is kept as the first try for runtimes that resolve it from the pack bundle.
-function requirePackModule() {
-    try {
-        return require('./pushReworkChanges.js');
-    } catch (e) {
-        return require('../../agents/js/pushReworkChanges.js');
-    }
+// The pack's pushReworkChanges.js is not next to this file, and dmtools-dart resolves './x'
+// against the requiring file's directory. The runner config lists the pack file in
+// customParams.jsPath ("agents/js/pushReworkChanges.js"); dmtools rewrites that to the absolute
+// path inside the unpacked pack, so it can be required from here. './' stays as the fallback for
+// runtimes that resolve it from the pack bundle.
+function requirePackModule(params) {
+    var jp = (params && params.jobParams) || params || {};
+    var packPath = jp.customParams && jp.customParams.jsPath;
+    if (packPath) return require(packPath);
+    return require('./pushReworkChanges.js');
 }
 
 function action(params) {
@@ -71,7 +72,7 @@ function action(params) {
     } else if (outcome === 'failed') {
         console.warn('Could not conclude the merge; leaving it to the pack.');
     }
-    return requirePackModule().action(params);
+    return requirePackModule(params).action(params);
 }
 
 if (typeof module !== 'undefined' && module.exports) {

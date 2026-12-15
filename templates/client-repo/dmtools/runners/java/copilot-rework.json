@@ -19,6 +19,7 @@
       ]
     },
     "customParams": {
+      "jsPath": "agents/js/pushReworkChanges.js",
       "targetRepository": {
         "workingDir": ".",
         "baseBranch": "main"
