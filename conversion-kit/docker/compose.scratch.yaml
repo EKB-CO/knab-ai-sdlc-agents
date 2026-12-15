@@ -1,0 +1,86 @@
+# Disposable scratch services for the oracle stage and for tests. Nothing here is a real system:
+# data lives in memory and is lost on `down`. Ports are bound to localhost only.
+#
+#   docker network create conv-net          (once; conversion-kit/scripts/conv-container.sh up does it)
+#   docker compose -f conversion-kit/docker/compose.scratch.yaml up -d                      postgres only
+#   docker compose -f conversion-kit/docker/compose.scratch.yaml --profile dotnet up -d     adds mongo
+#   docker compose -f conversion-kit/docker/compose.scratch.yaml --profile mocks up -d      adds minio, azurite, mailpit, stub
+#
+# Inside the conv-kit container the services are reachable by name: postgres:5432, mongo:27017, ...
+# The password below is for a throwaway database; the application's real credentials never go in this file.
+name: conv-scratch
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app_template
+    ports:
+      - "127.0.0.1:5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [conv-net]
+
+  mongo:
+    profiles: [dotnet]
+    image: mongo:7
+    ports:
+      - "127.0.0.1:27018:27017"
+    tmpfs:
+      - /data/db
+    networks: [conv-net]
+
+  minio:
+    profiles: [mocks]
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: scratch
+      MINIO_ROOT_PASSWORD: scratch-secret
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    tmpfs:
+      - /data
+    networks: [conv-net]
+
+  azurite:
+    profiles: [mocks]
+    image: mcr.microsoft.com/azure-storage/azurite
+    ports:
+      - "127.0.0.1:10000:10000"
+      - "127.0.0.1:10001:10001"
+    networks: [conv-net]
+
+  mailpit:
+    profiles: [mocks]
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    networks: [conv-net]
+
+  # Answers 200 {} for any request and logs every call to its output: stands in for external hosts.
+  stub:
+    profiles: [mocks]
+    image: node:22-alpine
+    command: ["node", "/stub/stub.mjs"]
+    volumes:
+      - ./stub:/stub:ro
+    ports:
+      - "127.0.0.1:8099:8099"
+    networks:
+      conv-net:
+        aliases: [stub]
+
+networks:
+  conv-net:
+    name: conv-net
+    external: true

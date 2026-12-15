@@ -1,0 +1,22 @@
+{
+  "note": "Merge into the package.json that `ng new` generated. Versions are not pinned here: install the latest versions compatible with the chosen Angular major and record the result in run.json under versions.",
+  "scripts": {
+    "lint": "eslint \"src/**/*.{ts,html}\" --max-warnings 0",
+    "lint:styles": "stylelint \"src/**/*.css\"",
+    "format:check": "prettier --check src",
+    "typecheck": "ngc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit"
+  },
+  "devDependencies_to_install": [
+    "@eslint/js",
+    "angular-eslint",
+    "eslint",
+    "typescript-eslint",
+    "stylelint",
+    "stylelint-config-standard",
+    "prettier",
+    "vitest",
+    "@vitest/coverage-v8",
+    "jsdom"
+  ],
+  "dependencies_note": "tailwindcss and @tailwindcss/postcss come from `ng new --style=tailwind`. rxjs and tslib come from the CLI."
+}
