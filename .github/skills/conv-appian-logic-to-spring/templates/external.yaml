@@ -1,0 +1,15 @@
+# .conversion/<slice>/external.yaml
+# How to record the web API contract of Appian when it cannot be started here. Non-production only.
+# No secrets in this file: header values and logins reference environment variables with ${NAME}.
+base_url: https://nonprod-site.appiancloud.com
+headers:
+  Appian-API-Key: "${APPIAN_API_KEY}"
+recordings:
+  - recordings/webapi.har                    # relative to the repository
+allow_writes: []                             # for example ["POST /suite/webapi/kyc/reviews"]
+samples:
+  id: "1"
+bodies: {}
+volatile: {}
+seed_sql: []                                 # SQL loaded before the converted app runs
+upstream: null

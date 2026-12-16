@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "slice": "<slice-id>",
+  "kind": "react-angular",
+  "source": {
+    "repo_root": ".",
+    "path": "<app folder, for example apps/storefront>",
+    "scope": ["<files, routes, controllers or Appian objects in this slice>"],
+    "scope_note": "<one line: why this chunk>"
+  },
+  "target": {
+    "path": "<from the profile output_dir_template>",
+    "branch": "conv/<slice-id>"
+  },
+  "profile": "conversion.profile.yaml",
+  "upstream": {
+    "slice": null,
+    "note": "appian-angular: the approved appian-spring slice; dotnet-spring: the appian-spring slice whose endpoint map is used"
+  },
+  "versions": {},
+  "stages": {
+    "intake": { "status": "pending", "reason": null, "updated": null },
+    "prerequisites": { "status": "pending", "reason": null, "updated": null },
+    "discovery": { "status": "pending", "reason": null, "updated": null },
+    "oracle": { "status": "pending", "reason": null, "updated": null },
+    "decide": { "status": "pending", "reason": null, "updated": null },
+    "plan": { "status": "pending", "reason": null, "updated": null },
+    "scaffold": { "status": "pending", "reason": null, "updated": null },
+    "convert": { "status": "pending", "reason": null, "updated": null },
+    "verify": { "status": "pending", "reason": null, "updated": null },
+    "quality": { "status": "pending", "reason": null, "updated": null },
+    "review": { "status": "pending", "reason": null, "updated": null },
+    "final-verify": { "status": "pending", "reason": null, "updated": null },
+    "report": { "status": "pending", "reason": null, "updated": null }
+  },
+  "gates": {
+    "oracle": { "required": true, "file": "gates/oracle.md" },
+    "decisions": { "required": false, "file": "gates/decisions.md" },
+    "final": { "required": true, "file": "gates/final.md" }
+  }
+}

@@ -1,0 +1,15 @@
+# .conversion/<slice>/external.yaml
+# How to record the contract of an original that cannot be started here. No secrets in this file:
+# header values and logins reference environment variables with ${NAME}.
+base_url: https://nonprod.example.org        # non-production only
+headers:
+  Authorization: "Bearer ${NONPROD_TOKEN}"
+recordings:
+  - recordings/service.har                   # relative to the repository
+allow_writes: []                             # for example ["POST /api/applications"]
+samples:                                     # a real value per path parameter
+  id: "42"
+bodies: {}                                   # route -> request body, unique values
+volatile: {}                                 # route -> JSON paths, for example {"GET /api/x": ["$.updatedAt"]}
+seed_sql: []                                 # SQL loaded before the converted app runs
+upstream: null                               # slice id this one builds on (endpoint map), or null
