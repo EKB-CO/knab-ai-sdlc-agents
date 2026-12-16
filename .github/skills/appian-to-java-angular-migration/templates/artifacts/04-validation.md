@@ -7,6 +7,7 @@ Mark each item `pass`, `fail` (with the fix) or `n/a` (with the reason).
 - [ ] Every requirement (R-###) is allocated (if stage 03 ran).
 - [ ] Every Appian entry point (site, portal, web API, scheduled process) has a place in the design.
 - [ ] Every data store, connected system and integration is covered.
+- [ ] Scope register reviewed (`appian/discovery/scope-candidates.json`): no `PENDING` scope, and no `EXCLUDED` object is referenced by an `IN_SCOPE` one. The mapping covers `IN_SCOPE` objects only.
 - [ ] Every unsupported Appian capability and every `OPEN` design decision has a decision or an explicit labelled default.
 
 ## Constraints and requirements

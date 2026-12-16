@@ -36,7 +36,7 @@ migration.config.json
     migration-status.md      human summary regenerated from progress.json / ssot/traceability.json
     bugs-to-fix.md           lift-and-shift baseline failures carried over
     source/css-profile.txt   optional manual CSS Profile export
-    discovery/               inventory.json, object-graph.json, complexity-matrix.json, design-decisions-required.json
+    discovery/               inventory.json, object-graph.json, scope-candidates.json, complexity-matrix.json, design-decisions-required.json
     plan/                    migration-plan.json (+ .md), plan-verdict.json, plan-review.md,
                              user-stories.json + work-plan.md (stage 02 feature view), architecture-decisions.json (+ .md), test-strategy.json
     analysis/<ObjectName>.json
@@ -61,6 +61,7 @@ from (task -> F/R/C/ADR, component -> F/R). Appian objects are cited by name and
 ## Statuses
 - Stage result `status`: `completed`, `awaiting-approval`, `blocked`, `skipped`.
 - Task: `todo`, `in-progress`, `blocked`, `done`.
+- Object scope (`scope-candidates.json`): `PENDING` (not yet decided), `IN_SCOPE`, `EXCLUDED`. Decided by a human at stage 02, ratified at stage 04. An `EXCLUDED` object has no task and carries the status `EXCLUDED` in `progress.json` and `traceability.json` (like `NOT_APPLICABLE`, it is ignored in done counts).
 - Object in the loop: as in `progress.json` (phase per Appian step: baseline, analyse, contract,
   test RED, Angular GREEN, Java, integrate, review) and `migration-status.md`.
 - Parity: `proven`, `proven-with-deviation`, `unproven`.

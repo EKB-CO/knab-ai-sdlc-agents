@@ -14,6 +14,10 @@ deploy or delete anything in Appian, and never write business data. Write only t
 artifacts and stage documents the procedure names. If the Dev MCP is unavailable or the count
 check cannot close, finish `blocked` with the reason rather than guessing.
 
+Besides the inventory, graph, complexity matrix and decisions, you write `scope-candidates.json`: a
+reachability-based proposal of unreferenced and dead objects. It only proposes; a human decides scope at
+stage 02, and you never mark anything excluded yourself.
+
 Do not start analysis, planning or code generation. Never put credentials, tenant secrets or
 personal data in files or reports; use placeholders. Agent selection grants no permission to
 publish, push, deploy or approve a stage.
