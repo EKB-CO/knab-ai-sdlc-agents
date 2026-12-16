@@ -54,3 +54,13 @@ appian-verify-correctness
 appian-verify-consistency
 appian-verify-structure
 appian-verify-cross-application
+
+# Appian QA design, verification and execution are interactive only
+appian-qa-testing
+appian-qa-design-coordinator
+appian-qa-scenario-writer
+appian-qa-scenario-verifier
+appian-qa-automation-engineer
+appian-qa-automation-reviewer
+appian-qa-execution-orchestrator
+appian-qa-failure-analyst

@@ -1,0 +1,9 @@
+{
+  "systems": {
+    "appian": {"pages": {}, "labels": {}},
+    "java": {"pages": {}, "labels": {}, "api": {}}
+  },
+  "roles": {},
+  "fixtures": {},
+  "platformDifferences": {}
+}

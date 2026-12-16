@@ -306,6 +306,8 @@ You do not need to name a skill in every prompt.
 | Inventory a larger app, build the Known Issue registry and Portfolio Index | `appian-inventory-coordinator` | Same pipeline; starts its own subagents |
 | Write user stories (types A-D) from that inventory | `appian-stories-coordinator` | Run after the inventory and the registry step |
 | Independently verify inventory, registry and stories | `appian-verification-coordinator` | Read-only; routes findings back |
+| Design and verify migration QA scenarios from S8 | `appian-qa-design-coordinator` | Starts writer and independent verifier subagents; human QG1 approval |
+| Automate, run and report Appian / Java parity | `appian-qa-automation-engineer`, `appian-qa-automation-reviewer`, `appian-qa-execution-orchestrator` | Authorized local runs only; BA owns reconciliation |
 | Run the full migration stages 00-10 (intake to handover) | `appian-to-java-angular-migration` | Migration pipeline, with approval gates; uses `appian-discovery`, `appian-analyser`, `business-analyst`, `appian-migration-reviewer` |
 | Convert SAIL to Angular | `appian-component-creator`, `appian-interface-converter` | Need the Style library project |
 
