@@ -45,7 +45,7 @@ Stages **00, 04 and 06** (`pipeline.approvalRequired`) end `awaiting-approval` w
 
 ## 3. Stage 07: per-object loop
 
-Order comes from the approved plan (`migration-plan.json` waves, `cycleGroups`, `increments[]`). Cycle groups are one task: analyse all, generate all together, test and review as one unit (one status row per object, one shared outcome). Containers (folders, knowledge centers; empty pipeline) are `NOT_APPLICABLE` and never run.
+Order comes from the approved plan (`migration-plan.json` waves, `cycleGroups`, `increments[]`). Cycle groups are one task: analyse all, generate all together, test and review as one unit (one status row per object, one shared outcome). Containers (folders, knowledge centers; empty pipeline) are `NOT_APPLICABLE` and never run. Objects with `scope: EXCLUDED` in `discovery/scope-candidates.json` are `EXCLUDED`: no task, never run. If a stage 07 step finds an `IN_SCOPE` object referencing an `EXCLUDED` one, stop that task and raise a `Q-###` to re-include it (see guardrails).
 
 For each object, **do not skip steps**; update `progress.json` before delegating and after reading the result:
 
@@ -102,14 +102,14 @@ After stage 07 completes for all objects: run **08 format**, then **09 quality**
     "phases": { "baseline": "done|in_progress|todo|skipped", "analyse": "...", "test": "...", "generate": "...", "run_tests": "...", "review": "...", "document": "..." },
     "testStatus": "RED|FAIL|PASS|PARTIAL|SKIP|null",
     "reviewVerdict": "PASS|PASS_WITH_WARNINGS|FAIL|null",
-    "status": "PENDING|IN_PROGRESS|COMPLETE|BLOCKED|NOT_APPLICABLE",
+    "status": "PENDING|IN_PROGRESS|COMPLETE|BLOCKED|NOT_APPLICABLE|EXCLUDED",
     "blockedBy": null, "updatedAt": "<ISO>" } ],
   "pages": [ { "slug": "...", "captureStatus": "done|todo", "inventoryStatus": "done|todo", "buildStatus": "done|in_progress|todo", "verifyStatus": "done|todo", "visualDiffScore": null, "visualDiffStatus": "PASS|PASS_WITH_GAPS|FAIL|null" } ],
-  "summary": { "total": 0, "complete": 0, "inProgress": 0, "pending": 0, "blocked": 0 }
+  "summary": { "total": 0, "complete": 0, "inProgress": 0, "pending": 0, "blocked": 0, "notApplicable": 0, "excluded": 0 }
 }
 ```
 
-Update rules: set a phase `in_progress` (and object `IN_PROGRESS`) when it starts; `done` when it finishes; record `testStatus` after test runs and `reviewVerdict` after review; `BLOCKED` with `blockedBy` on rejection or failure; `AWAITING_MANUAL_APPROVAL` states belong to stage `result.json`, not here. Count `NOT_APPLICABLE` separately from `pending`. Recalculate `summary` on every write. Sync `pages` from `assessment/sitemap.json`. Stage-level status is the stage's `result.json` (`completed | awaiting-approval | blocked | skipped` plus `artifacts`). Keep writes minimal and valid JSON.
+Update rules: set a phase `in_progress` (and object `IN_PROGRESS`) when it starts; `done` when it finishes; record `testStatus` after test runs and `reviewVerdict` after review; `BLOCKED` with `blockedBy` on rejection or failure; `AWAITING_MANUAL_APPROVAL` states belong to stage `result.json`, not here. Count `NOT_APPLICABLE` and `EXCLUDED` separately from `pending`, and leave both out of `total` progress percentages. Recalculate `summary` on every write. Sync `pages` from `assessment/sitemap.json`. Stage-level status is the stage's `result.json` (`completed | awaiting-approval | blocked | skipped` plus `artifacts`). Keep writes minimal and valid JSON.
 
 `migration-status.md` is a human projection (summary counts: tier, totals, open design decisions, open CRITICAL/HIGH gaps, plan verdict; then one table per object type with Name, UUID, generated artifact, Tests, Baseline, Test Status, Review, Notes). Never hand-edit `ssot/` or the plan; fix upstream and rerun.
 

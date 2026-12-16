@@ -14,8 +14,8 @@ Procedures, contracts, templates and guardrails are inside it.
 | Stage | Owner role / agent | Output | Gate |
 |---|---|---|---|
 | 00 Intake | `technical-lead` | access, target stack, decisions in `migration.config.json` | **approval** |
-| 01 Discovery | `appian-discovery`, `appian-interface-capture` | inventory, object graph, complexity, design decisions, captures | |
-| 02 Inventory | `business-analyst` | features F-### traced to Appian objects | |
+| 01 Discovery | `appian-discovery`, `appian-interface-capture` | inventory, object graph, scope candidates (unreferenced/dead objects proposed for exclusion), complexity, design decisions, captures | |
+| 02 Inventory | `business-analyst` | features F-### traced to Appian objects; scope decisions (IN_SCOPE / EXCLUDED) | |
 | 03 Requirements | `business-analyst` (optional) | requirements with acceptance criteria | |
 | 04 Architecture | `solutions-architect` | mapping of Appian constructs onto the signed-off target architecture, gap decisions/ADRs, traceability, validation | **approval** |
 | 05 Test strategy | `qa-engineer` | pyramid, gates, equivalence method per feature | |
@@ -67,7 +67,7 @@ Provide the signed-off target architecture at intake (`architecture.reference` i
 
 ## Guardrails in one paragraph
 Appian is read-only evidence; behaviour is preserved (quirks reproduced and listed, differences are
-approved `DEV-###` deviations); humans approve stages 00, 04 and 06; no bulk generation while the plan is
+approved `DEV-###` deviations); humans approve stages 00, 04 and 06; unused objects are excluded only by a recorded human decision (never deleted in Appian, never on in-degree alone); no bulk generation while the plan is
 rejected or architectural decisions are open; no speculative patterns; gates (90% coverage, CRAP <= 8, format,
 build, E2E, visual) are never lowered, skipped or gamed; no secrets, credentials or personal data anywhere.
 

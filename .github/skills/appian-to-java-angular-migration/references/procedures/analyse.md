@@ -241,6 +241,7 @@ A single JSON file at the specified output path with this structure (adapt secti
 - **User filter labels are authoritative, not derived**: always call `listRecordTypeUserFilters` for every filter UUID in an interface's `userFilters:` block. The option labels that Appian shows in the UI live on the record type's filter definition, not in the SAIL and not on the underlying field. TypeScript union types are derived directly from these labels; if they are wrong here, every downstream filter type is wrong.
 - **Branding tokens are real literal values**: only populate `brandingTokens` from an actually resolved `getConstant` call; never guess a hex value from context. This is what lets every interface across the app reuse the exact same brand colors instead of each generator run picking a slightly different shade.
 - **No Appian writes**: if you find yourself reaching for a write function, stop and report back instead.
+- **Scope is binding**: check `discovery/scope-candidates.json`. If the object you analyse references (including by a dynamic reference discovery could not see) an object with `scope: EXCLUDED`, stop, record it, and raise a `Q-###` asking a human to re-include that object. Do not analyse around it.
 
 ---
 

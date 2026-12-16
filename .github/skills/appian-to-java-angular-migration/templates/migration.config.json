@@ -29,6 +29,13 @@
     "referenceStatus": "approved",
     "constraints": []
   },
+  "scope": {
+    "excludeUnreferenced": true,
+    "autoExcludeClassifications": [],
+    "alwaysReview": ["Group", "Constant"],
+    "includeUncertain": false,
+    "extraRoots": []
+  },
   "pipeline": {
     "skipStages": ["03"],
     "approvalRequired": ["00", "04", "06"],

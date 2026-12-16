@@ -5,7 +5,7 @@
 | Stage(s) | 06 plan, validation sub-step (Alina Step 2; re-run after every replan) |
 | Role/agent | agent `appian-migration-reviewer` (independent of the planner; read-only) |
 | Appian contact | none (local only, saved artifacts) |
-| Inputs | `<workspace>/appian/plan/migration-plan.json`; `<workspace>/06-plan/plan.md` and `<workspace>/06-plan/tasks/T-*.md`; `<workspace>/appian/discovery/{inventory,object-graph,complexity-matrix,design-decisions-required}.json`; `<workspace>/02-inventory/` (F-###); `<workspace>/04-architecture/` (components C-###, ADR-###, `infrastructure.md`, `traceability.md`); `<workspace>/05-test-strategy/test-strategy.json` |
+| Inputs | `<workspace>/appian/plan/migration-plan.json`; `<workspace>/06-plan/plan.md` and `<workspace>/06-plan/tasks/T-*.md`; `<workspace>/appian/discovery/{inventory,object-graph,scope-candidates,complexity-matrix,design-decisions-required}.json`; `<workspace>/02-inventory/` (F-###); `<workspace>/04-architecture/` (components C-###, ADR-###, `infrastructure.md`, `traceability.md`); `<workspace>/05-test-strategy/test-strategy.json` |
 | Outputs | `<workspace>/appian/plan/plan-review.md`, `<workspace>/appian/plan/plan-verdict.json`; summary line recorded in `<workspace>/06-plan/result.json` |
 
 > **Merge change:** validation is performed by the independent agent `appian-migration-reviewer` and gates the plan BEFORE human approval. All of Alina's checks are kept; Eduardo's stage-06 exit checks (acyclic dependency graph, full component/feature/infrastructure coverage, owner + definition of done + status + parallel flag present) are added in a new section. The reviewer never edits the plan, and a human still approves after an `APPROVED`/`APPROVED_WITH_WARNINGS` verdict.
@@ -20,7 +20,7 @@ Companion files: [plan.md](plan.md), [../guardrails.md](../guardrails.md), [../g
 
 - `<workspace>/appian/plan/migration-plan.json`
 - `<workspace>/06-plan/plan.md` and `<workspace>/06-plan/tasks/T-*.md`
-- `<workspace>/appian/discovery/inventory.json`, `object-graph.json`, `complexity-matrix.json`, `design-decisions-required.json`
+- `<workspace>/appian/discovery/inventory.json`, `object-graph.json`, `scope-candidates.json`, `complexity-matrix.json`, `design-decisions-required.json`
 - `<workspace>/02-inventory/` (features F-###), `<workspace>/04-architecture/*`, `<workspace>/05-test-strategy/test-strategy.json`
 
 > **Merge change:** `user-stories.json` is no longer a planner output (stories are stage-02 features F-###); the stories checks below become feature-linking checks.
@@ -30,8 +30,14 @@ Companion files: [plan.md](plan.md), [../guardrails.md](../guardrails.md), [../g
 ## Validation checklist
 
 ### Coverage
-- [ ] Every object UUID in `inventory.json` appears in exactly one task in `migration-plan.json` (`CRITICAL` if missing; `CRITICAL` if duplicated across tasks).
+- [ ] Every `IN_SCOPE` object UUID (per `scope-candidates.json`) appears in exactly one task in `migration-plan.json` (`CRITICAL` if missing; `CRITICAL` if duplicated across tasks). `EXCLUDED` UUIDs appear in no task (`CRITICAL` if an `EXCLUDED` object has a task) and are listed in `excludedObjects[]`.
 - [ ] No task references an `objectUuid` that isn't in `inventory.json` (`HIGH`: stale or invented object).
+
+### Scope
+- [ ] No `IN_SCOPE` task depends on an `EXCLUDED` object, per `object-graph.json` edges (`CRITICAL`: re-include the object or fix the scope).
+- [ ] No object has `scope: PENDING` at plan time (`HIGH`: blocks approval, like an `OPEN` decision).
+- [ ] The `EXCLUDED` share of any object type is not above 60% without recorded `evidence` in `scope-candidates.json` (`MEDIUM`: a high share without evidence suggests a mis-classified root).
+- [ ] Every `EXCLUDED` entry has `decidedBy` and `decisionRef` (`HIGH` if missing).
 
 ### Ordering
 - [ ] For every edge `A DEPENDS_ON B` in `object-graph.json`, `B`'s wave <= `A`'s wave (`CRITICAL` if violated: the plan would generate code before its dependency exists).
@@ -139,7 +145,7 @@ Neither positive verdict approves the stage: stage 06 stays `awaiting-approval` 
 ## Validation steps
 
 1. Read `migration-plan.json`, the rendered `plan.md` and task files, the four `discovery/*.json` files, `02-inventory/`, `04-architecture/*` and `05-test-strategy/test-strategy.json`.
-2. Build the coverage set from `inventory.json` and diff it against every task's `objectUuid`.
+2. Build the coverage set from `inventory.json` filtered to `scope: IN_SCOPE` in `scope-candidates.json` and diff it against every task's `objectUuid`; confirm `EXCLUDED` UUIDs have no task, no `IN_SCOPE` task depends on one, and no scope is `PENDING`.
 3. Walk every edge in `object-graph.json` and check wave ordering; separately verify every `cycles[]` group maps to one `cycleId`/wave in the plan.
 4. Cross-check every `OPEN` entry in `design-decisions-required.json` against task `blockedBy` fields.
 5. Check each task's `pipeline` and rendered chain against the type-mapping table.
