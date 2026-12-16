@@ -95,6 +95,15 @@ headless mode. See the [guide](migrations/appian-ba-analysis/README.md). It is d
 separate from the migration pipeline above: both analyse the same source to give the team
 different angles, with no shared artifacts.
 
+## Appian migration QA
+
+The interactive [`appian-qa-testing` skill](migrations/appian-qa-testing/README.md)
+starts at the BA S8 release. Its `appian-qa-*` agents design and independently
+review BDD cases, bind one independently reviewed Playwright suite to Appian
+and Java/Angular, and
+prepare execution and traceability reports. QA hands source discrepancies back
+to BA for reconciliation. The local assets are excluded from headless installs.
+
 ## .NET-to-Java migration capability
 
 The native `net-to-java-migration` agent and self-contained skill now provide

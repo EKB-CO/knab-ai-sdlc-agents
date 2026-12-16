@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "interactiveOnly": true,
+  "stages": [
+    {"id": "Q0", "role": "design-coordinator", "gate": "BA S8 confirmed"},
+    {"id": "Q1", "role": "design-coordinator", "gate": "catalog and features"},
+    {"id": "Q2", "role": "design-coordinator + scenario-verifier", "gate": "independent findings closed"},
+    {"id": "Q3", "role": "human QA", "gate": "sample and QG1 approval"},
+    {"id": "Q4", "role": "automation-engineer", "gate": "suite generates and lists on both systems"},
+    {"id": "Q4a", "role": "automation-reviewer + human QA", "gate": "independent review closed and suite fingerprint approved"},
+    {"id": "Q5", "role": "execution-orchestrator", "gate": "authorized Appian execution and triage"},
+    {"id": "Q6", "role": "execution-orchestrator", "gate": "authorized target execution and comparison"},
+    {"id": "Q7", "role": "execution-orchestrator", "gate": "QA reports"},
+    {"id": "Q8", "role": "execution-orchestrator", "gate": "QA sidecar handoff"}
+  ]
+}

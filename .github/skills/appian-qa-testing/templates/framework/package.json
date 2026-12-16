@@ -1,0 +1,17 @@
+{
+  "name": "appian-qa-suite",
+  "private": true,
+  "scripts": {
+    "generate": "bddgen",
+    "list": "playwright test --list",
+    "typecheck": "tsc --noEmit",
+    "test": "bddgen && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "22.19.11",
+    "allure-playwright": "3.16.0",
+    "playwright-bdd": "9.2.1",
+    "typescript": "5.9.3"
+  }
+}

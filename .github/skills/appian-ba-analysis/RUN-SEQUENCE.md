@@ -232,6 +232,11 @@ Input: `apps/<APP>/verification/sample.json` (priority group first: stories citi
 
 Release when: the S6 gate passed for all applications; the BA closed S7; `registry/known-issues.xlsx` and `registry/portfolio-index.xlsx` are current (generated after the last import). Release set: verified stories (`apps/<APP>/stories/`), inventories (`inventory.json`, `inventory.xlsx`), the registry (`known-issues.json` and `.xlsx`, including the Risk Register sheet), the Portfolio Index. Stories that cite an open effective blocker are released as **draft**, not ready.
 
+For migration QA, give the S8 confirmation and project path to
+`appian-qa-design-coordinator` (`appian-qa-testing` skill). QA reads the BA
+handoff and returns any source discrepancies as a separate referral; BA owns
+reconciliation and subsequent release updates.
+
 ---
 
 ## How to start a run
