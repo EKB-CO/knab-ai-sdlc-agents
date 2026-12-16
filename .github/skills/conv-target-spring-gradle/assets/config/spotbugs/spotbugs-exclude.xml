@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SpotBugs findings that do not apply to a Spring application. EI_EXPOSE_REP and EI_EXPOSE_REP2 flag every
+  constructor-injected bean ("may expose internal representation by storing an externally mutable object"):
+  the container owns those objects.
+-->
+<FindBugsFilter>
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
+</FindBugsFilter>

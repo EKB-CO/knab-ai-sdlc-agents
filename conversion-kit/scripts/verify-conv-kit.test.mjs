@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { test } from 'node:test'
+
+import { main, verifyConvKit } from './verify-conv-kit.mjs'
+
+function write(root, rel, text) {
+  const file = path.join(root, rel)
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, text)
+}
+
+function miniKit() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-conv-kit-'))
+  write(root, '.github/agents/conv-lead.agent.md', '---\nname: conv-lead\ndescription: Lead.\ntools: [read]\n---\n\nUse conv-demo.\n')
+  write(root, '.github/agents/java-developer.agent.md', '---\nname: java-developer\ndescription: Existing.\n---\n')
+  write(root, '.github/skills/conv-demo/SKILL.md', '---\nname: conv-demo\ndescription: Demo.\n---\n\nSee [ref](references/a.md).\n')
+  write(root, '.github/skills/conv-demo/references/a.md', '# A\n')
+  write(root, '.github/skills/net-to-java-migration/SKILL.md', '---\nname: net-to-java-migration\ndescription: Existing.\n---\n')
+  write(root, '.github/agents/net-to-java-migration.agent.md', '---\nname: net-to-java-migration\ndescription: Existing agent.\n---\n')
+  write(root, '.github/instructions/conv-demo.instructions.md', '---\napplyTo: "**"\n---\n\nText.\n')
+  write(root, '.github/instructions/java.instructions.md', '---\ndescription: not a kit file\n---\n')
+  write(root, 'conversion-kit/README.md', '# kit\n\n[workflow](docs/WORKFLOW.md)\n')
+  write(root, 'conversion-kit/docs/WORKFLOW.md', '# W\n')
+  return root
+}
+
+test('a minimal kit is clean and existing library names are not checked', () => {
+  assert.deepEqual(verifyConvKit(miniKit()), [])
+})
+
+test('a conv- name that clashes with another asset is reported', () => {
+  const root = miniKit()
+  write(root, '.github/agents/conv-demo.agent.md', '---\nname: conv-demo\ndescription: same name as a skill\ntools: [read]\n---\n')
+  const problems = verifyConvKit(root).join('\n')
+  assert.match(problems, /name conv-demo is also used/)
+})
+
+test('a missing conversion-kit folder is a problem', () => {
+  const root = miniKit()
+  fs.rmSync(path.join(root, 'conversion-kit'), { recursive: true })
+  const problems = verifyConvKit(root).join('\n')
+  assert.match(problems, /conversion-kit folder is missing/)
+})
+
+test('frontmatter, links, json, tests, mentions and secrets are checked on kit files only', () => {
+  const root = miniKit()
+  write(root, '.github/agents/other.agent.md', '---\nname: wrong\ndescription: x\n---\n')
+  write(root, '.github/skills/conv-bad/SKILL.md', '---\nname: conv-demo\ndescription: dup\n---\n\n[gone](missing.md) and conv-ghost.\n')
+  write(root, '.github/skills/conv-bad/scripts/tool.mjs', 'export {}\n')
+  write(root, '.github/skills/conv-bad/templates/x.json', '{ nope')
+  write(root, '.github/instructions/conv-no-apply.instructions.md', '---\ndescription: x\n---\n')
+  const fakeToken = 'ghp_' + 'a1'.repeat(15)
+  write(root, 'conversion-kit/docs/note.md', `token ${fakeToken} and \`conv-state.mjs\` and [ok](../README.md)\n`)
+  const problems = verifyConvKit(root).join('\n')
+  assert.doesNotMatch(problems, /other\.agent\.md/)
+  assert.match(problems, /conv-bad[\\/]SKILL\.md: name must be conv-bad/)
+  assert.match(problems, /broken link missing\.md/)
+  assert.match(problems, /mentions conv-ghost/)
+  assert.match(problems, /tool\.mjs: script has no test/)
+  assert.match(problems, /x\.json: invalid JSON/)
+  assert.match(problems, /conv-no-apply\.instructions\.md: applyTo is missing/)
+  assert.match(problems, /docs[\\/]note\.md: looks like a secret/)
+  assert.doesNotMatch(problems, /note\.md: broken link/)
+  assert.doesNotMatch(problems, /note\.md: mentions/)
+})
+
+test('kit skills and agents respect the size budgets', () => {
+  const root = miniKit()
+  write(root, '.github/skills/conv-demo/SKILL.md', '---\nname: conv-demo\ndescription: Demo.\n---\n' + 'line\n'.repeat(130))
+  write(root, '.github/agents/conv-lead.agent.md', '---\nname: conv-lead\ndescription: Lead.\ntools: [read]\n---\n' + 'line\n'.repeat(70))
+  const problems = verifyConvKit(root).join('\n')
+  assert.match(problems, /SKILL\.md is longer than 120 lines/)
+  assert.match(problems, /agent is longer than 60 lines/)
+})
+
+test('the kit in this library passes', () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+  assert.deepEqual(verifyConvKit(root), [])
+})
+
+test('main prints a verdict and returns the exit code', () => {
+  const log = console.log
+  const error = console.error
+  console.log = () => {}
+  console.error = () => {}
+  try {
+    assert.equal(main([miniKit()]), 0)
+    const root = miniKit()
+    write(root, 'conversion-kit/x.json', '{')
+    assert.equal(main([root]), 1)
+  } finally {
+    console.log = log
+    console.error = error
+  }
+})

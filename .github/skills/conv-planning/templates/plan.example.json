@@ -1,0 +1,40 @@
+{
+  "kind": "react-angular",
+  "units": [
+    {
+      "id": "money-utils",
+      "kind": "module",
+      "source_files": ["apps/storefront/src/lib/money.ts"],
+      "target_files": ["apps/storefront-angular/src/app/shared/money.ts"],
+      "depends_on": [],
+      "mapping_rules": ["general"],
+      "decisions": ["util.general"],
+      "route": null
+    },
+    {
+      "id": "cart-store",
+      "kind": "store",
+      "source_files": ["apps/storefront/src/store/cart.ts"],
+      "target_files": ["apps/storefront-angular/src/app/store/cart-store.ts"],
+      "depends_on": ["money-utils"],
+      "mapping_rules": ["general", "store"],
+      "decisions": ["state.global-store"],
+      "route": null
+    },
+    {
+      "id": "cart-page",
+      "kind": "page",
+      "source_files": ["apps/storefront/src/pages/Cart.tsx"],
+      "target_files": ["apps/storefront-angular/src/app/pages/cart-page.ts"],
+      "depends_on": ["cart-store", "money-utils"],
+      "mapping_rules": ["general", "component", "props", "use-state", "conditionals", "lists", "test-ids", "styling"],
+      "decisions": [],
+      "route": "/cart"
+    }
+  ],
+  "skipped": [
+    { "path": "apps/storefront/src/setupTests.ts", "reason": "test support file" }
+  ],
+  "handoff_gaps": [],
+  "order": []
+}
