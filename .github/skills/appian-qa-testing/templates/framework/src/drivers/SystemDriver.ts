@@ -42,6 +42,18 @@ export class SystemDriver {
     await expect(this.page.getByText(value, { exact: true })).toBeVisible();
   }
 
+  async seeRequestOutcome(region: string, reference: string, outcome: string) {
+    if (!reference.trim() || !outcome.trim() || reference === outcome) {
+      throw new Error('Request reference and expected outcome must be distinct, non-empty values');
+    }
+    const request = this.page.getByRole('region', {
+      name: this.lookup(this.mapping.labels, region), exact: true,
+    });
+    await expect(request).toHaveCount(1);
+    await expect(request.getByText(reference, { exact: true })).toBeVisible();
+    await expect(request.getByText(outcome, { exact: true })).toBeVisible();
+  }
+
   async read(name: string): Promise<unknown> {
     throw new Error(`No approved service read adapter for ${name}`);
   }

@@ -18,8 +18,28 @@ keep shared assertions business-focused and target-agnostic. Track unavailable
 MCP, UI selectors, external dependencies and manual-only scenarios as gaps.
 Do not silently skip failed assertions or relax them to make a run green.
 
+For record transitions, prepare a known synthetic request per scenario and
+check its exact reference and initial state before acting. Assert the exact
+outcome on the same request, not anywhere on the page. The shared
+precondition and outcome steps use the scenario's `requestReference` fixture
+value and the system's named region in `labels`. See the copyable
+[request-transition example](../templates/examples/request-transition.md).
+If reliable state or identity is unavailable, report the scenario as blocked
+rather than accepting weaker coverage. Keep scenarios independent of test
+order; do not rely on a previous scenario to create or clean up data.
+
+Keep selectors and UI mechanics in the driver or an app-local page/component
+helper. Prefer roles and labels, then explicitly mapped stable test IDs where
+necessary. Keep steps short and focused on one business action or outcome.
+Use Playwright's retrying locator assertions for UI state; reserve thrown
+errors for missing configuration or fixture prerequisites. Record missing
+data as a blocker, not `skip` or an early return. If setup has several
+diagnostic checkpoints, name them by business intent without duplicating
+the reporting already provided by Gherkin steps.
+
 With `QA_APP=<APP>` and `TARGET=appian` and then `TARGET=java`, run
-`npm run typecheck`, `npm run generate` and `npm run list`. Missing/ambiguous
+`npm run typecheck`, `npm run generate` and `npm run list`. Typechecking
+includes the selected app's step files. Missing/ambiguous
 steps are blockers; listing must enumerate the approved contract scenarios.
 Do not execute the suite as part of this stage.
 
@@ -35,7 +55,9 @@ refuses runs without `approved`).
    never edit that file.
 2. `rework`: fix only the open findings named there, rerun the offline
    checks and request the next round. Do not change unrelated code, weaken
-   assertions or edit findings yourself. Disagreement goes to the QA human.
+   assertions or edit findings yourself. Route `missingVerification` findings
+   back to the reviewer for recheck evidence, not automatically to code rework.
+   Disagreement goes to the QA human.
 3. `escalate` (open findings after the last round, default three, exit 1):
    stop and hand the open findings to the QA human, who decides on a fix,
    raises the limit with `--max-loops` or accepts findings (`acceptedBy`).

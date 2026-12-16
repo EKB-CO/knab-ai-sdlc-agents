@@ -244,16 +244,23 @@ def automation(qa, suite, max_loops=3):
     review = load(review_path)
     rounds = review["round"]
     findings = review["findings"]
+    limitations = review.get("limitations", [])
     require(isinstance(rounds, int) and rounds >= 1 and text(review["reviewedBy"])
-            and isinstance(findings, list), "Invalid automation review")
+            and isinstance(findings, list)
+            and isinstance(limitations, list) and all(map(text, limitations)),
+            "Invalid automation review")
     for item in findings:
         require(text(item.get("id")) and item.get("severity") in {"high", "medium", "low"}
                 and item.get("status") in {"open", "fixed", "accepted"}
                 and text(item.get("issue")), "Invalid automation review finding")
         require(item["status"] != "accepted" or text(item.get("acceptedBy")),
                 f"{item['id']}: accepted finding needs acceptedBy")
-    open_ids = sorted(item["id"] for item in findings if item["status"] == "open")
+    unverified = sorted(item["id"] for item in findings
+                        if item["status"] == "fixed" and not text(item.get("verification")))
+    open_ids = sorted({item["id"] for item in findings if item["status"] == "open"} | set(unverified))
     state = {"round": rounds, "open": open_ids}
+    if unverified:
+        state["missingVerification"] = unverified
     if review["suite"] != suite:
         status = "escalate" if open_ids and rounds >= max_loops else "review"
         return {**state, "status": status, "stale": True, "nextRound": rounds + 1 if open_ids else 1}
@@ -502,7 +509,7 @@ def run(args):
         return
     for folder in (framework / "src", qa / "steps", qa / "fixtures"):
         paths.extend(path for path in folder.rglob("*")
-                     if path.is_file() and path.suffix in {".ts", ".json"})
+                     if path.is_file() and path.suffix in {".ts", ".json", ".cjs"})
     require(generated.read_text(encoding="utf-8") == feature(app, rows), "Stale generated features")
     require(all(within(project, path) == path for path in paths), "Symlinked suite input")
     suite = fingerprint(paths, project)
@@ -518,10 +525,14 @@ def run(args):
             review = load(path)
             evidence = [f"Independent reviewer: {review['reviewedBy']} · Round: {review['round']}."]
             evidence += [f"- {item['id']} ({item['severity']}, {item['status']}): {item['issue']}"
-                         + (f" — accepted by {item['acceptedBy']}" if item["status"] == "accepted" else "")
+                         + (f"\n  - Rechecked: {item['verification']}" if item["status"] == "fixed"
+                            else f" — accepted by {item['acceptedBy']}")
                          for item in review["findings"]]
             if not review["findings"]:
                 evidence.append("\nNo findings reported.")
+            if review.get("limitations"):
+                evidence.extend(["", "Remaining limitations:",
+                                 *(f"- {item}" for item in review["limitations"])])
             human_review(args, "Automation review",
                          "Confirm the independent review is complete and the suite is ready for authorized runs.",
                          evidence, within(qa, "automation/approval.json"),

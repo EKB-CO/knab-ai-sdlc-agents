@@ -79,7 +79,9 @@ class QaTest(unittest.TestCase):
 
     def review(self, round_, *statuses):
         findings = [{"id": f"AR-{i:03}", "severity": "high", "status": status,
-                     "issue": "Then step does not assert the result"}
+                     "issue": "Then step does not assert the result",
+                     **({"verification": "The Then step now checks the exact outcome."}
+                        if status == "fixed" else {})}
                     for i, status in enumerate(statuses, 1)]
         qa.write(self.qa / "automation/review.json", {"suite": self.cli("suite"), "round": round_,
                                                       "reviewedBy": "reviewer", "findings": findings})
@@ -126,8 +128,19 @@ class QaTest(unittest.TestCase):
         self.review(1, "open")
         self.cli("review", "automation", expected=1)
         self.review(2, "fixed")
+        path = self.qa / "automation/review.json"
+        data = qa.load(path)
+        verification = data["findings"][0].pop("verification")
+        qa.write(path, data)
+        self.assertEqual(["AR-001"], qa.json.loads(self.cli("automation"))["missingVerification"])
+        self.cli("review", "automation", expected=1)
+        data["findings"][0]["verification"] = verification
+        data["limitations"] = ["The synthetic server does not exercise authorization."]
+        qa.write(path, data)
         review = self.cli("review", "automation")
         self.assertIn("AR-001 (high, fixed)", review)
+        self.assertIn(f"Rechecked: {verification}", review)
+        self.assertIn(data["limitations"][0], review)
         self.cli("approve", "automation", "--by", "QA", "--snapshot", self.snapshot(review))
         self.assertEqual("approved", self.automation_status())
         self.record("bad", "appian", "unexpected", ["failed"])
@@ -240,20 +253,35 @@ class QaTest(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get("QA_TEST_NODE") == "1", "Node scaffold smoke is opt-in")
     def test_generated_runner_lists_both_systems(self):
+        self.row["steps"]["Given"].append('the request in "Lookup result" shows "Pending"')
+        self.row["steps"]["Then"] = ['I see "Found" for the request in "Lookup result"']
+        qa.write(self.cat, self.catalog)
         framework = self.prepare()
 
-        def npm(*args, env=None):
+        def npm(*args, env=None, expected=0):
             result = subprocess.run(["npm", *args], cwd=framework, env=env, text=True,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
-            self.assertEqual(0, result.returncode, result.stdout)
+            self.assertEqual(expected, result.returncode, result.stdout)
             return result.stdout
 
         npm("ci", "--no-audit", "--no-fund")
         npm("run", "typecheck")
+        selected = dict(os.environ, QA_APP="DEMO", TARGET="appian")
+        selected_steps = self.qa / "steps/check.ts"
+        qa.write(selected_steps, 'export const incorrect: number = "not a number";\n')
+        self.assertIn("steps/check.ts", npm("run", "typecheck", env=selected, expected=1))
+        selected_steps.unlink()
+        qa.write(self.project / "apps/OTHER/qa/steps/check.ts",
+                 'export const incorrect: number = "not a number";\n')
+        npm("run", "typecheck", env=selected)
         for system in ("appian", "java"):
             env = dict(os.environ, QA_APP="DEMO", TARGET=system)
             npm("run", "generate", env=env)
             self.assertIn(self.sid, npm("run", "list", env=env))
+        focused = framework / ".features-gen/DEMO/focused.spec.ts"
+        qa.write(focused, 'import { test } from "@playwright/test";\ntest.only("focused", () => {});\n')
+        self.assertIn("forbidOnly", npm("run", "list", env=selected, expected=1))
+        focused.unlink()
         if os.environ.get("QA_TEST_BROWSER") != "1":
             return
         browser_env = dict(os.environ)
@@ -261,15 +289,23 @@ class QaTest(unittest.TestCase):
             browser_env["PLAYWRIGHT_BROWSERS_PATH"] = str(self.project / "browser")
             npm("exec", "--", "playwright", "install", "chromium", "--only-shell", env=browser_env)
 
+        mode = "match"
+
         class SyntheticLookup(BaseHTTPRequestHandler):
             def do_GET(self):
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html")
                 self.end_headers()
-                label = "Find" if self.path.startswith("/source") else "Search"
+                label, region = (("Find", "Source result") if self.path == "/source"
+                                 else ("Search", "Target result"))
+                reference = "REQ-2" if mode == "wrong-request" else "REQ-1"
+                initial = "Ready" if mode == "wrong-initial-state" else "Pending"
+                outcome = "Not found" if mode == "wrong-outcome" else "Found"
                 self.wfile.write(
-                    f"""<button onclick="document.getElementById('result').textContent='Found'">"""
-                    f"""{label}</button><p id="result"></p>""".encode()
+                    f"""<p>Found</p><section aria-label="{region}"><p id="reference">REQ-1</p>
+                    <button onclick="document.getElementById('result').textContent='{outcome}';
+                    document.getElementById('reference').textContent='{reference}'">
+                    {label}</button><p id="result">{initial}</p></section>""".encode()
                 )
 
             def log_message(self, *_):
@@ -282,11 +318,12 @@ class QaTest(unittest.TestCase):
                 origin = f"http://127.0.0.1:{server.server_port}"
                 qa.write(framework / "profiles/DEMO.json", {
                     "systems": {
-                        "appian": {"pages": {"Lookup": "/source"}, "labels": {}},
+                        "appian": {"pages": {"Lookup": "/source"},
+                                   "labels": {"Lookup result": "Source result"}},
                         "java": {"pages": {"Lookup": "/target"},
-                                 "labels": {"Find": "Search"}},
+                                 "labels": {"Find": "Search", "Lookup result": "Target result"}},
                     },
-                    "roles": {"Clerk": {}}, "fixtures": {"sample": {}},
+                    "roles": {"Clerk": {}}, "fixtures": {"sample": {"requestReference": "REQ-1"}},
                 })
                 self.approve_automation()
                 self.environments(origin)
@@ -299,6 +336,12 @@ class QaTest(unittest.TestCase):
                              "--environment", f"qa-{system}", "--build", "demo-v1", "--suite-hash", suite)
                     self.assertEqual("PASS", qa.load(
                         self.qa / f"runs/{system}/run-result.json")["results"][self.sid])
+                for mode in ("wrong-initial-state", "wrong-request", "wrong-outcome"):
+                    npm("test", expected=1, env=dict(
+                        browser_env, QA_APP="DEMO", TARGET="java", QA_RUN=mode,
+                        QA_BASE_URL=origin, QA_RUN_APPROVED="yes"))
+                    report = qa.load(self.qa / f"runs/{mode}/playwright.json")
+                    self.assertEqual("FAIL", qa.runner_results(report, [self.row])[self.sid])
             finally:
                 server.shutdown()
                 worker.join()

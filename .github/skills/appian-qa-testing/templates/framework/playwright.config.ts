@@ -13,6 +13,7 @@ const output = runDirectory();
 
 export default defineConfig({
   testDir,
+  forbidOnly: true,
   workers: 1,
   retries: 0,
   outputDir: output ? join(output, 'test-results') : 'test-results',

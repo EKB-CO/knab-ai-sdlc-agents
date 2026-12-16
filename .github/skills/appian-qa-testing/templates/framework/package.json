@@ -4,7 +4,7 @@
   "scripts": {
     "generate": "bddgen",
     "list": "playwright test --list",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node src/support/typecheck.cjs",
     "test": "bddgen && playwright test"
   },
   "devDependencies": {

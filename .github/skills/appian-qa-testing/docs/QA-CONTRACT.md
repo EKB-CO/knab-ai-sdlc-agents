@@ -22,6 +22,9 @@ skill's `tools/ba_state.py` in the app's QA directory; do not share a BA lock.
   `reconciliation-request.json`. A rerun gets a new directory.
 - `automation/`: independent automation `review.json` (round, findings) and the
   human `approval.json` tied to the suite fingerprint; runs are refused without it.
+  A `fixed` finding needs a `verification` note from the reviewer or it is
+  treated as open. Reviewers may record non-blocking `limitations` in a list
+  at the top level; QA sees these and the verification notes before approval.
 - `reports/`: traceability matrix, status and completion reports.
 - `qa/handoff.json` (inside the app): links to QA outputs and outstanding gaps,
   no change to the BA handoff.
