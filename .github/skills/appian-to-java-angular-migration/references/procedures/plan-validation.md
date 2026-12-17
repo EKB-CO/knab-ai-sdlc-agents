@@ -52,6 +52,7 @@ Companion files: [plan.md](plan.md), [../guardrails.md](../guardrails.md), [../g
 ### Pipeline assignment
 - [ ] Each task's `pipeline` matches the object-type mapping table in [plan.md](plan.md) (`HIGH` if e.g. an `ExpressionRule` task includes `angular-generator`, or a `RecordType` task is missing `java-generator`).
 - [ ] The rendered task chain for each object matches the standard chain for its type (A analyse+contract+RED, B Angular GREEN+visual(+6a), C Java, D integrate+review) with no missing or extra step (`HIGH`).
+- [ ] Every `Interface` task has a `verifyTier` of `A` or `B` (`HIGH` if missing or null). A task tiered `B` is consistent with `library-coverage.json` having a `gaps[]` entry for that page, HIGH complexity, or a noted architecture/test-strategy reason (`MEDIUM` if a `B` tier has none of these and no stated reason).
 
 ### Components & increments (part-by-part migration)
 - [ ] Every object's `componentId` (from `migration-plan.json` tasks) matches the `componentId` assigned to it in `discovery/inventory.json` (`HIGH` if mismatched or missing).

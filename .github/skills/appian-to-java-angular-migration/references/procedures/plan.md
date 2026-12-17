@@ -118,8 +118,8 @@ The chain steps map to the stage-07 steps (Alina Steps 3-8, see `orchestration.m
 
 | Chain step | Alina step(s) | Owner | Alina agent in `pipeline` |
 |---|---|---|---|
-| **A. Analyse + contract + RED tests** | 4 analyse, 4b contract (interfaces), 5 RED tests (tests written, failing for the right reason; baseline 3 / inventory 3b folded in for interfaces) | `qa-engineer` (analysis by `appian-analyser`, tests by `qa-engineer`) | `appian-analyser`, `test-generator` |
-| **B. Angular GREEN + visual verify (+ 6a gap closure)** | 6 Angular GREEN with mock service and visual verify; 6a close library gaps when found | `software-developer` (`angular-developer`) | `angular-generator` |
+| **A. Analyse + contract + RED tests** | 4 analyse (incl. library-coverage check 9a, interfaces only), 4b contract (interfaces), 5 RED tests (tests written, failing for the right reason; baseline 3 folded in) | `qa-engineer` (analysis by `appian-analyser`, tests by `qa-engineer`) | `appian-analyser`, `test-generator` |
+| **B. Angular GREEN + visual verify (+ 6a gap closure)** | 6 Angular GREEN with mock service and tiered visual verify (`verifyTier` from this plan); 6a close library gaps when found | `software-developer` (`angular-developer`) | `angular-generator` |
 | **C. Java** | 6b Java build (after Angular is Green; Spring Boot, JPA, REST per ADRs) | `software-developer` (`java-developer`) | `java-generator` |
 | **D. Integrate + review** | 7 integrate (swap mock -> real service, integration tests `*IT`), 8 per-object review | `software-developer`, then independent review by `appian-migration-reviewer` | `migration-reviewer` |
 
@@ -128,7 +128,7 @@ Chain per object type (derived from the Alina `pipeline` mapping; steps not list
 | Object type | Alina `pipeline` | Task chain |
 |---|---|---|
 | `RecordType` | `appian-analyser, test-generator, angular-generator, java-generator, migration-reviewer` | A (analyse + RED) -> B (Angular list/detail GREEN + visual) -> C (Java entity/repo/service/controller) -> D (integrate + review) |
-| `Interface` | `appian-analyser, test-generator, angular-generator, migration-reviewer` | A (analyse + contract 4b + RED) -> B (Angular GREEN + visual verify, +6a library-gap closure as a separate task when a gap is recorded) -> D (integrate + review). No Java task |
+| `Interface` | `appian-analyser, test-generator, angular-generator, migration-reviewer` | A (analyse incl. library-coverage check + contract 4b + RED) -> B (Angular GREEN + tiered visual verify, +6a library-gap closure as a separate task when a gap is recorded) -> D (integrate + review). No Java task |
 | `ProcessModel` | `appian-analyser, test-generator, java-generator, migration-reviewer` | A -> C (Java workflow/service) -> D. If it has user tasks, the Angular step form is part of the interface it opens, not of this chain |
 | `ExpressionRule` | `appian-analyser, test-generator, java-generator, migration-reviewer` | A -> C -> D |
 | `Integration` / `ConnectedSystem` | `appian-analyser, test-generator, java-generator, migration-reviewer` | A -> C (one Spring `@Service` wrapper per connected system) -> D |
@@ -141,7 +141,7 @@ Chain per object type (derived from the Alina `pipeline` mapping; steps not list
 Foundation and cross-cutting tasks (wave 0, no Appian object; trace to architecture components and ADRs):
 
 1. Gradle project skeleton and baseline (Gradle Wrapper, Java version per `target.java.version` default 21, formatter, JaCoCo with the coverage check, CRAP tooling) for `<javaTarget>/`, owner `software-developer`/`devops-engineer`.
-2. Angular workspace baseline (`<angularTarget>/`, lint/format, unit-test runner with coverage, Playwright under `<angularTarget>/e2e/`, style-library copy per ADR), owner `software-developer`.
+2. Angular workspace baseline (`<angularTarget>/`, lint/format, unit-test runner with coverage, Playwright under `<angularTarget>/e2e/` incl. the committed `e2e/tools/capture.mjs` and `verify.mjs` scripts `interface-capture.md` runs, style-library copy per ADR), owner `software-developer`.
 3. Shared kernel and cross-cutting from the ADRs (security/auth, error handling RFC 7807, API base path, HTTP interceptor, pagination), owner `software-developer`.
 4. Local environment and CI workflow, and each infrastructure item from `infrastructure.md`, owner `devops-engineer`.
 5. Test fixtures and seed data per `test-strategy.json`, owner `qa-engineer`.
@@ -161,6 +161,7 @@ Foundation and cross-cutting tasks (wave 0, no Appian object; trace to architect
 6. **Blockers propagate from `design-decisions-required.json`.** If a task's `objectUuid` appears in `relatedObjects` of an `OPEN` decision, set the task's `blockedBy` (and the file `status: blocked`) and the containing wave's `blockedBy`. A blocked task may still run chain step A's analysis (reading Appian is harmless, via `appian-analyser`) but must **not** proceed to RED tests or generators until the decision's `status` becomes `RESOLVED`. Cross-reference each blocker with a `Q-###` in `plan.md`.
 7. **Effort rollup is a sum, not a guess.** `estimatedEffort` per wave is rolled up from the `estimatedEffort` values of its objects in `complexity-matrix.json` (mostly `S`/`M` -> `M`; several `L`/`XL` -> `L` or `XL`). Show the rollup basis in `migration-plan.md`.
 8. **Document checkpoints follow the size tier.** `documentAfterThisWave` is `true` for every wave on `MEDIUM`/`LARGE` apps and `true` only on the last wave for `SMALL` apps (see Scaling).
+8a. **Set `verifyTier` for every Interface task.** Read `discovery/complexity-matrix.json` and (once step A has produced it) `appian/assessment/library-coverage.json`. Tier `B` if the object is HIGH complexity, OR its `library-coverage.json` entry has any `gaps[]`, OR the architecture/ADRs flag the page as branded/custom-styled, OR the test strategy requests it; otherwise Tier `A`. Write `verifyTier` into the task file and into `migration-plan.json`'s task entry. A page's tier does not change later except by replanning (see [interface-capture.md](interface-capture.md) "Verify tiers").
 9. **Honour the architecture and test strategy.** Chain tasks must name the ADRs they must follow (state management, auth, pagination, API base path, style-library usage) in `traces.adrs`, and the test-strategy gates (coverage/CRAP, fixtures) in their DoD. Plan no work the architecture did not ask for.
 
 ---

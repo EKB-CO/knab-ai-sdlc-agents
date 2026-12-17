@@ -17,12 +17,12 @@ You coordinate; you do not do specialist work yourself. Pipeline and stage contr
 | Stage | Role / agent (procedure) |
 |---|---|
 | 00 intake | `technical-lead` (gate) |
-| 01 discovery | `appian-discovery` (+ `appian-interface-capture` discover mode) |
+| 01 discovery | `appian-discovery` |
 | 02 inventory, 03 requirements | `business-analyst` |
 | 04 architecture | `solutions-architect` (gate) |
 | 05 test-strategy | `qa-engineer` |
 | 06 plan | `technical-lead`, plan validated independently by `appian-migration-reviewer` (gate) |
-| 07 implementation | per object: `appian-analyser`, `appian-interface-capture` (inventory, verify), `qa-engineer`, `angular-developer`, `java-developer`, `appian-migration-reviewer`; `technical-lead` documenter batches |
+| 07 implementation | per object: `appian-analyser` (incl. library-coverage check), `appian-interface-capture` (capture, Tier B only; verify, both tiers), `qa-engineer`, `angular-developer`, `java-developer`, `appian-migration-reviewer`; `technical-lead` documenter batches |
 | 08 format, 09 quality | `software-developer`, `qa-engineer` |
 | 10 handover | `technical-lead` (see `documentation.md`) |
 
@@ -51,11 +51,11 @@ For each object, **do not skip steps**; update `progress.json` before delegating
 
 ```
 BASELINE   appian-analyser            baselineTestResults[]; known failures appended to appian/bugs-to-fix.md (interfaces, expression rules)
-ANALYSE    appian-analyser            appian/analysis/<Name>.json
-INVENTORY  appian-interface-capture   appian/assessment/component-inventory.json (interfaces only)
+ANALYSE    appian-analyser            appian/analysis/<Name>.json; appian/assessment/library-coverage.json (interfaces only, from layoutTree - no browser)
+CAPTURE    appian-interface-capture   appian/assessment/captures/<slug>/ (interfaces tiered "B" only; skipped for Tier A)
 CONTRACT   qa-engineer / angular-dev  abstract service contract + mock (interfaces only)
 RED        qa-engineer                tests in <javaTarget>/src/test, <angularTarget> *.spec.ts, e2e; they must FAIL
-GREEN      angular-developer          <angularTarget>/; iterate until Angular tests pass; visual verify; close library gaps
+GREEN      angular-developer          <angularTarget>/; iterate until Angular tests pass; tiered visual verify; close library gaps
 BUILD      java-developer             <javaTarget>/; only after Angular is GREEN
 SWAP       integrate                  Real<Feature>Service via HttpClient, swap in app.config.ts; run Angular tests, Playwright, ./gradlew test
 REVIEW     appian-migration-reviewer  appian/reviews/<Name>-review.md + -verdict.json (only when ALL tests pass)
@@ -104,12 +104,12 @@ After stage 07 completes for all objects: run **08 format**, then **09 quality**
     "reviewVerdict": "PASS|PASS_WITH_WARNINGS|FAIL|null",
     "status": "PENDING|IN_PROGRESS|COMPLETE|BLOCKED|NOT_APPLICABLE|EXCLUDED",
     "blockedBy": null, "updatedAt": "<ISO>" } ],
-  "pages": [ { "slug": "...", "captureStatus": "done|todo", "inventoryStatus": "done|todo", "buildStatus": "done|in_progress|todo", "verifyStatus": "done|todo", "visualDiffScore": null, "visualDiffStatus": "PASS|PASS_WITH_GAPS|FAIL|null" } ],
+  "pages": [ { "slug": "...", "verifyTier": "A|B", "coverageStatus": "done|todo", "captureStatus": "done|todo|not_applicable", "buildStatus": "done|in_progress|todo", "verifyStatus": "done|todo", "structuralStatus": "PASS|FAIL|null", "visualDiffScore": null, "visualDiffStatus": "PASS|PASS_WITH_GAPS|FAIL|null" } ],
   "summary": { "total": 0, "complete": 0, "inProgress": 0, "pending": 0, "blocked": 0, "notApplicable": 0, "excluded": 0 }
 }
 ```
 
-Update rules: set a phase `in_progress` (and object `IN_PROGRESS`) when it starts; `done` when it finishes; record `testStatus` after test runs and `reviewVerdict` after review; `BLOCKED` with `blockedBy` on rejection or failure; `AWAITING_MANUAL_APPROVAL` states belong to stage `result.json`, not here. Count `NOT_APPLICABLE` and `EXCLUDED` separately from `pending`, and leave both out of `total` progress percentages. Recalculate `summary` on every write. Sync `pages` from `assessment/sitemap.json`. Stage-level status is the stage's `result.json` (`completed | awaiting-approval | blocked | skipped` plus `artifacts`). Keep writes minimal and valid JSON.
+Update rules: set a phase `in_progress` (and object `IN_PROGRESS`) when it starts; `done` when it finishes; record `testStatus` after test runs and `reviewVerdict` after review; `BLOCKED` with `blockedBy` on rejection or failure; `AWAITING_MANUAL_APPROVAL` states belong to stage `result.json`, not here. Count `NOT_APPLICABLE` and `EXCLUDED` separately from `pending`, and leave both out of `total` progress percentages. Recalculate `summary` on every write. Build the `pages` list from the plan's interface tasks (`verifyTier` from the task file) and keep it in step with `assessment/library-coverage.json` and `assessment/visual-diff/`; there is no separate sitemap file to sync from. Stage-level status is the stage's `result.json` (`completed | awaiting-approval | blocked | skipped` plus `artifacts`). Keep writes minimal and valid JSON.
 
 `migration-status.md` is a human projection (summary counts: tier, totals, open design decisions, open CRITICAL/HIGH gaps, plan verdict; then one table per object type with Name, UUID, generated artifact, Tests, Baseline, Test Status, Review, Notes). Never hand-edit `ssot/` or the plan; fix upstream and rerun.
 
