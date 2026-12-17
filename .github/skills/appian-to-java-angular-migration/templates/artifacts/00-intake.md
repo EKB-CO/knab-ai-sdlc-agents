@@ -3,6 +3,7 @@
 ## Scope
 - Appian application(s) in scope (name, UUID or prefix):
 - Out of scope (objects, sites, portals, integrations):
+- Unused-object policy (`scope.*` in `migration.config.json`): propose unreferenced and dead-transitive objects for exclusion? (`excludeUnreferenced`), any class excluded without review (`autoExcludeClassifications`, default none), types always reviewed by a person (`alwaysReview`), include uncertain objects (`includeUncertain`), entry points Appian cannot see such as external API callers or manually run process models (`extraRoots`, by name/UUID). Discovery has not run yet, so this records the policy only; the exclusion list is confirmed at stage 02 and ratified at stage 04.
 - Reason for migration / success definition:
 
 ## Source access (read-only)

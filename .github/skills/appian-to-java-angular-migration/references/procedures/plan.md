@@ -23,6 +23,7 @@ Companion files: [../pipeline.md](../pipeline.md), [../stages.json](../stages.js
 ## Input you receive
 
 - `<workspace>/appian/discovery/inventory.json`, `object-graph.json`, `complexity-matrix.json`, `design-decisions-required.json`
+- `<workspace>/appian/discovery/scope-candidates.json` (human-confirmed `scope` per object; plan `IN_SCOPE` only)
 - `<workspace>/02-inventory/` features F-### (and `03-requirements/` R-### if present)
 - `<workspace>/04-architecture/architecture-decisions.json` + `architecture.md`, `infrastructure.md`, `traceability.md`, `adr/` (components C-###, decisions ADR-###)
 - `<workspace>/05-test-strategy/test-strategy.json` + `.md` (pyramid per object type, coverage/CRAP gates, fixtures)
@@ -84,9 +85,12 @@ Companion files: [../pipeline.md](../pipeline.md), [../stages.json](../stages.js
       "chain": ["T-001a", "T-001b"]
     }
   ],
+  "excludedObjects": [ { "uuid": "...", "name": "...", "type": "...", "status": "EXCLUDED", "decisionRef": "Q-014" } ],
   "openBlockers": ["DD-002", "DD-005"]
 }
 ```
+
+> **Scope:** `waves`, `parallelGroups`, `cycleGroups` and `tasks` contain only objects whose `scope` in `scope-candidates.json` is `IN_SCOPE`. Objects with `scope: EXCLUDED` get no task and no wave entry: they are listed in `excludedObjects[]` with status `EXCLUDED`, and in `plan.md` like containers. If any object still has `scope: PENDING`, do not finalise the plan: the stage 02 scope review is incomplete. If an `IN_SCOPE` object depends (per `object-graph.json`) on an `EXCLUDED` one, stop and raise a `Q-###` to re-include it; do not plan around it.
 
 > **Merge change:** the JSON keeps Alina's shape unchanged and adds `owner`, `dependsOn`, `parallel`, `traces`, and `chain` per task (the per-object task chain, see below). The `pipeline` array stays the object-type mapping (legacy agent names); the stage-07 chain tasks are its executable form.
 
@@ -102,7 +106,7 @@ The same plan, human-readable: one section per increment (component, waves, cros
 
 Each task file has front matter `id`, `title`, `owner` (`software-developer` | `qa-engineer` | `devops-engineer`), `status` (`todo | in-progress | blocked | done`), `wave`, `parallel` (true|false), `depends_on` (task IDs), `traces` (F-###, R-###, C-###, ADR-### it implements), plus Goal, Scope (in/out), Inputs, Approach notes, a concrete verifiable **Definition of done** checklist, and an Execution log (filled in by the executor).
 
-`status` mapping to Alina's task status: `NOT_STARTED` -> `todo`, in progress -> `in-progress`, an `OPEN` decision in `blockedBy` -> `blocked`, object `COMPLETE` -> `done`, `NOT_APPLICABLE` -> no task file (container objects are listed in `plan.md` only).
+`status` mapping to Alina's task status: `NOT_STARTED` -> `todo`, in progress -> `in-progress`, an `OPEN` decision in `blockedBy` -> `blocked`, object `COMPLETE` -> `done`, `NOT_APPLICABLE` -> no task file (container objects are listed in `plan.md` only), `EXCLUDED` -> no task and no task file (excluded objects are listed in `plan.md` only, with count by type and approver).
 
 ---
 
@@ -173,7 +177,7 @@ Foundation and cross-cutting tasks (wave 0, no Appian object; trace to architect
 
 ## Coverage
 
-Each `C-###`, each feature `F-###` (and `R-###` if stage 03 ran), each infrastructure item from `infrastructure.md`, each row of the test-strategy matrix, and every inventory object UUID (exactly once as an object task, cycle groups as one task group) belongs to at least one task. Build the coverage table in `plan.md`. No dangling `depends_on`, no cycles, waves consistent, `parallel` consistent with dependencies and file overlap.
+Each `C-###`, each feature `F-###` (and `R-###` if stage 03 ran), each infrastructure item from `infrastructure.md`, each row of the test-strategy matrix, and every `IN_SCOPE` inventory object UUID (exactly once as an object task, cycle groups as one task group) belongs to at least one task. `EXCLUDED` UUIDs appear in no task and are listed in `excludedObjects[]` and the `plan.md` coverage table. Build the coverage table in `plan.md`. No dangling `depends_on`, no cycles, waves consistent, `parallel` consistent with dependencies and file overlap.
 
 ---
 

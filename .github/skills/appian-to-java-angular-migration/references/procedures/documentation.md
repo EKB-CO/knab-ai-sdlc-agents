@@ -121,7 +121,7 @@ The single machine-readable map from Appian object to everything produced about 
       "generated": { "frontend": [], "backend": [] },
       "review": "reviews/<name>-review.md",
       "reviewVerdict": "PASS | PASS_WITH_WARNINGS | FAIL | NOT_REVIEWED",
-      "status": "PENDING | ANALYSED | TESTS_RED | GENERATED | TESTS_GREEN | REVIEWED | COMPLETE | BLOCKED | NOT_APPLICABLE"
+      "status": "PENDING | ANALYSED | TESTS_RED | GENERATED | TESTS_GREEN | REVIEWED | COMPLETE | BLOCKED | NOT_APPLICABLE | EXCLUDED"
     }
   ]
 }
@@ -130,6 +130,8 @@ The single machine-readable map from Appian object to everything produced about 
 > **Merge change:** tests live inside the generated projects (Gradle `src/test`, integration tests `*IT`; Angular `*.spec.ts` beside the code; Playwright under `<angularTarget>/e2e/`), not under the workspace. `featureIds` added to link objects to F-### features from stage 02.
 
 `NOT_APPLICABLE` marks a container object (folder, knowledge center) with no pipeline and no logic of its own. Never advance it past `NOT_APPLICABLE`, and exclude it from the object counts that drive `DONE`/`IN_PROGRESS` in the plan status.
+
+`EXCLUDED` marks an object whose `scope` in `discovery/scope-candidates.json` is `EXCLUDED` (confirmed unused or out of scope). It has no pipeline and no task. Write a `traceability.json` row for it so the register stays complete, never advance it, and ignore it in every done count, exactly like `NOT_APPLICABLE`.
 
 `generated.frontend` / `generated.backend` are **not** taken from any agent's chat summary (ephemeral). Derive the file lists yourself with `Glob` against the object's feature name (frontend: `<angularTarget>/src/app/<feature>/**`) and PascalCase class name (backend: `<javaTarget>/src/main/java/**/<PascalName>*.java`). An empty match means `status` cannot advance past `ANALYSED`/`TESTS_RED`; record it as still pending generation rather than guessing.
 
@@ -144,7 +146,7 @@ Only regenerate a diagram if its source JSON changed since the last run.
 ### Plan of work status (`plan/user-stories.json` + `plan/work-plan.md`)
 
 The planner creates these files once; on every run **you** roll their `status` field forward from `traceability.json`, so stakeholders see current progress without re-running the planner. For each story:
-- `DONE`: every linked `taskId`'s object has `traceability.json` status `COMPLETE` (objects `NOT_APPLICABLE` are ignored).
+- `DONE`: every linked `taskId`'s object has `traceability.json` status `COMPLETE` (objects `NOT_APPLICABLE` or `EXCLUDED` are ignored).
 - `BLOCKED`: any linked task has a non-empty `blockedBy`.
 - `IN_PROGRESS`: at least one linked task's object has moved past `PENDING` but not all are `COMPLETE`.
 - `TO_DO`: otherwise.
@@ -196,7 +198,9 @@ Template: `../../templates/artifacts/10-parity-report.md`. One row per feature F
 | `proven-with-deviation` | proven except for listed deviation IDs (DEV-###) that have an approver |
 | `unproven` | no test or no evidence demonstrates it |
 
-**Missing parity evidence blocks handover.** Any feature that is `unproven`, any feature without a named test, or any `NOT_APPLICABLE`-excluded object that a feature still references: set the stage result to `blocked` and list them. Never declare parity without a test that demonstrates it. Features that are `unproven` for an approved reason are an open item that a human must accept explicitly.
+**Missing parity evidence blocks handover.** Any feature that is `unproven`, any feature without a named test, or any `NOT_APPLICABLE`-excluded or `EXCLUDED` object that a feature still references: set the stage result to `blocked` and list them. Never declare parity without a test that demonstrates it. Features that are `unproven` for an approved reason are an open item that a human must accept explicitly.
+
+**Excluded objects section.** `parity-report.md` has an "Excluded objects" section generated from `scope-candidates.json` where `scope` is `EXCLUDED`: count by type, the reason (`evidence`), and the approver (`decidedBy`, `decisionRef`). It exists so the client can decommission them in Appian later; this pipeline never deletes anything in Appian.
 
 ### 2. Deviations register: `<workspace>/10-handover/deviations-register.md`
 Consolidate two sources into one table; do not edit the sources:
