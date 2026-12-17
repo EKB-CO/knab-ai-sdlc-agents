@@ -9,6 +9,12 @@
 |---|---|---|---|---|---|---|---|
 | F-001 | | C-001 | | baseline tests / runtime fixtures / capture diff | | proven | |
 
+## Excluded objects
+Objects left out of the migration by an approved scope decision (`scope: EXCLUDED` in `appian/discovery/scope-candidates.json`), so the client can decommission them in Appian later. An excluded object that a feature still references blocks handover.
+
+| Type | Count | Reason (evidence) | Approved by (decisionRef) |
+|---|---|---|---|
+
 ## Deviations and lift-and-shift quirks
 | ID | Feature | Appian behaviour | Target behaviour | Reason | Approved by |
 |---|---|---|---|---|---|

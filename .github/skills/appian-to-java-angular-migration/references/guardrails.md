@@ -36,6 +36,12 @@ read-only and lift-and-shift rules. None can be relaxed without a recorded human
 - A feature is done only when a test or recorded evidence demonstrates the behaviour
   defined in the test strategy. Coverage alone is not parity.
 
+## Migration scope (excluded objects)
+- `discovery/scope-candidates.json` is a proposal until a human sets `scope`. Nothing is excluded on in-degree alone, and nothing is auto-excluded unless `scope.autoExcludeClassifications` lists its class and a human configured it at intake.
+- Exclusion is a record, never an action: no agent deletes, disables or edits an object in Appian.
+- An `EXCLUDED` object gets no task and no generated code. If any stage finds a reference from an `IN_SCOPE` object to an `EXCLUDED` one (for example a late dynamic reference found during analysis), stop the task and raise a `Q-###` to re-include it; do not generate around it, stub it, or drop the reference.
+- An excluded object that a feature still references blocks handover.
+
 ## Human approval gates
 - Stages 00, 04 and 06 end `awaiting-approval`. Only a human message approving those
   exact artifact revisions moves them on. Silence, an approval for another stage, a
