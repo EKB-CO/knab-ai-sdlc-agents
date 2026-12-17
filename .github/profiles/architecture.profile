@@ -4,7 +4,6 @@ agent: solutions-architect
 agent: technical-lead
 agent: devops-engineer
 agent: appian-migration-reviewer
-agent: appian-to-java-angular-migration
 agent: net-to-java-migration
 agent: conv-lead
 agent: conv-planner
@@ -28,7 +27,7 @@ skill: conv-verify-triage
 skill: conv-target-spring-gradle
 skill: conv-target-angular
 skill: conv-convert-loop  # dependency of skill conv-verify-triage
-skill: java-best-practices  # dependency of agent appian-to-java-angular-migration
+skill: java-best-practices  # dependency of agent net-to-java-migration
 instruction: iac.instructions.md
 instruction: java.instructions.md
 instruction: java/

@@ -8,7 +8,6 @@ agent: conv-frontend-converter
 agent: conv-test-author
 agent: conv-reviewer
 agent: appian-migration-reviewer
-agent: appian-to-java-angular-migration
 skill: appian-style-library
 skill: appian-to-java-angular-migration
 skill: conv-appian-ui-to-angular
@@ -23,7 +22,6 @@ skill: conv-prerequisites
 skill: conv-workflow
 skill: conv-decisions  # dependency of skill conv-workflow
 skill: conv-target-spring-gradle  # dependency of agent conv-test-author
-skill: java-best-practices  # dependency of agent appian-to-java-angular-migration
 instruction: testing.instructions.md
 instruction: conv-state.instructions.md
 instruction: conv-sources.instructions.md

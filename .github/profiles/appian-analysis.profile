@@ -15,7 +15,6 @@ agent: appian-verify-structure
 agent: appian-verify-correctness
 agent: appian-verify-consistency
 agent: appian-verify-cross-application
-agent: appian-to-java-angular-migration
 skill: appian-ba-analysis
 skill: appian-to-java-angular-migration
 skill: conv-intake-router
@@ -23,4 +22,3 @@ skill: conv-prerequisites
 skill: conv-planning
 skill: conv-workflow
 skill: conv-decisions  # dependency of skill conv-workflow
-skill: java-best-practices  # dependency of agent appian-to-java-angular-migration

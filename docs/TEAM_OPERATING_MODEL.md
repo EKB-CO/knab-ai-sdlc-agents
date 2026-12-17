@@ -91,20 +91,20 @@ in each of them. Names are exact; `(+ ...)` after an agent lists the other membe
 **`appian-analysis`** (Alina)
 - Agents: `appian-discovery`, `appian-analyser`, `appian-interface-capture`, `appian-inventory` (+ `-coordinator`,
   `-analyzer`, `-data`, `-security`, `-reviewer`), `appian-verification-coordinator` (+ `appian-verify-inventory`,
-  `-structure`, `-correctness`, `-consistency`, `-cross-application`), `appian-to-java-angular-migration`
+  `-structure`, `-correctness`, `-consistency`, `-cross-application`)
 - Skills: `appian-ba-analysis`, `appian-to-java-angular-migration`, `conv-intake-router`, `conv-prerequisites`,
   `conv-planning`, `conv-workflow`
 
 **`ba`** (Anton)
 - Agents: `business-analyst`, `appian-stories-coordinator` (+ `-behavior`, `-data`, `-integration`), `appian-inventory`
   (+ coordinator, analyzer, data, security, reviewer), `appian-verification-coordinator` (+ the five verifiers),
-  `appian-interface-capture`, `appian-to-java-angular-migration`, `conv-discovery`, `conv-reporter`
+  `appian-interface-capture`, `conv-discovery`, `conv-reporter`
 - Skills: `appian-ba-analysis`, `appian-to-java-angular-migration`, `sdlc-tracker-integrations`,
   `conv-intake-router`, `conv-decisions`, `conv-review-report`, `conv-workflow`
 
 **`architecture`** (Eduardo)
 - Agents: `solutions-architect`, `technical-lead`, `devops-engineer`, `appian-migration-reviewer`,
-  `appian-to-java-angular-migration`, `net-to-java-migration`, `conv-lead`, `conv-planner`, `conv-decision-analyst`,
+  `net-to-java-migration`, `conv-lead`, `conv-planner`, `conv-decision-analyst`,
   `conv-discovery`, `conv-reviewer`, `conv-reporter`
 - Skills: `appian-to-java-angular-migration`, `net-to-java-migration`, `client-repo-onboarding`,
   `sdlc-tracker-integrations`, `github-actions-sdlc-pipeline`, `ai-sdlc-security-governance`, `conv-intake-router`,
@@ -121,9 +121,9 @@ in each of them. Names are exact; `(+ ...)` after an agent lists the other membe
 - Instructions: `testing.instructions.md`, `conv-state.instructions.md`
 
 **`java-dev`** (Mindia, Gaziz, Natan)
-- Agents: `java-developer`, `java-reviewer`, `net-to-java-migration`, `appian-to-java-angular-migration`,
+- Agents: `java-developer`, `java-reviewer`, `net-to-java-migration`,
   `conv-backend-converter`, `conv-test-author`, `conv-reviewer`, `appian-migration-reviewer`, `devops-engineer`
-- Skills: `java-best-practices`, `net-to-java-migration`, `appian-to-java-angular-migration`,
+- Skills: `java-best-practices`, `net-to-java-migration`,
   `conv-appian-logic-to-spring`, `conv-dotnet-to-spring`, `conv-node-to-spring`, `conv-target-spring-gradle`,
   `conv-convert-loop`, `conv-quality-tests`, `conv-verify-triage`, `conv-review-report`, `conv-intake-router`,
   `conv-prerequisites`, `conv-workflow`, `github-actions-sdlc-pipeline`
@@ -131,8 +131,7 @@ in each of them. Names are exact; `(+ ...)` after an agent lists the other membe
 
 **`angular-dev`** (Norbert, Stefan)
 - Agents: `angular-developer`, `appian-component-creator`, `appian-interface-converter`, `appian-interface-capture`,
-  `conv-frontend-converter`, `conv-test-author`, `conv-reviewer`, `appian-migration-reviewer`,
-  `appian-to-java-angular-migration`
+  `conv-frontend-converter`, `conv-test-author`, `conv-reviewer`, `appian-migration-reviewer`
 - Skills: `appian-style-library`, `appian-to-java-angular-migration`, `conv-appian-ui-to-angular`,
   `conv-react-to-angular`, `conv-target-angular`, `conv-convert-loop`, `conv-quality-tests`, `conv-verify-triage`,
   `conv-review-report`, `conv-intake-router`, `conv-prerequisites`, `conv-workflow`
@@ -160,16 +159,18 @@ each one adds context to that role, so the alternative is to change the agent th
 
 | Profile | Added skill | Needed by |
 |---|---|---|
-| `angular-dev` | `conv-decisions`, `conv-target-spring-gradle`, `java-best-practices` | `conv-workflow`, `conv-test-author`, `appian-to-java-angular-migration` |
-| `appian-analysis` | `conv-decisions`, `java-best-practices` | `conv-workflow`, `appian-to-java-angular-migration` |
-| `architecture` | `conv-convert-loop`, `java-best-practices` | `conv-verify-triage`, `appian-to-java-angular-migration` |
-| `ba` | `conv-prerequisites`, `java-best-practices`, `net-to-java-migration` | `conv-discovery`, `appian-to-java-angular-migration`, `business-analyst` |
+| `angular-dev` | `conv-decisions`, `conv-target-spring-gradle` | `conv-workflow`, `conv-test-author` |
+| `appian-analysis` | `conv-decisions` | `conv-workflow` |
+| `architecture` | `conv-convert-loop`, `java-best-practices` | `conv-verify-triage`, `net-to-java-migration` |
+| `ba` | `conv-prerequisites`, `java-best-practices`, `net-to-java-migration` | `conv-discovery`, `business-analyst`, `net-to-java-migration` |
 | `java-dev` | `conv-decisions`, `conv-target-angular` | `conv-workflow`, `conv-test-author` |
 | `qa` | `appian-to-java-angular-migration`, `conv-convert-loop`, `conv-decisions`, `conv-target-angular`, `conv-target-spring-gradle` | `appian-interface-capture`, `conv-verify-triage`, `conv-workflow`, `conv-test-author` |
 
-The orchestrator agent `appian-to-java-angular-migration` brings `java-best-practices` into the Appian, BA and
-Angular roles. If that is more than those roles should load, take the orchestrator out of their profiles
-rather than weakening the check.
+**The generic orchestrator is not in any role.** The agent `appian-to-java-angular-migration` comes from the original
+custom folder and is too generic to use day to day. It stays in the repository for history, in the opt-in
+`legacy` profile (`--profile legacy`). Role profiles no longer list it, so it does not pull `java-best-practices`
+and its stage agents into the BA, Appian and Angular roles. Its skill of the same name is still part of the
+roles whose agents invoke it.
 
 Anyone can add an agent from outside their profile when needed. Role selection never grants
 approval, merge, deployment or credential authority.

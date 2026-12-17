@@ -18,7 +18,6 @@ agent: appian-verify-correctness
 agent: appian-verify-consistency
 agent: appian-verify-cross-application
 agent: appian-interface-capture
-agent: appian-to-java-angular-migration
 agent: conv-discovery
 agent: conv-reporter
 skill: appian-ba-analysis
@@ -29,5 +28,5 @@ skill: conv-decisions
 skill: conv-review-report
 skill: conv-workflow
 skill: conv-prerequisites  # dependency of agent conv-discovery
-skill: java-best-practices  # dependency of agent appian-to-java-angular-migration
 skill: net-to-java-migration  # dependency of agent business-analyst
+skill: java-best-practices  # dependency of skill net-to-java-migration

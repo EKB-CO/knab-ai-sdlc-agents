@@ -3,7 +3,6 @@ description: Java backend development, review and migration
 agent: java-developer
 agent: java-reviewer
 agent: net-to-java-migration
-agent: appian-to-java-angular-migration
 agent: conv-backend-converter
 agent: conv-test-author
 agent: conv-reviewer
