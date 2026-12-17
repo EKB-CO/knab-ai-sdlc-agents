@@ -1,0 +1,50 @@
+{
+  "$comment": "DRAFT example. Produced by the slicer, reviewed by Eduardo and Anton, then used to create Jira stories. Each object is owned by exactly one slice; other slices reference it as external. Waves order the work (shared first).",
+  "app": "loan-app",
+  "approvedBy": ["eduardo", "anton"],
+  "limits": { "maxObjects": 12, "maxContextTokens": 40000 },
+  "slices": [
+    {
+      "ticket": "PROJ-101",
+      "epic": "PROJ-100",
+      "name": "Loan application: enter, submit, view",
+      "component": "a1b2c3d4-0001-4000-8000-000000000001",
+      "wave": 1,
+      "owns": [
+        "a1b2c3d4-0001-4000-8000-000000000001",
+        "a1b2c3d4-0001-4000-8000-000000000002",
+        "a1b2c3d4-0001-4000-8000-000000000003",
+        "a1b2c3d4-0001-4000-8000-000000000004",
+        "a1b2c3d4-0001-4000-8000-000000000005",
+        "a1b2c3d4-0001-4000-8000-000000000006"
+      ],
+      "external": [
+        { "uuid": "b2c3d4e5-0001-4000-8000-000000000001", "owningApp": "shared-common", "status": "migrated", "version": "v1.2" }
+      ],
+      "dependsOnSlices": [],
+      "lanes": ["ba", "architecture", "qa", "java", "angular"],
+      "size": { "objects": 6, "complexity": 14, "contextTokens": 18500 },
+      "status": "in-progress"
+    },
+    {
+      "ticket": "PROJ-102",
+      "epic": "PROJ-110",
+      "name": "Loan approval: route and decide",
+      "component": "a1b2c3d4-0001-4000-8000-000000000010",
+      "wave": 2,
+      "owns": [
+        "a1b2c3d4-0001-4000-8000-000000000010",
+        "a1b2c3d4-0001-4000-8000-000000000011",
+        "a1b2c3d4-0001-4000-8000-000000000012"
+      ],
+      "external": [
+        { "uuid": "a1b2c3d4-0001-4000-8000-000000000003", "owningApp": "loan-app", "ownedBySlice": "PROJ-101", "status": "planned" },
+        { "uuid": "a1b2c3d4-0001-4000-8000-000000000005", "owningApp": "loan-app", "ownedBySlice": "PROJ-101", "status": "migrated" }
+      ],
+      "dependsOnSlices": ["PROJ-101"],
+      "lanes": ["ba", "architecture", "qa", "java", "angular"],
+      "size": { "objects": 3, "complexity": 8, "contextTokens": 9200 },
+      "status": "planned"
+    }
+  ]
+}

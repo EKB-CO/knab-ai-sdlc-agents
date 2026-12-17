@@ -1,0 +1,28 @@
+{
+  "$comment": "DRAFT example. Index of every application: where its analysis folder and its code repos are. The single starting point for the whole team.",
+  "client": "knab",
+  "apps": [
+    {
+      "id": "loan-app",
+      "name": "Loan application",
+      "kind": "application",
+      "analysisPath": "apps/loan-app",
+      "repos": { "backend": "loan-app-backend", "frontend": "loan-app-frontend" },
+      "jiraProject": "PROJ",
+      "owner": "eduardo",
+      "stage": "migration",
+      "dependsOnApps": ["shared-common"]
+    },
+    {
+      "id": "shared-common",
+      "name": "Shared common",
+      "kind": "shared",
+      "analysisPath": "apps/shared-common",
+      "repos": { "backend": "shared-common-backend", "frontend": "shared-common-frontend" },
+      "jiraProject": "PROJ",
+      "owner": "eduardo",
+      "stage": "migration",
+      "dependsOnApps": []
+    }
+  ]
+}

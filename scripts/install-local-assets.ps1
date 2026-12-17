@@ -1,15 +1,66 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true)]
     [ValidateSet('User', 'Repository', 'Headless')]
     [string]$Scope,
     [string]$RepositoryPath,
     [string[]]$Exclude = @(),
+    [Alias('Profile')]
+    [string[]]$RoleProfile = @(),
+    [switch]$ListProfiles,
     [switch]$DryRun
 )
 
 $ErrorActionPreference = 'Stop'
 $library = Split-Path -Parent $PSScriptRoot
+$profilesDir = Join-Path (Join-Path $library '.github') 'profiles'
+
+function Get-ProfileNames {
+    if (-not (Test-Path -LiteralPath $profilesDir -PathType Container)) { return @() }
+    return @(Get-ChildItem -LiteralPath $profilesDir -Filter '*.profile' -File | ForEach-Object { $_.BaseName } | Sort-Object { $_ } -CaseSensitive)
+}
+
+# Reads .github/profiles/NAME.profile: description plus agent, skill and instruction entries.
+function Read-RoleProfile([string]$Name) {
+    if ($Name -cnotmatch '^[a-z0-9][a-z0-9-]*$') { throw "Invalid profile name: $Name" }
+    $file = Join-Path $profilesDir "$Name.profile"
+    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
+        throw "Unknown profile: $Name. Available: $((Get-ProfileNames) -join ', '), all"
+    }
+    $result = @{ Description = ''; Agent = @(); Skill = @(); Instruction = @() }
+    foreach ($raw in Get-Content -LiteralPath $file) {
+        $line = (($raw -split '#')[0]).Trim()
+        if (-not $line) { continue }
+        $at = $line.IndexOf(':')
+        if ($at -lt 1) { throw "Invalid line in ${file}: $line" }
+        $key = $line.Substring(0, $at).Trim()
+        $value = $line.Substring($at + 1).Trim()
+        if (-not $value) { throw "Invalid line in ${file}: $line" }
+        switch -CaseSensitive ($key) {
+            'description' { $result.Description = $value }
+            'agent' { $result.Agent += $value }
+            'skill' { $result.Skill += $value }
+            'instruction' { $result.Instruction += $value }
+            default { throw "Invalid line in ${file}: $line" }
+        }
+    }
+    return $result
+}
+
+function Show-Profiles {
+    $names = Get-ProfileNames
+    if (-not $names.Count) { throw "No role profiles in this library: $profilesDir" }
+    foreach ($name in $names) {
+        $p = Read-RoleProfile $name
+        '{0,-18} {1} ({2} agent(s), {3} skill(s), {4} instruction {5})' -f $name, $p.Description, $p.Agent.Count, $p.Skill.Count, $p.Instruction.Count, $(if ($p.Instruction.Count -eq 1) { 'entry' } else { 'entries' })
+    }
+    '{0,-18} {1}' -f 'all', 'The whole catalog (default when no -Profile is given on a fresh target)'
+    "'core' is always installed together with the chosen profile(s). Combine roles with -Profile a,b."
+}
+
+if ($ListProfiles) { Show-Profiles; exit 0 }
+if (-not $Scope) { throw 'Specify -Scope User, Repository or Headless, or use -ListProfiles.' }
+if ($Scope -eq 'Headless' -and $RoleProfile.Count) { throw '-Profile is not supported in Headless scope.' }
+
 if ($Scope -eq 'User') {
     if ($RepositoryPath) { throw 'RepositoryPath is only valid for Repository scope.' }
     $target = Join-Path $HOME '.copilot'
@@ -242,39 +293,107 @@ if ($Scope -eq 'Headless') {
 }
 
 $state = Join-Path $target '.knab-agents-state'
-Assert-NoLinks $state
+$record = Join-Path $state 'profile'
 $agentSource = Join-Path $library '.github\agents'
 $skillSource = Join-Path $library '.github\skills'
+$instrRoot = Join-Path $library '.github\instructions'
+Assert-NoLinks $state
 Assert-NoLinks $agentSource
 Assert-NoLinks $skillSource
-$agents = @(Get-ChildItem -LiteralPath $agentSource -Filter '*.agent.md' -File)
-$skills = @(Get-ChildItem -LiteralPath $skillSource -Directory)
-if (-not $agents.Count -or -not $skills.Count) { throw 'The source catalog must contain agents and skills.' }
+if (Test-Path -LiteralPath $instrRoot) { Assert-NoLinks $instrRoot }
 
-$copies = @(
-    foreach ($agent in $agents) {
-        [pscustomobject]@{ Source = $agent.FullName; Destination = Join-Path (Join-Path $target 'agents') $agent.Name }
+# Profile selection: names given with -Profile (comma lists allowed); 'all' = whole catalog.
+$selected = @($RoleProfile | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+$mode = 'full'
+if ($selected.Count) {
+    $mode = 'profile'
+    if ($selected -ccontains 'all') {
+        if ($selected.Count -ne 1) { throw "'-Profile all' cannot be combined with other profiles." }
+        $mode = 'full'
     }
-    foreach ($skill in $skills) {
+} elseif (Test-Path -LiteralPath $record) {
+    throw "This target was installed with role profile(s): $((Get-Content -LiteralPath $record) -join ' ')`nRerun with -Profile NAME to update or change the selection, or -Profile all to install the whole catalog."
+}
+
+$copies = New-Object System.Collections.Generic.List[object]
+function Add-Unit($Source, $Destination, $Marker) {
+    $copies.Add([pscustomobject]@{ Source = $Source; Destination = $Destination; Marker = $Marker })
+}
+$agentCount = 0; $skillCount = 0; $instrCount = 0; $instrSkipped = 0
+
+if ($mode -eq 'full') {
+    $agentFiles = @(Get-ChildItem -LiteralPath $agentSource -Filter '*.agent.md' -File)
+    $skillDirs = @(Get-ChildItem -LiteralPath $skillSource -Directory)
+    if (-not $agentFiles.Count -or -not $skillDirs.Count) { throw 'The source catalog must contain agents and skills.' }
+    foreach ($agent in $agentFiles) {
+        Add-Unit $agent.FullName (Join-Path (Join-Path $target 'agents') $agent.Name) (Join-Path (Join-Path $state 'agents') ($agent.Name + '.sha256'))
+        $agentCount++
+    }
+    foreach ($skill in $skillDirs) {
         if (-not (Test-Path -LiteralPath (Join-Path $skill.FullName 'SKILL.md') -PathType Leaf)) {
             throw "Missing SKILL.md: $($skill.FullName)"
         }
-        [pscustomobject]@{ Source = $skill.FullName; Destination = Join-Path (Join-Path $target 'skills') $skill.Name }
+        Add-Unit $skill.FullName (Join-Path (Join-Path $target 'skills') $skill.Name) (Join-Path (Join-Path $state 'skills') ($skill.Name + '.sha256'))
+        $skillCount++
     }
-)
+} else {
+    $profileList = @('core') + @($selected | Where-Object { $_ -cne 'core' })
+    $seen = @{}
+    foreach ($part in $profileList) {
+        $p = Read-RoleProfile $part
+        foreach ($name in $p.Agent) {
+            if ($seen.ContainsKey("agents/$name")) { continue }
+            $source = Join-Path $agentSource "$name.agent.md"
+            if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Profile '$part' names an agent that is not in the catalog: $name" }
+            $seen["agents/$name"] = $true
+            Add-Unit $source (Join-Path (Join-Path $target 'agents') "$name.agent.md") (Join-Path (Join-Path $state 'agents') "$name.agent.md.sha256")
+            $agentCount++
+        }
+        foreach ($name in $p.Skill) {
+            if ($seen.ContainsKey("skills/$name")) { continue }
+            $source = Join-Path $skillSource $name
+            if (-not (Test-Path -LiteralPath (Join-Path $source 'SKILL.md') -PathType Leaf)) { throw "Missing SKILL.md: $source (profile '$part')" }
+            $seen["skills/$name"] = $true
+            Add-Unit $source (Join-Path (Join-Path $target 'skills') $name) (Join-Path (Join-Path $state 'skills') "$name.sha256")
+            $skillCount++
+        }
+        foreach ($name in $p.Instruction) {
+            $files = @()
+            if ($name.EndsWith('/')) {
+                $dir = Join-Path $instrRoot ($name.TrimEnd('/') -replace '/', '\')
+                if (-not (Test-Path -LiteralPath $dir -PathType Container)) { throw "Profile '$part' names an instruction folder that is not in the catalog: $name" }
+                $files = [string[]]@(Get-ChildItem -LiteralPath $dir -Recurse -File | ForEach-Object {
+                    $_.FullName.Substring($instrRoot.Length).TrimStart('\').Replace('\', '/')
+                })
+                [System.Array]::Sort($files, [System.StringComparer]::Ordinal)
+            } else {
+                if (-not (Test-Path -LiteralPath (Join-Path $instrRoot ($name -replace '/', '\')) -PathType Leaf)) {
+                    throw "Profile '$part' names an instruction file that is not in the catalog: $name"
+                }
+                $files = @($name)
+            }
+            foreach ($rel in $files) {
+                if ($seen.ContainsKey("instructions/$rel")) { continue }
+                $seen["instructions/$rel"] = $true
+                if ($Scope -eq 'User') { $instrSkipped++; continue }
+                $relWin = $rel -replace '/', '\'
+                Add-Unit (Join-Path $instrRoot $relWin) (Join-Path (Join-Path $target 'instructions') $relWin) (Join-Path (Join-Path $state 'instructions') ($relWin + '.sha256'))
+                $instrCount++
+            }
+        }
+    }
+}
 
 # Preflight every bundle before creating any destination files.
 foreach ($copy in $copies) {
     Assert-NoLinks $copy.Destination
-    $group = Split-Path -Leaf (Split-Path -Parent $copy.Destination)
-    $marker = Join-Path (Join-Path $state $group) ((Split-Path -Leaf $copy.Destination) + '.sha256')
+    $marker = $copy.Marker
     Assert-NoLinks $marker
     $previous = $null
     if (Test-Path -LiteralPath $marker) {
         $previous = (Get-Content -LiteralPath $marker -Raw).Trim()
         if ($previous -cnotmatch '^[0-9a-f]{64}$') { throw "Invalid ownership record: $marker" }
     }
-    $copy | Add-Member NoteProperty Marker $marker
     $copy | Add-Member NoteProperty Expected (Get-Fingerprint $copy.Source)
     $copy | Add-Member NoteProperty Current $null
     $copy | Add-Member NoteProperty Action 'Install'
@@ -289,6 +408,36 @@ foreach ($copy in $copies) {
         }
     }
 }
+
+# Profile mode installs exactly the selection: remove bundles this tool installed earlier that are no
+# longer selected, but only when they are unmodified. Edited copies are kept and reported.
+$prune = New-Object System.Collections.Generic.List[object]
+if ($mode -eq 'profile') {
+    $selectedDestinations = @{}
+    foreach ($copy in $copies) { $selectedDestinations[$copy.Destination] = $true }
+    foreach ($group in 'agents', 'skills', 'instructions') {
+        $groupRoot = Join-Path $state $group
+        if (-not (Test-Path -LiteralPath $groupRoot -PathType Container)) { continue }
+        $recordFiles = @(Get-ChildItem -LiteralPath $groupRoot -Recurse -File -Filter '*.sha256' | Sort-Object { $_.FullName } -CaseSensitive)
+        foreach ($recordFile in $recordFiles) {
+            $rel = $recordFile.FullName.Substring($groupRoot.Length).TrimStart('\')
+            $rel = $rel.Substring(0, $rel.Length - '.sha256'.Length)
+            $dest = Join-Path (Join-Path $target $group) $rel
+            if ($selectedDestinations.ContainsKey($dest)) { continue }
+            $recorded = (Get-Content -LiteralPath $recordFile.FullName -Raw).Trim()
+            if ($recorded -cnotmatch '^[0-9a-f]{64}$') { throw "Invalid ownership record: $($recordFile.FullName)" }
+            Assert-NoLinks $recordFile.FullName
+            if (-not (Test-Path -LiteralPath $dest)) {
+                $act = 'Forget'
+            } else {
+                Assert-NoLinks $dest
+                $act = if ((Get-Fingerprint $dest) -ceq $recorded) { 'Remove' } else { 'Keep' }
+            }
+            $prune.Add([pscustomobject]@{ Destination = $dest; Marker = $recordFile.FullName; Action = $act })
+        }
+    }
+}
+
 foreach ($copy in $copies) {
     if ($DryRun) {
         Write-Output "Would $($copy.Action.ToLowerInvariant()): $($copy.Destination)"
@@ -333,4 +482,46 @@ foreach ($copy in $copies) {
     Move-Item -LiteralPath $temporaryMarker -Destination $copy.Marker -Force
     Write-Output "$($copy.Action): $($copy.Destination)"
 }
-Write-Output "Catalog: $($agents.Count) agent(s), $($skills.Count) skill(s). Destination: $target. Dry run: $DryRun"
+
+$removed = 0
+foreach ($item in $prune) {
+    if ($item.Action -eq 'Keep') {
+        Write-Output "Kept (edited locally, not in the selected profile): $($item.Destination)"
+        continue
+    }
+    if ($item.Action -eq 'Remove') {
+        $removed++
+        if ($DryRun) { Write-Output "Would remove (not in the selected profile): $($item.Destination)"; continue }
+        Assert-NoLinks $item.Destination
+        Remove-Item -LiteralPath $item.Destination -Recurse -Force
+        Write-Output "Removed (not in the selected profile): $($item.Destination)"
+        $dir = Split-Path -Parent $item.Destination
+        while ($dir.Length -gt $target.Length -and (Test-Path -LiteralPath $dir) -and -not (Get-ChildItem -LiteralPath $dir -Force)) {
+            Remove-Item -LiteralPath $dir -Force
+            $dir = Split-Path -Parent $dir
+        }
+    } elseif ($DryRun) {
+        continue
+    }
+    Remove-Item -LiteralPath $item.Marker -Force
+}
+
+if (-not $DryRun) {
+    if ($mode -eq 'profile') {
+        New-Item -ItemType Directory -Force -Path $state | Out-Null
+        $temporaryRecord = Join-Path $state ([guid]::NewGuid().ToString('N') + '.tmp')
+        [System.IO.File]::WriteAllText($temporaryRecord, ((@($selected | Sort-Object -Unique) -join "`n") + "`n"), [System.Text.Encoding]::ASCII)
+        Move-Item -LiteralPath $temporaryRecord -Destination $record -Force
+    } elseif (Test-Path -LiteralPath $record) {
+        Remove-Item -LiteralPath $record -Force
+    }
+}
+
+if ($mode -eq 'profile') {
+    Write-Output "Profile: $($selected -join ',') (+core). $agentCount agent(s), $skillCount skill(s), $instrCount instruction file(s), $removed removed. Destination: $target. Dry run: $DryRun"
+    if ($instrSkipped) {
+        Write-Output "Note: $instrSkipped instruction file(s) of the profile were not installed at user scope. Path-scoped instructions apply inside a repository; use the repository scope to install them."
+    }
+} else {
+    Write-Output "Catalog: $agentCount agent(s), $skillCount skill(s). Destination: $target. Dry run: $DryRun"
+}

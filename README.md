@@ -124,6 +124,14 @@ mounts and independent project checks remain consumer-owned.
 | Repository `.github` | Committed in the consumer repo; used locally and headless | Repo-specific agents, skills, instructions (for example a CI-gate rule) |
 | `.dmtools` | Committed in the consumer repo | Runner/pipeline wiring only: runners, `config.js`, small headless-runtime prompt, scripts |
 
+### Role profiles (local installs)
+
+Install only one role's agents plus the skills, scripts and instructions they depend on, instead of the
+whole catalog: `-Profile qa` (PowerShell) or `--profile qa` (Bash), `-ListProfiles` / `--list-profiles` to see
+them. Manifests are in [`.github/profiles/`](.github/profiles) and checked by `scripts/validate-catalog.py`.
+Details: [team guide, Option C](docs/TEAM_GUIDE.md#option-c-only-your-roles-agents-role-profiles). Headless mode
+is unchanged.
+
 ### Headless mode
 
 ```bash

@@ -1,0 +1,9 @@
+{
+  "$comment": "DRAFT example. Placed at the root of every backend and frontend repo. team-sync reads it to find the team-work repo and the app folder. Contains no secrets.",
+  "teamWorkRepo": "knab-team-work",
+  "app": "loan-app",
+  "role": "backend",
+  "analysisPath": "apps/loan-app",
+  "ticketPattern": "PROJ-[0-9]+",
+  "contractLock": "contract.lock"
+}

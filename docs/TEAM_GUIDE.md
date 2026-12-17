@@ -192,6 +192,50 @@ On macOS, use `~/repos/payments-service/.github/agents` and
 Preserve existing `.github` files. Review intentional tracked changes
 under the project's normal policy; do not commit automatically.
 
+### Option C: only your role's agents (role profiles)
+
+Both options above install the whole catalog. To load only what your role needs, add a
+role profile. A profile lists agents, the skills those agents invoke (skills carry their own
+scripts and templates) and, at repository scope, path-scoped instructions. `core` (shared basics) is
+always added. Profiles live in [`.github/profiles/`](../.github/profiles) and are described in
+[section 2 of the operating model](TEAM_OPERATING_MODEL.md#2-three-layers).
+
+| Profile | For |
+|---|---|
+| `appian-analysis` | Appian discovery and analysis |
+| `ba` | business analysis, inventory, user stories, verification |
+| `architecture` | solution architecture, contracts, migration design |
+| `qa` | QA scenarios, automation, execution, parity |
+| `java-dev` | Java backend |
+| `angular-dev` | Angular frontend |
+| `factory` | library maintainers (local only) |
+
+```powershell
+& (Join-Path $library 'scripts\install-local-assets.ps1') -ListProfiles
+& (Join-Path $library 'scripts\install-local-assets.ps1') -Scope Repository -RepositoryPath 'C:\repos\payments-service' -Profile qa -DryRun
+& (Join-Path $library 'scripts\install-local-assets.ps1') -Scope Repository -RepositoryPath 'C:\repos\payments-service' -Profile qa
+& (Join-Path $library 'scripts\install-local-assets.ps1') -Scope User -Profile java-dev
+```
+
+```bash
+bash "$library/scripts/install-local-assets.sh" --list-profiles
+bash "$library/scripts/install-local-assets.sh" repository "$HOME/repos/payments-service" --profile qa --dry-run
+bash "$library/scripts/install-local-assets.sh" repository "$HOME/repos/payments-service" --profile qa
+bash "$library/scripts/install-local-assets.sh" user --profile java-dev
+```
+
+- **The profile is the complete selection.** Installing a different profile later removes the bundles
+  this tool installed earlier that are no longer selected, as long as you have not edited them (edited
+  copies are kept and reported). Files the tool did not install are never touched. Preview with
+  `-DryRun` / `--dry-run`.
+- **Several roles:** `-Profile qa,ba` or `--profile qa --profile ba` (one run, so neither is pruned).
+- **Updating:** after `git pull` rerun the same command. A bare run on a profile-installed target is
+  refused so a stray rerun cannot widen it; pass `-Profile NAME` again or `-Profile all` to switch
+  back to the whole catalog.
+- **Instructions** are installed at repository scope only (they are path-scoped to a project and must
+  not become universal user rules, see above). At user scope the script says how many were skipped.
+- Profiles do not grant approval, merge, deployment or credential authority.
+
 Avoid installing duplicate shared IDs in both locations. Current CLI documentation
 says a personal agent wins over a repository agent with the same ID (derived
 from its filename, not display name). Give project-specific agents distinct IDs,

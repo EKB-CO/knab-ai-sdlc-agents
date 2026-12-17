@@ -1,0 +1,59 @@
+{
+  "$comment": "DRAFT example. Single log for reconciliation points R1-R4. Agents write through one script so ids stay unique and the schema is checked. Reports are generated from this file.",
+  "app": "loan-app",
+  "discrepancies": [
+    {
+      "id": "DSC-0001",
+      "stage": "R1",
+      "component": "a1b2c3d4-0001-4000-8000-000000000001",
+      "type": "missing-in-stories",
+      "summary": "Constant LOAN_MAX_AMOUNT limits the amount in eligibility, but no story states the limit",
+      "objects": ["a1b2c3d4-0001-4000-8000-000000000006"],
+      "evidence": {
+        "discovery": ["discovery/objects/a1b2c3d4-0001-4000-8000-000000000005.json"],
+        "stories": []
+      },
+      "severity": "high",
+      "owner": "anton",
+      "status": "resolved-by-anton",
+      "ticket": "PROJ-101",
+      "resolution": "Story US-LA-004 added: applications above the maximum amount are rejected",
+      "resolvedAt": "2026-12-08T14:30:00Z"
+    },
+    {
+      "id": "DSC-0002",
+      "stage": "R1",
+      "component": "a1b2c3d4-0001-4000-8000-000000000010",
+      "type": "contradiction",
+      "summary": "Story says approval needs one approver; routing rule sends amounts over a threshold to two groups",
+      "objects": ["a1b2c3d4-0001-4000-8000-000000000012"],
+      "evidence": {
+        "discovery": ["discovery/objects/a1b2c3d4-0001-4000-8000-000000000012.json"],
+        "stories": ["stories/US-LA-011.md"]
+      },
+      "severity": "high",
+      "owner": "alina",
+      "status": "open",
+      "ticket": "PROJ-102",
+      "resolution": ""
+    },
+    {
+      "id": "DSC-0003",
+      "stage": "R3",
+      "component": "a1b2c3d4-0001-4000-8000-000000000001",
+      "type": "contradiction",
+      "summary": "On the source app the form accepts a zero amount; scenario SC-LA-007 expects a validation error",
+      "objects": ["a1b2c3d4-0001-4000-8000-000000000002"],
+      "evidence": {
+        "discovery": [],
+        "stories": ["stories/US-LA-002.md"],
+        "run": "qa/runs/2026-12-15-source/SC-LA-007.json"
+      },
+      "severity": "medium",
+      "owner": "anton",
+      "status": "open",
+      "ticket": "PROJ-101",
+      "resolution": ""
+    }
+  ]
+}

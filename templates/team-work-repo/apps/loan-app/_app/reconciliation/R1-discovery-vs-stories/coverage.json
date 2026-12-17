@@ -1,0 +1,32 @@
+{
+  "$comment": "DRAFT example. Layer 1 of R1: deterministic UUID coverage between Alina's discovery and Anton's stories, produced by a script with no LLM. Layer 2 (semantic comparison) is written per component as <entry-uuid>.md.",
+  "app": "loan-app",
+  "inputs": {
+    "catalog": "sha256:3f9a0c1d...",
+    "discovery": "sha256:5b71e8aa...",
+    "stories": "sha256:c0d2f419..."
+  },
+  "components": [
+    {
+      "component": "a1b2c3d4-0001-4000-8000-000000000001",
+      "objects": 6,
+      "coveredByDiscovery": 6,
+      "coveredByStories": 5,
+      "inDiscoveryOnly": ["a1b2c3d4-0001-4000-8000-000000000006"],
+      "inStoriesOnly": [],
+      "dependencyMismatches": [],
+      "semanticReport": "R1-discovery-vs-stories/a1b2c3d4-0001-4000-8000-000000000001.md"
+    },
+    {
+      "component": "a1b2c3d4-0001-4000-8000-000000000010",
+      "objects": 3,
+      "coveredByDiscovery": 3,
+      "coveredByStories": 3,
+      "inDiscoveryOnly": [],
+      "inStoriesOnly": [],
+      "dependencyMismatches": [],
+      "semanticReport": "R1-discovery-vs-stories/a1b2c3d4-0001-4000-8000-000000000010.md"
+    }
+  ],
+  "orphans": { "discoveryObjectsInNoStory": ["a1b2c3d4-0001-4000-8000-000000000006"], "storiesWithoutObjects": [] }
+}

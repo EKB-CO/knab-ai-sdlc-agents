@@ -1,0 +1,17 @@
+{
+  "$comment": "DRAFT example. Handoff manifest written by team-sync finish at a stage boundary. The next role's agent reads the one-page summary first and opens the listed artifacts only when needed.",
+  "ticket": "PROJ-101",
+  "from": { "lane": "ba", "person": "anton" },
+  "to": { "lane": "qa", "person": "oleksii" },
+  "createdAt": "2026-12-09T16:00:00Z",
+  "summary": "ba/handoff-summary.md",
+  "component": "a1b2c3d4-0001-4000-8000-000000000001",
+  "reconciliation": "reconciled",
+  "artifacts": [
+    { "path": "ba/stories/US-LA-001.md", "hash": "sha256:aa01..." },
+    { "path": "ba/stories/US-LA-002.md", "hash": "sha256:aa02..." },
+    { "path": "ba/stories/US-LA-004.md", "hash": "sha256:aa04..." }
+  ],
+  "decisions": ["DSC-0001 resolved: maximum amount rule added as US-LA-004"],
+  "openQuestions": ["Should a rejected application keep its draft data for 30 days?"]
+}

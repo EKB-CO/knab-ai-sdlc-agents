@@ -1,0 +1,10 @@
+{
+  "$comment": "DRAFT example. The contract version this repo implements. A contract change is its own PR in knab-team-work that both the java and angular lanes review.",
+  "contract": "apps/loan-app/PROJ-101/architecture/loan-api.yaml",
+  "version": "v1.2",
+  "hash": "sha256:7c3e90d1...",
+  "pinnedAt": "2026-12-10T12:00:00Z",
+  "externalContracts": [
+    { "app": "shared-common", "contract": "apps/shared-common/_app/contracts/customer-api-v1.2.yaml", "version": "v1.2" }
+  ]
+}

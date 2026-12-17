@@ -1,0 +1,44 @@
+{
+  "$comment": "DRAFT example. A component is a functional scope keyed by the UUID of its entry point. A script proposes the groups from the dependency graph; Anton and Alina review once, Eduardo signs off. Objects can belong to several components.",
+  "app": "loan-app",
+  "catalogExportHash": "sha256:3f9a0c1d...",
+  "status": "approved",
+  "approvedBy": ["eduardo", "anton", "alina"],
+  "components": [
+    {
+      "component": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Loan application",
+      "description": "Applicant enters, submits and views a loan application",
+      "entryPoint": { "uuid": "a1b2c3d4-0001-4000-8000-000000000001", "type": "recordType" },
+      "objects": [
+        "a1b2c3d4-0001-4000-8000-000000000001",
+        "a1b2c3d4-0001-4000-8000-000000000002",
+        "a1b2c3d4-0001-4000-8000-000000000003",
+        "a1b2c3d4-0001-4000-8000-000000000004",
+        "a1b2c3d4-0001-4000-8000-000000000005",
+        "a1b2c3d4-0001-4000-8000-000000000006"
+      ],
+      "external": [
+        { "uuid": "b2c3d4e5-0001-4000-8000-000000000001", "owningApp": "shared-common", "version": "v1.2" }
+      ],
+      "jiraEpic": "PROJ-100"
+    },
+    {
+      "component": "a1b2c3d4-0001-4000-8000-000000000010",
+      "name": "Loan approval",
+      "description": "Approver reviews and decides on a submitted application",
+      "entryPoint": { "uuid": "a1b2c3d4-0001-4000-8000-000000000010", "type": "processModel" },
+      "objects": [
+        "a1b2c3d4-0001-4000-8000-000000000010",
+        "a1b2c3d4-0001-4000-8000-000000000011",
+        "a1b2c3d4-0001-4000-8000-000000000012"
+      ],
+      "external": [],
+      "sharedWithinApp": [
+        { "uuid": "a1b2c3d4-0001-4000-8000-000000000003", "ownedByComponent": "a1b2c3d4-0001-4000-8000-000000000001" },
+        { "uuid": "a1b2c3d4-0001-4000-8000-000000000005", "ownedByComponent": "a1b2c3d4-0001-4000-8000-000000000001" }
+      ],
+      "jiraEpic": "PROJ-110"
+    }
+  ]
+}

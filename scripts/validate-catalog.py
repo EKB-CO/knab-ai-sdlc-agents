@@ -122,7 +122,75 @@ for base in scan_roots:
                 if rx.search(line):
                     err(f, f"line {lineno}: possible {label}")
 
+# 5. role profiles (.github/profiles/*.profile)
+PROFILE_KEYS = {"description", "agent", "skill", "instruction"}
+agent_names = {a.name[: -len(".agent.md")] for a in agents}
+skill_names = {s.name for s in skills}
+instr_root = gh / "instructions"
+instr_files = {p.relative_to(instr_root).as_posix() for p in instr_root.rglob("*") if p.is_file()} if instr_root.is_dir() else set()
+profiles = {}  # name -> {"agent": [], "skill": [], "instruction": [], "include": []}
+for pf in sorted((gh / "profiles").glob("*.profile")) if (gh / "profiles").is_dir() else []:
+    entry = profiles[pf.stem] = {k: [] for k in PROFILE_KEYS}
+    for lineno, raw in enumerate(pf.read_text(encoding="utf-8").splitlines(), 1):
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        key, sep, value = line.partition(":")
+        key, value = key.strip(), value.strip()
+        if not sep or key not in PROFILE_KEYS or not value:
+            err(pf, f"line {lineno}: expected 'agent|skill|instruction|description: value', got '{raw.strip()}'")
+            continue
+        if value in entry[key] and key != "description":
+            err(pf, f"line {lineno}: duplicate {key} '{value}'")
+        entry[key].append(value)
+        if key == "agent" and value not in agent_names:
+            err(pf, f"line {lineno}: unknown agent '{value}'")
+        elif key == "skill" and value not in skill_names:
+            err(pf, f"line {lineno}: unknown skill '{value}'")
+        elif key == "instruction":
+            hit = any(f.startswith(value) for f in instr_files) if value.endswith("/") else value in instr_files
+            if not hit:
+                err(pf, f"line {lineno}: unknown instruction '{value}'")
+    if not entry["description"]:
+        err(pf, "missing 'description:' line")
+
+
+def resolved(name):
+    """Profile contents plus core, which every role installs."""
+    return {k: set(profiles[name][k]) | set(profiles["core"][k]) for k in ("agent", "skill", "instruction")}
+
+
+if profiles:
+    if "core" not in profiles:
+        errors.append(".github/profiles: missing core.profile")
+    for kind, names in (("agent", agent_names), ("skill", skill_names)):
+        listed = set().union(*(set(p[kind]) for p in profiles.values()))
+        for missing in sorted(names - listed):
+            errors.append(f".github/profiles: {kind} '{missing}' is not listed in any profile")
+    word = lambda n: re.compile(r"(?<![\w-])" + re.escape(n) + r"(?![\w-])")
+    for pname in profiles:
+        contents = resolved(pname)
+        pf = gh / "profiles" / f"{pname}.profile"
+        # An agent that names a skill needs it; a skill that links a sibling skill needs it.
+        for a in sorted(contents["agent"] & agent_names):
+            text = (gh / "agents" / f"{a}.agent.md").read_text(encoding="utf-8")
+            for s in sorted(skill_names - contents["skill"]):
+                if word(s).search(text):
+                    err(pf, f"agent '{a}' uses skill '{s}', which this profile does not install")
+        for s in sorted(contents["skill"] & skill_names):
+            for md in (gh / "skills" / s).rglob("*.md"):
+                for target in LINK.findall(md.read_text(encoding="utf-8")):
+                    if re.match(r"^([a-z][a-z0-9+.-]*:|#|mailto:)", target, re.I):
+                        continue
+                    dest = (md.parent / target.split("#", 1)[0].split("?", 1)[0]).resolve()
+                    try:
+                        sibling = dest.relative_to((gh / "skills").resolve()).parts[0]
+                    except (ValueError, IndexError):
+                        continue
+                    if sibling != s and sibling in skill_names and sibling not in contents["skill"]:
+                        err(pf, f"skill '{s}' links skill '{sibling}' ({md.relative_to(root).as_posix()}), which this profile does not install")
+
 for e in errors:
     print(f"ERROR {e}")
-print(f"Checked {len(agents)} agent(s), {len(skills)} skill(s); {len(errors)} problem(s).")
+print(f"Checked {len(agents)} agent(s), {len(skills)} skill(s), {len(profiles)} profile(s); {len(errors)} problem(s).")
 sys.exit(1 if errors else 0)

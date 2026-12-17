@@ -52,7 +52,7 @@ class InstallTests(unittest.TestCase):
         home.mkdir()
         return library, project, home
 
-    def run_install(self, runtime, executable, library, project, home, scope, dry=False):
+    def run_install(self, runtime, executable, library, project, home, scope, dry=False, profiles=()):
         env = os.environ.copy()
         if runtime == "powershell":
             env.update(KNAB_TEST_HOME=str(home), KNAB_TEST_PROJECT=str(project),
@@ -60,6 +60,8 @@ class InstallTests(unittest.TestCase):
             invocation = "& $env:KNAB_TEST_SCRIPT -Scope " + scope
             if scope == "Repository":
                 invocation += " -RepositoryPath $env:KNAB_TEST_PROJECT"
+            if profiles:
+                invocation += " -Profile " + ",".join(profiles)
             if dry:
                 invocation += " -DryRun"
             command = [executable, "-NoProfile", "-NonInteractive", "-Command",
@@ -71,6 +73,8 @@ class InstallTests(unittest.TestCase):
                        scope.lower()]
             if scope == "Repository":
                 command.append(bash_path(project))
+            for profile in profiles:
+                command += ["--profile", profile]
             if dry:
                 command.append("--dry-run")
         return subprocess.run(command, env=env, capture_output=True, text=True, timeout=300)
@@ -193,6 +197,210 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Update:", result.stdout)
         self.assertEqual((project / ".github" / "skills" / "fixture" / "SKILL.md").read_text(), "new version\n")
+
+    # ---- role profiles ---------------------------------------------------------------
+
+    def profile_fixture(self, name):
+        library, project, home = self.fixture(name)
+        github = library / ".github"
+        for agent in ("dev-agent", "qa-agent"):
+            (github / "agents" / f"{agent}.agent.md").write_text(f"{agent}\n", encoding="utf-8")
+        for skill in ("common-skill", "java-skill", "qa-skill"):
+            (github / "skills" / skill).mkdir(parents=True)
+            (github / "skills" / skill / "SKILL.md").write_text(f"{skill}\n", encoding="utf-8")
+        (github / "instructions" / "java").mkdir(parents=True)
+        (github / "instructions" / "java" / "rules.md").write_text("rules\n", encoding="utf-8")
+        for name_ in ("common", "testing", "unrelated"):
+            (github / "instructions" / f"{name_}.instructions.md").write_text(f"{name_}\n", encoding="utf-8")
+        profiles = github / "profiles"
+        profiles.mkdir()
+        (profiles / "core.profile").write_text(
+            "description: Shared\nskill: common-skill\ninstruction: common.instructions.md\n", encoding="utf-8")
+        (profiles / "dev.profile").write_text(
+            "# developers\ndescription: Developers\nagent: dev-agent\nskill: java-skill\ninstruction: java/\n",
+            encoding="utf-8")
+        (profiles / "qa.profile").write_text(
+            "description: Testers\nagent: qa-agent\nskill: qa-skill  # dependency\n"
+            "instruction: testing.instructions.md\n", encoding="utf-8")
+        return library, project, home
+
+    @staticmethod
+    def installed(target):
+        found = set()
+        for group in ("agents", "skills", "instructions"):
+            root = target / group
+            if not root.is_dir():
+                continue
+            if group == "instructions":
+                found |= {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+            else:
+                found |= {p.name for p in root.iterdir()}
+        return found
+
+    def test_profile_installs_only_selection_plus_core(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project, home = self.profile_fixture("select-" + runtime)
+                result = self.run_install(runtime, executable, library, project, home, "Repository", profiles=["dev"])
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                github = project / ".github"
+                self.assertEqual(self.installed(github), {
+                    "dev-agent.agent.md", "common-skill", "java-skill",
+                    "common.instructions.md", "java/rules.md"})
+                self.assertIn("Profile: dev", result.stdout)
+                self.assertEqual((github / ".knab-agents-state" / "profile").read_text().split(), ["dev"])
+                again = self.run_install(runtime, executable, library, project, home, "Repository", profiles=["dev"])
+                self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+                self.assertNotIn("Install:", again.stdout)
+                self.assertIn("Unchanged:", again.stdout)
+                both = self.run_install(runtime, executable, library, project, home, "Repository", profiles=["dev", "qa"])
+                self.assertEqual(both.returncode, 0, both.stdout + both.stderr)
+                self.assertEqual(self.installed(github), {
+                    "dev-agent.agent.md", "qa-agent.agent.md", "common-skill", "java-skill", "qa-skill",
+                    "common.instructions.md", "java/rules.md", "testing.instructions.md"})
+                self.assertEqual((github / ".knab-agents-state" / "profile").read_text().split(), ["dev", "qa"])
+
+    def test_profile_at_user_scope_skips_instructions(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project, home = self.profile_fixture("user-" + runtime)
+                result = self.run_install(runtime, executable, library, project, home, "User", profiles=["qa"])
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(self.installed(home / ".copilot"), {"qa-agent.agent.md", "common-skill", "qa-skill"})
+                self.assertIn("not installed at user scope", result.stdout)
+                self.assertFalse((home / ".copilot" / "instructions").exists())
+
+    def test_switching_profile_removes_unmodified_and_keeps_edited_bundles(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project, home = self.profile_fixture("switch-" + runtime)
+                github = project / ".github"
+                project_skill = github / "skills" / "project-only" / "SKILL.md"
+                project_skill.parent.mkdir(parents=True)
+                project_skill.write_text("keep\n", encoding="utf-8")
+                for profiles in (["dev"], ["qa"]):
+                    result = self.run_install(runtime, executable, library, project, home, "Repository", profiles=profiles)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("Removed", result.stdout)
+                self.assertEqual(self.installed(github), {
+                    "qa-agent.agent.md", "common-skill", "qa-skill", "project-only",
+                    "common.instructions.md", "testing.instructions.md"})
+                self.assertFalse((github / "instructions" / "java").exists())
+                self.assertFalse((github / ".knab-agents-state" / "agents" / "dev-agent.agent.md.sha256").exists())
+                self.assertEqual(project_skill.read_text(), "keep\n")
+                # an edited copy is kept, and a preview changes nothing
+                (github / "skills" / "qa-skill" / "SKILL.md").write_text("my edit\n", encoding="utf-8")
+                preview = self.run_install(runtime, executable, library, project, home, "Repository", True, ["dev"])
+                self.assertEqual(preview.returncode, 0, preview.stdout + preview.stderr)
+                self.assertIn("Would remove", preview.stdout)
+                self.assertTrue((github / "agents" / "qa-agent.agent.md").exists())
+                result = self.run_install(runtime, executable, library, project, home, "Repository", profiles=["dev"])
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("Kept (edited locally", result.stdout)
+                self.assertEqual((github / "skills" / "qa-skill" / "SKILL.md").read_text(), "my edit\n")
+                self.assertFalse((github / "agents" / "qa-agent.agent.md").exists())
+                self.assertTrue((github / "agents" / "dev-agent.agent.md").exists())
+
+    def test_profile_install_replaces_an_earlier_full_install(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project, home = self.profile_fixture("full-then-profile-" + runtime)
+                result = self.run_install(runtime, executable, library, project, home, "Repository")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                github = project / ".github"
+                self.assertTrue((github / "agents" / "fixture.agent.md").exists())
+                result = self.run_install(runtime, executable, library, project, home, "Repository", profiles=["qa"])
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(self.installed(github), {
+                    "qa-agent.agent.md", "common-skill", "qa-skill",
+                    "common.instructions.md", "testing.instructions.md"})
+
+    def test_profile_target_needs_explicit_profile_or_all(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project, home = self.profile_fixture("guard-" + runtime)
+                github = project / ".github"
+                self.run_install(runtime, executable, library, project, home, "Repository", profiles=["qa"])
+                result = self.run_install(runtime, executable, library, project, home, "Repository")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("role profile", result.stderr)
+                self.assertFalse((github / "agents" / "fixture.agent.md").exists())
+                mixed = self.run_install(runtime, executable, library, project, home, "Repository", profiles=["all", "qa"])
+                self.assertNotEqual(mixed.returncode, 0)
+                self.assertIn("cannot be combined", mixed.stderr)
+                result = self.run_install(runtime, executable, library, project, home, "Repository", profiles=["all"])
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertTrue((github / "agents" / "fixture.agent.md").exists())
+                self.assertFalse((github / ".knab-agents-state" / "profile").exists())
+                result = self.run_install(runtime, executable, library, project, home, "Repository")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_bad_profile_input_fails_before_writing(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project, home = self.profile_fixture("bad-" + runtime)
+                result = self.run_install(runtime, executable, library, project, home, "Repository", profiles=["nope"])
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Unknown profile", result.stderr)
+                result = self.run_install(runtime, executable, library, project, home, "Repository", profiles=["../qa"])
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Invalid profile name", result.stderr)
+                (library / ".github" / "profiles" / "broken.profile").write_text(
+                    "description: Broken\nagent: ghost\n", encoding="utf-8")
+                result = self.run_install(runtime, executable, library, project, home, "Repository", profiles=["qa", "broken"])
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("not in the catalog", result.stderr)
+                self.assertFalse((project / ".github").exists())
+
+    def test_profile_conflict_with_project_instruction_preserves_everything(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project, home = self.profile_fixture("conflict-" + runtime)
+                own = project / ".github" / "instructions" / "common.instructions.md"
+                own.parent.mkdir(parents=True)
+                own.write_text("project rules\n", encoding="utf-8")
+                result = self.run_install(runtime, executable, library, project, home, "Repository", profiles=["qa"])
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Conflict:", result.stderr)
+                self.assertEqual(own.read_text(), "project rules\n")
+                self.assertFalse((project / ".github" / "agents").exists())
+
+    def test_list_profiles_names_every_profile(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, _, _ = self.profile_fixture("list-" + runtime)
+                if runtime == "powershell":
+                    script = library / "scripts" / "install-local-assets.ps1"
+                    command = [executable, "-NoProfile", "-NonInteractive", "-File", str(script), "-ListProfiles"]
+                else:
+                    script = library / "scripts" / "install-local-assets.sh"
+                    command = [executable, bash_path(script), "--list-profiles"]
+                result = subprocess.run(command, capture_output=True, text=True, timeout=300)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                for name in ("core", "dev", "qa", "all"):
+                    self.assertRegex(result.stdout, r"(?m)^" + name + r"\s")
+                self.assertIn("Developers", result.stdout)
+
+    def test_real_catalog_profile_preview(self):
+        def entries(name):
+            found = {"agent": set(), "skill": set()}
+            text = (ROOT / ".github" / "profiles" / f"{name}.profile").read_text(encoding="utf-8")
+            for line in text.splitlines():
+                key, _, value = line.split("#", 1)[0].partition(":")
+                if key.strip() in found:
+                    found[key.strip()].add(value.strip())
+            return found
+        core, role = entries("core"), entries("java-dev")
+        agents, skills = core["agent"] | role["agent"], core["skill"] | role["skill"]
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                _, project, home = self.fixture("real-profile-" + runtime)
+                result = self.run_install(runtime, executable, ROOT, project, home, "Repository", True, ["java-dev"])
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"{len(agents)} agent(s), {len(skills)} skill(s)", result.stdout)
+                self.assertIn("java-reviewer.agent.md", result.stdout)
+                self.assertNotIn("appian-qa-testing", result.stdout)
+                self.assertFalse((project / ".github").exists())
 
 
 class HeadlessTests(unittest.TestCase):
