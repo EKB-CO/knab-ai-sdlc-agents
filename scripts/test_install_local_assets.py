@@ -17,6 +17,25 @@ def bash_path(path):
     return value
 
 
+def find_bash():
+    """A bash that actually runs. On Windows `bash` on PATH is often the WSL launcher with no distro
+    installed, so probe candidates and fall back to Git Bash."""
+    candidates = [shutil.which("bash")]
+    for root in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)"), os.environ.get("LOCALAPPDATA")):
+        if root:
+            candidates.append(str(Path(root) / "Git" / "bin" / "bash.exe"))
+    for candidate in candidates:
+        if not candidate or not Path(candidate).exists():
+            continue
+        try:
+            probe = subprocess.run([candidate, "-c", "exit 0"], capture_output=True, timeout=30)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if probe.returncode == 0:
+            return candidate
+    return None
+
+
 class InstallTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="knab-install-test-")
@@ -25,8 +44,8 @@ class InstallTests(unittest.TestCase):
         self.runtimes = []
         if shutil.which("powershell"):
             self.runtimes.append(("powershell", shutil.which("powershell")))
-        if shutil.which("bash"):
-            self.runtimes.append(("bash", shutil.which("bash")))
+        if find_bash():
+            self.runtimes.append(("bash", find_bash()))
         self.assertTrue(self.runtimes, "Install PowerShell or Bash to run installer checks.")
 
     def fixture(self, runtime):
@@ -413,8 +432,8 @@ class HeadlessTests(unittest.TestCase):
         self.runtimes = []
         if shutil.which("powershell"):
             self.runtimes.append(("powershell", shutil.which("powershell")))
-        if shutil.which("bash"):
-            self.runtimes.append(("bash", shutil.which("bash")))
+        if find_bash():
+            self.runtimes.append(("bash", find_bash()))
         self.assertTrue(self.runtimes)
         if not shutil.which("git"):
             self.skipTest("git is required for headless checks")
