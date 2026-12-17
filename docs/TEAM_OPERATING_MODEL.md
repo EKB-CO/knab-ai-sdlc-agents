@@ -426,6 +426,30 @@ full artifacts. Agents are told not to read downward unless the ticket needs it.
 - Known-issue and risk codes (`KI-`, `RK-`) have a single allocator (CI or the BA owner).
 - Record decisions and open questions in files and Jira. Session transcripts stay local.
 
+### Wrapping the coding agent: start and finish
+
+`team-sync start` and `team-sync finish` are short deterministic scripts, not agents holding a conversation, so
+they cost no tokens. The coding agent runs `start` as its first step and `finish` as its last, so no one has to
+remember either. This can be one session: `start`, the Java or Angular work, the PR, then `finish`.
+
+- **`start` is a gate.** It exits non-zero when the ticket or lane is owned by someone else, or a unit is
+  already `in-progress`, `in-review`, `migrated` or `verified`. On refusal the agent stops and asks the human; it
+  never overrides on its own (an override needs a logged reason from a person). On success it prints the context
+  pack (`status.md` first) so the agent knows what to read.
+- **`finish` runs after the PR is raised.** It records the PR link in the lane file, writes the handoff and
+  posts the short Jira comment. It finds the PR from the branch or ticket key, takes no hand-typed links and is safe
+  to run twice.
+- **`finish` must not depend on the session that ran `start`.** Chat context is disposable (principle 1), so
+  `finish` works from files and git only (lane file, branch, PR) and can run from any session, later.
+- **A forgotten `finish` is not fatal.** The CI bot still sets `in-review`, `migrated` and `verified` from PR
+  events. Only the lane file update, the handoff and the Jira comment are missing.
+- **Wiring.** Put the two steps in the common instructions of the `core` profile so every role's agent follows
+  them in any client. Where the client supports hooks, add a start hook, and a reminder hook at session end ("PR
+  raised: run `team-sync finish`"). A hook cannot know whether the PR exists, so `finish` stays an explicit step.
+- **Working directories and access.** `start` and `finish` run against the `knab-team-work` checkout (a sibling of
+  the code repo, push access needed); the coding agent works in the code repo. The Jira token comes from the
+  environment, never from files.
+
 **Exists today and reused:** state ledger with input hashes and stale units, atomic writes,
 reconcile-on-resume (`appian-ba-analysis/agents/shared/run-state-and-logging.md`) and the
 `.conversion/<slice>/` state and approval gates (`conv-state`).
@@ -531,6 +555,7 @@ context. The same three layers, lanes, `team-sync` and PR bot apply. Only the ke
 | Component (epic) | functional scope of an entry point | a business capability, for example "loan approval" |
 | Source baseline (R3) | export hash | commit SHA of the source repo at analysis time |
 | Parity check (R4) | scenarios against the migrated app | the same: QA scenarios, plus existing automated tests where they exist |
+| Reconciliation R1 (discovery vs stories) | yes | no: the source code is the reference (see [10.2](#102-gaps-found-in-the-test-run-net-to-java-simulated)) |
 
 **Rules that stay the same.** Each unit is owned by exactly one slice. `migration-map.json` tracks one status
 per target with the same lifecycle. The PR carries the `migration` block, with the unit id in place of the UUID.
@@ -1014,6 +1039,61 @@ current phase needs; do by hand what is not built yet.
   bottleneck, and whether a person can follow one project from start to end (preferred, it avoids lost context).
   React projects need the Angular engineers for the frontend and Java or Node expertise for the backend, so decide
   that split only after phase 2.
+
+### 10.2 Gaps found in the test run (.NET to Java, simulated)
+
+A simulated end-to-end run of one .NET application (3 slices, 10 tasks, 7 PRs) showed that the file model, the
+ownership and dedup checks and the bot rules work together. It did not run real agents, Jira or CI, and the tools
+named "to build" were stand-ins. Gaps to close before the pilot:
+
+1. **One root folder per migration.** The `net-to-java-migration` skill accepts the source, target and workspace
+   only as paths relative to one project root (no `..`), and its headless adapter checks a digest of that whole
+   root. Our model has three repos: the source, the code repo and `knab-team-work`. Use a dedicated parent folder
+   per migration that holds exactly those three checkouts as siblings, with `migration.config.json` in the ticket
+   folder and `paths.workspace` pointing at that ticket folder in `knab-team-work`. Never use a parent that also holds
+   unrelated repos: they would be digested and any change in them would stop the run. Alternative: change the
+   skill to accept paths relative to the config file.
+2. **Acceptance is not visible in git.** For stages 00, 04 and 06 the worker writes `result.json` with
+   `awaiting-approval`, and nothing rewrites it. With the headless adapter the real approval is a receipt in the CI
+   control root, outside the repo. With local agents there is no control root at all. Either way anyone reading
+   `knab-team-work` would see `awaiting-approval` forever. The **CI bot owns this**: it publishes a generated
+   `stage-status.json` in the ticket folder (stage, accepted state, approver, time, artifact hash) next to
+   `status.md`, in the generated paths it may already write to `main`, and the status generator reads it.
+   - **Local agents (the default here):** the stage artifacts for 00, 04 and 06 are pushed as a PR (or commit) that
+     the CODEOWNER approves, for example Eduardo for architecture and plan, Anton for intake. The bot reads that
+     approval event and writes the entry, so the approver and time come from git and no one types "approved" into a
+     chat session. If the artifacts change after approval, the hash no longer matches and the bot marks the stage
+     `stale`.
+   - **Headless adapter (later):** the bot reads the adapter's approval receipts instead and writes the same file,
+     so the format does not change.
+3. **A waived quality gate needs an explicit waiver.** If CRAP measurement is out of scope, stage 09 ends `blocked`
+   by design. Waiving it needs a config change, which the adapter treats as a changed run identity (earlier receipts
+   become invalid), and the validator accepts any tool name, so the gate can be bypassed. Add an explicit,
+   human-approved waiver to the skill contract instead of a placeholder value.
+4. **Jira has one assignee per story.** The java and QA lanes of one story have different owners. Use a sub-task per
+   lane, or check the assignee only for the main lane and use the lane file for the others.
+5. **Lane stage vocabulary.** The lane `stage` values in section 3 (`inventory | stories | architecture |
+   qa-baseline | dev | qa-parity | done`) were written for Appian. The net-to-java skill has stages 00-10 with human
+   gates at 00, 04 and 06. Define the values per source type so `status.md` and the gates agree. Proposal: Appian keeps
+   the list above. For code to code, the programme lane (SCRUM-1 in the test) uses the skill stage ids
+   (`00-intake` ... `10-handover`), and the slice lanes use `dev`, `qa-parity`, `done`.
+6. **Cross-slice task dependencies.** The skill's plan has tasks with `depends_on`, and tasks of one slice may need
+   another slice's tasks (a flow needs the shared runtime). Put task ids and cross-slice dependencies in `slices.json`
+   so `team-sync start` can set `blocked_by` automatically.
+7. **Reconciliation R1 is Appian only.** R1 compares Anton's stories with Alina's discovery, which exist only for
+   Appian. For code to code the source code is the reference: R3 is the source commit SHA, R4 is parity, and
+   requirements (stage 03) take the place of stories. The guide's R1 to R4 text and the lane field `reconciliation`
+   apply to Appian; code-to-code lanes use `n/a`.
+8. **Where slicing happens in the net-to-java flow.** The skill's stages are 00 intake, 01 discovery, 02 inventory,
+   03 requirements, 04 architecture, 05 test strategy and 06 plan. It does not mention slices or Jira stories, but
+   the model needs them: slices are cut from the discovery and inventory output, reviewed by Eduardo and Anton, and
+   Jira stories are created from them before development. In the test run slicing was inserted after stage 03 and
+   before stage 04, so the architecture and the plan could refer to slice tickets and each plan task named the slice
+   it belongs to. Treat this as the proposal: add a slicing step after stage 03 (script proposes, agent refines,
+   Eduardo and Anton approve `slices.json`), and make the plan (stage 06) assign every task to a slice.
+
+Details and the produced example files are in the test run's findings; secret scanning of `knab-team-work` is
+tracked separately.
 
 ## 11. Decisions needed from the team
 
