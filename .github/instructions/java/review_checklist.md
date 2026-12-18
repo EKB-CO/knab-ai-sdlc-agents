@@ -32,7 +32,7 @@ Severity guide: 🚨 BLOCKING = bug / security / data loss / requirement not met
 ## 5. Security
 - No secrets, tokens, connection strings in code, config, logs or tests (Azure Key Vault / env only).
 - Input validation, parameterised queries only (no string-concatenated SQL/JPQL), safe deserialisation, no sensitive data in logs or error messages.
-- Spring Security: endpoints authenticated/authorised as in the source (Entra ID OIDC resource server); CSRF/CORS settings intentional.
+- Spring Security: endpoints authenticated/authorised as in the source (Entra ID OIDC resource server); tokens validated, not only decoded; CSRF/CORS as recorded in the architecture. Details: `java-best-practices` reference `best-practices.md`, section "Authentication and authorization".
 - Dependency and Dockerfile sanity (non-root user, pinned base image) when touched.
 
 ## 6. Tests and build

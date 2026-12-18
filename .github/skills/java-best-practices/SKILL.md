@@ -26,5 +26,6 @@ Quick checklist before each commit:
 - [ ] No N+1, explicit `ORDER BY`, pagination on large reads
 - [ ] Errors mapped centrally to source status codes/body shape
 - [ ] No secrets/PII in code or logs
+- [ ] Deny by default; tokens validated, not only decoded; caller identity from the `SecurityContext`; TLS validation never turned off
 - [ ] Tests: deterministic (injected `Clock`), AAA, one behaviour per test
 - [ ] Gradle Wrapper build green (`.\gradlew.bat build` on Windows, `./gradlew build` on Linux), plus the project's additional Gradle gate tasks; no skipped/disabled tests
