@@ -2,7 +2,8 @@
 
 Assemble this before writing a line. It is what the factory gave its converter; give yourself the same.
 
-- **Target stack text**: from the profile (Java 21, Spring Boot 3, Gradle; Angular major, Tailwind, parity).
+- **Target stack text**: from the profile (Java 21, Spring Boot 3, Gradle; Angular major, Tailwind, parity). When
+  `versions.scaffold` is `libra`, use the stack of `conv-target-spring-gradle` `references/libra.md` instead.
 - **Unit**: id, kind, source files (read them), target path(s).
 - **Rules**: the text of every `mapping_rules` id of the unit, from the kind skill, plus the target skill's conventions
   (`conv-target-angular`, `conv-target-spring-gradle`).

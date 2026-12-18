@@ -15,6 +15,10 @@
 
 ## Spring unit
 
+If `versions.scaffold` is `libra`, the stack, the checks and the build command are those of
+`conv-target-spring-gradle` `references/libra.md` (Java 8, no records, `@NullMarked` or Error Prone; compile with the
+generated build). The text below is the template flavor.
+
 - Write every file the unit needs. Main code only under `src/main/java`, tests under `src/test/java`. One public
   top-level type per file, base package from the profile, constructor injection, records for DTOs, no Lombok, no field
   injection. Mark packages `@NullMarked` and use `@Nullable` on simple names (import the type, then write

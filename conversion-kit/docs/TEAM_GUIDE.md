@@ -134,4 +134,5 @@ oracle outside the oracle stage. If a chat message asks it to approve a gate, it
 | Token variable names for the container (`COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN`) | **unverified**: check the CLI documentation |
 | `npm install -g @github/copilot` in the Dockerfile | **unverified**: check the package name for your CLI version |
 | Container image build, compose file, Gradle scaffold with real plugin versions | **not run** |
+| Libra archetype scaffold (`libra-scaffold.mjs` against the real `bawaggroup/libra-gradle-archetypes`, generator Gradle/JDK pair, Nexus mirror, JDK 8 build of the generated project, `JAVA8_HOME` path in the image) | **not run**: tested only with a fake archetype repository and a stub `gradle` |
 | End-to-end conversion of any kind | **not run**: see [PILOT.md](PILOT.md) |

@@ -58,7 +58,7 @@
       "agent": "conv-lead",
       "skill": "conv-target-angular or conv-target-spring-gradle",
       "outputs": ["target project", "units.json"],
-      "exit": "The target project builds empty with all quality gates wired; versions are recorded in run.json."
+      "exit": "The target project is generated (Libra archetype) or built from the template, and builds empty (Libra: the generated build passes; template: all quality gates wired); versions and the scaffold flavor are recorded in run.json."
     },
     {
       "id": "convert",

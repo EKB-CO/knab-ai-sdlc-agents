@@ -1,6 +1,6 @@
 ---
 name: conv-target-spring-gradle
-description: Scaffold and conventions of the Spring Boot 3 target on Java 21 with the Gradle wrapper (Error Prone and NullAway, Spotless, Checkstyle, SpotBugs, PMD, ArchUnit, JaCoCo, Testcontainers, separate integration tests) used by Node, .NET and Appian logic conversions. Use for the scaffold stage of backend slices and whenever the Java target conventions are needed.
+description: Scaffold and conventions of the Spring Boot target used by Node, .NET and Appian logic conversions. The skeleton comes from the BAWAG Libra archetype generator (Java 8, Spring Boot 2.2) and falls back to a Spring Boot 3, Java 21, Gradle template (Error Prone and NullAway, Spotless, Checkstyle, SpotBugs, PMD, ArchUnit, JaCoCo, Testcontainers) when the archetype repository is not accessible. Use for the scaffold stage of backend slices and whenever the Java target conventions are needed.
 ---
 
 # Spring Boot target (Java 21, Gradle)
@@ -11,6 +11,25 @@ approved architecture win. This skill is the same quality bar as the AI Factory'
 Gradle and Spring Boot 3.
 
 ## Scaffold (stage `scaffold`, owner `conv-lead`)
+
+### Libra archetype (default)
+
+Unless the profile has `target.backend.scaffold: template`, generate the skeleton with the Libra archetype. Details,
+inputs, checks and the stack it produces: [references/libra.md](references/libra.md); the archetype's own specification
+is [references/libra-spec.md](references/libra-spec.md). Read it when a check fails or a rule is unclear.
+
+1. Inputs from the profile `target.backend.libra` (`domain`, `service_type`, `include`, `group`, `repo`, `ref`); ask for
+   a null `domain`, `service_type` or `include`, as for `package_root`. `name` is `<domain>-<app>`.
+2. Run `node scripts/libra-scaffold.mjs --name <name> --domain <d> --service-type <t> --include <ids> --target <dir>`
+   with the repo and ref flags from the profile (target from `output_dir_template`). It clones the archetype, runs
+   `gradle --no-daemon generate`, verifies `generated/<name>/`, scrubs sample credentials and copies the result.
+3. Exit 0: build in the target (`references/libra.md`, JDK 8) and report generated and built separately. Exit 3
+   (repository not accessible): say so and continue with the template steps below. Exit 1 or 2: stop, report the
+   problems, record `scaffold` as `blocked`; no template fallback and no public endpoints.
+4. Record `versions.scaffold` (`libra` or `template`) and the other `run.json` values from `references/libra.md`.
+   `scaffold` is `passed` only when generation, verification and the build all passed.
+
+### Template (fallback and `scaffold: template`)
 
 1. Resolve and record in `run.json` `versions`: latest stable Spring Boot **3.x**, Gradle (the newest release that
    supports it), and the latest stable of every `__PLACEHOLDER__` plugin and library in
@@ -31,6 +50,9 @@ Gradle and Spring Boot 3.
    `scaffold` is `passed` only when it does; record the versions and the result.
 
 ## Conventions
+
+These are the template flavor (Java 21, Boot 3). When `versions.scaffold` is `libra`,
+[references/libra.md](references/libra.md) overrides every stack-specific rule below and in the other references.
 
 - Package layout and one-type-per-file rules: [references/layout.md](references/layout.md). Every package has a
   `package-info.java` with `@NullMarked`.

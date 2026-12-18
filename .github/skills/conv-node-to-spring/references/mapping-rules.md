@@ -3,6 +3,9 @@
 Unit kinds: `entity`, `dto`, `repository`, `service`, `middleware`, `controller`, `global`, `module`. `when` uses
 `kinds`, `features` (`sql`, `validation`, `env`).
 
+**Libra scaffold.** If `run.json` `versions.scaffold` is `libra`, the target is Java 8 and Spring Boot 2.2 (javax, no
+records, contract-first); `conv-target-spring-gradle` `references/libra.md` overrides the Java 21 / Boot 3 text below.
+
 **Target.** Java 21 and Spring Boot 3.2 or newer (Spring Framework 6.1+, Jakarta EE 10, Hibernate 6, Jackson 2 in
 `com.fasterxml.jackson`), Gradle wrapper, base package from the profile. Spring MVC (`spring-boot-starter-web`),
 Spring Data JPA on the **existing** Postgres schema (`ddl-auto=validate`: never change the schema), Bean Validation.

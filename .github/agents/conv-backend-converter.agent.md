@@ -12,6 +12,8 @@ Invoke `conv-workflow`, `conv-convert-loop`, `conv-target-spring-gradle`, `conv-
 
 - The HTTP API is frozen: same paths, methods, status codes, JSON field names and formats, error bodies, headers.
   The recorded exchanges are the source of truth; match them, including null fields that are present.
+- When `run.json` `versions.scaffold` is `libra` (Java 8, Boot 2.2, javax, contract-first), follow
+  `conv-target-spring-gradle` `references/libra.md`; it overrides the Java 21 / Boot 3 rules below.
 - Gradle wrapper only, never Maven. Constructor injection, records for DTOs, no Lombok, `@NullMarked` packages, one
   public top-level type per file, `java.time` only. The schema is never changed by the app: `ddl-auto=validate`.
 - Per unit: context pack (rules, tables, recorded examples, dependency APIs), write all files, `compileJava`, repair

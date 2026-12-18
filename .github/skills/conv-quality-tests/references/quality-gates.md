@@ -1,6 +1,8 @@
 # Quality gates per target
 
 Configured by the scaffold (see `conv-target-angular` and `conv-target-spring-gradle`); the stage only runs them.
+The Spring table is the template flavor. With `versions.scaffold` = `libra` the gate is the generated build; see
+`conv-target-spring-gradle` `references/libra.md`.
 
 ## Angular target
 

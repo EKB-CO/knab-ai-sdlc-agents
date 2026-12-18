@@ -38,7 +38,7 @@ flowchart TD
 | oracle | `conv-oracle-author` | `conv-quality-oracle` + kind skill | `oracle/`, `gates/oracle.md` |
 | decide | `conv-decision-analyst` | `conv-decisions` | `decisions.md`, maybe `gates/decisions.md` |
 | plan | `conv-planner` | `conv-planning` | `plan.json`, `test-plans/`, `units.json` |
-| scaffold | `conv-lead` | `conv-target-angular` or `conv-target-spring-gradle` | target project |
+| scaffold | `conv-lead` | `conv-target-angular` or `conv-target-spring-gradle` (Libra archetype, template fallback) | target project |
 | convert | converter agents | `conv-convert-loop` | target sources, `units.json` |
 | verify | `conv-lead` | `conv-verify-triage` | `verify/` |
 | quality | `conv-test-author` | `conv-quality-tests` | `quality/`, tests |
