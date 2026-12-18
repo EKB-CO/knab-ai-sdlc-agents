@@ -3,6 +3,9 @@
 Unit kinds: `controller`, `dto`, `service`, `repository`, `client`, `facade`, `middleware`, `security`.
 `when` uses `kinds` and `features` (`mongodb`, `sql`).
 
+**Libra scaffold.** If `run.json` `versions.scaffold` is `libra`, the target is Java 8 and Spring Boot 2.2 (javax, no
+records, contract-first); `conv-target-spring-gradle` `references/libra.md` overrides the Java 21 / Boot 3 text below.
+
 **Target.** Java 21 and Spring Boot 3.2 or newer, Spring MVC (`spring-boot-starter-web`), Bean Validation, Spring Data
 (JPA for PostgreSQL, optionally MongoDB during cut-over), `RestClient` for outbound calls. Base package from the profile.
 Keep the mobile-facing facade routes byte-identical. The shared Java rules (constructor injection, records,

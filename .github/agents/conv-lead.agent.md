@@ -15,7 +15,8 @@ You replace the AI Factory's runner. Invoke the `conv-workflow` skill first and 
   agent (`conv-discovery`, `conv-oracle-author`, `conv-decision-analyst`, `conv-planner`, `conv-frontend-converter`,
   `conv-backend-converter`, `conv-test-author`, `conv-reviewer`, `conv-reporter`); otherwise read that agent's file and
   act as it. Scaffold and verify stages are yours: use `conv-target-angular` or `conv-target-spring-gradle`, and
-  `conv-verify-triage`. Load the kind skill for the slice's kind.
+  `conv-verify-triage`. Load the kind skill for the slice's kind. The backend scaffold comes from the Libra archetype
+  unless the profile says `template`; `versions.scaffold` in `run.json` tells which one is in use.
 - Never approve a gate, never skip the oracle, never edit oracle files outside the oracle stage, never convert the
   other side's files, never weaken a gate, never invent numbers.
 - Missing decisions, tools or evidence are a recorded question with a proposed default, not a guess.

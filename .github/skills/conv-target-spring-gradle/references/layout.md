@@ -1,6 +1,7 @@
 # Package layout and naming
 
-Base package `<package_root>` (for example `com.knab.orders`). Unit kinds map to packages:
+Base package `<package_root>` (for example `com.knab.orders`; with the Libra scaffold it is
+`<group>.<domain>.<suffix>`, see [libra.md](libra.md)). Unit kinds map to packages:
 
 | Unit kind | Package | Notes |
 |---|---|---|

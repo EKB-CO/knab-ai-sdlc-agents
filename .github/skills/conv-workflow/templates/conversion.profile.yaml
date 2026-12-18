@@ -8,6 +8,18 @@ name: knab
 target:
   backend:
     language: java
+    # scaffold: libra generates the skeleton with the BAWAG Libra archetype (Java 8, Spring Boot 2.2, Groovy Gradle) and
+    # uses the template below only when the archetype repository is not accessible. template: always use the template.
+    scaffold: libra
+    libra:
+      repo: https://github.com/bawaggroup/libra-gradle-archetypes.git
+      ref: master
+      group: com.bawagpsk.msa      # keep: the archetype's extension copy destinations hard-code it
+      domain: null                 # lowercase Java package segment, for example lucy; asked at intake when null
+      service_type: null           # business | core; asked at intake when null
+      include: null                # comma list without spaces (lucy,lucy-database,...), "" for the base; asked when null
+    # java_version, spring_boot_major, persistence, tests and package_root describe the template scaffold. With libra,
+    # package_root is derived (<group>.<domain>.<suffix>) and recorded in run.json after the scaffold stage.
     java_version: "21"
     framework: spring-boot
     # Major 3.x. Pin the latest stable 3.x patch at scaffold time and record it in run.json.

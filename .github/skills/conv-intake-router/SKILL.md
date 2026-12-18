@@ -22,7 +22,8 @@ repo if it has none. Read-only on the source. Ask at most the questions below, w
    `appian-spring` before `appian-angular`. A `dotnet-spring` slice that called Appian web APIs waits for the
    `appian-spring` endpoint map. Independent slices can run in parallel sessions.
 5. **Name and confirm.** Slice id: lowercase kebab, for example `storefront-cart`. Create the target path from the
-   profile `output_dir_template`. Propose profile values that the code does not decide (package root, Angular
+   profile `output_dir_template`. Propose profile values that the code does not decide (package root, or for the Libra scaffold `domain`,
+   `service_type` and `include`; Angular
    major, Tailwind versus original styles through `quality.parity`). A person confirms them; record answers and
    open questions in `intake.md`.
 6. **Create state.** `node <conv-workflow>/scripts/conv-state.mjs init .conversion/<slice> --kind <kind> --slice <id>`

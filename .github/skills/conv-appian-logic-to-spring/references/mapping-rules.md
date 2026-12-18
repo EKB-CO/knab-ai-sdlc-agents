@@ -4,6 +4,9 @@ Unit kinds: `entity`, `module` (constants), `client` (integrations), `service` (
 `controller` (web APIs and the task API), `security`. `when` uses `kinds` and `features` (`sail`, `integration`,
 `security`, `validation`).
 
+**Libra scaffold.** If `run.json` `versions.scaffold` is `libra`, the target is Java 8 and Spring Boot 2.2 (javax, no
+records, contract-first); `conv-target-spring-gradle` `references/libra.md` overrides the Java 21 / Boot 3 text below.
+
 **Target.** Java 21, Spring Boot 3.2 or newer, Spring MVC, Spring Data JPA on a PostgreSQL schema created by Flyway
 (`ddl-auto=validate`: never change the schema), Bean Validation, a BPMN engine for process models (decided at the
 gate), Jackson 2, Gradle wrapper, base package from the profile. Records for DTOs, constructor injection, no Lombok,
