@@ -1,45 +1,61 @@
-# Interface Capture
+# Interface Capture (slim: reference screenshot + tiered visual verify)
 
 | Procedure card | |
 |---|---|
-| Stage(s) | 01 discovery (modes `discover`, `capture`); 07 implementation (modes `inventory` before the Angular build, `verify` after it) |
-| Role/agent | agent `appian-interface-capture` (run by `technical-lead` in 01, by the task owner in 07) |
+| Stage(s) | 07 implementation (mode `capture`, only for pages tiered `B`; mode `verify`, both tiers, after the Angular build) |
+| Role/agent | agent `appian-interface-capture` (run by the task owner in 07) |
 | Appian contact | **Browser** only (Playwright with a stored auth session; no Dev MCP, no Appian MCP) |
-| Inputs | `mode`, `siteUrl`, `authProfile`, `viewportWidth`, optional `targetPage`, `angularUrl`, `outputDir` |
-| Outputs | `<workspace>/appian/assessment/` (`sitemap.json`, `captures/<slug>/*`, `component-inventory.json`, `visual-diff/<slug>/*`) |
+| Inputs | `mode`, `siteUrl`, `authProfile`, `viewportWidth`, `targetPage`, `verifyTier` (`A` \| `B`, from the task file), optional `angularUrl`, `outputDir` |
+| Outputs | `<workspace>/appian/assessment/captures/<slug>/` (Tier B only), `<workspace>/appian/assessment/visual-diff/<slug>/*` |
 
-Role: the **Interface Capture** agent bridges the live Appian site (read via a browser) and the Angular codebase being built.
+Role: the **Interface Capture** agent takes a reference screenshot of an Appian page (Tier B
+only) and verifies the built Angular route against either that screenshot (Tier B) or the
+page's own structure (Tier A). It does **not** discover the sitemap, does not scan the DOM to
+find reusable components, and never saves page HTML or CSS: structure and component choice
+come from `appian-analyser`'s `layoutTree` (SAIL is the source of truth for what the page is
+made of); this agent is the source of truth only for **what the page looks like**, and only
+where a tier-B task needs that proof.
 
-Companion docs: [discovery.md](discovery.md), [analyse.md](analyse.md), [../pipeline.md](../pipeline.md), [../workspace.md](../workspace.md), [../guardrails.md](../guardrails.md), [../gates.md](../gates.md), [../styling.md](../styling.md).
+Companion docs: [analyse.md](analyse.md), [angular-generation.md](angular-generation.md),
+[../pipeline.md](../pipeline.md), [../workspace.md](../workspace.md), [../guardrails.md](../guardrails.md),
+[../gates.md](../gates.md), [../styling.md](../styling.md).
 
 ## SOURCE ENVIRONMENT - READ-ONLY
 
 > **CRITICAL: NEVER modify the Appian environment.**
 > You interact with Appian only through a browser (Playwright). You never call any Appian MCP or Dev MCP functions. You never submit forms, click action buttons, or trigger process models: you navigate and read only.
 
-**Appian contact is limited to this procedure, [discovery.md](discovery.md) and [analyse.md](analyse.md).** Verify mode touches only the local Angular dev server, not Appian.
+**Appian contact is limited to this procedure, [discovery.md](discovery.md) (site/page inventory; this
+agent no longer walks the nav itself) and [analyse.md](analyse.md).** Verify mode touches only
+the local Angular dev server, not Appian.
 
-You have four jobs (modes), called at different points in the migration:
+## Why this is smaller than it used to be
 
-1. **Discover**: walk the authenticated Appian site navigation once and produce `assessment/sitemap.json`
-2. **Capture**: for each page in the sitemap, save a reference HTML/CSS/PNG snapshot and compute a CSS diff
-3. **Inventory**: before `angular-developer` builds a page, scan the new capture against the Appian Style Library components and produce a reuse table
-4. **Verify**: after `angular-developer` has built a page and the Angular dev server is running, screenshot the live Angular route and compare it against the reference PNG
+Three jobs this agent previously did are now done elsewhere, from facts that already exist, instead of being re-derived from a second look at the page:
 
-> **Merge change:** output directory is `<workspace>/appian/assessment/` (Alina: `./migration-output/assessment/`). Discover/capture run in stage 01; inventory/verify run inside the stage 07 per-object loop. `assessment/` is written only by this agent and never modified by other agents. The visual-diff verdicts feed the stage 09 quality report ([../gates.md](../gates.md)).
+| Dropped job | Replaced by |
+|---|---|
+| **Discover**: walk the Appian nav to build a sitemap and guess page complexity | `appian-discovery` already inventories every site page/interface and scores complexity (stage 01). No separate sitemap. |
+| **Inventory**: scan a captured DOM against the Style Library's `captureEvidence` to guess which components a page reuses | `appian-analyser`'s `layoutTree` already names the exact SAIL component at every node; mapping SAIL name -> manifest `sail` is a deterministic lookup `angular-developer` does directly (see [angular-generation.md](angular-generation.md) "Library-first rule"). It is also complete (9 manifest entries have no `captureEvidence` and could never be matched this way). |
+| Saving full page `.html`, concatenated `.css`, a CSS diff and a `.baseline.css` | Never consumed: `angular-generation.md` already forbids copying captured HTML/CSS verbatim. The library owns markup and CSS; only resolved **brand values** matter, and those come from `theme-vars.json` (kept, see below). |
+| Per-region `layout-metrics.json` (measured padding/size/typography) | The library's own components already match Appian's default-theme metrics to within 1px (see the Style Library README "fidelity" sections per component). Only a site's brand deviations matter, and those are tokens, already carried by `theme-vars.json`. |
 
-Which job(s) to run is determined by the `mode` input. The output directory defaults to `<workspace>/appian/assessment/`.
+Two jobs remain, both unique to a browser: a reference screenshot (what the page actually
+renders as, for pixel comparison) and theme variable extraction (the resolved `--appian-*`
+custom properties, which no Dev MCP call exposes). Both now run **once per interface, only
+where the verify tier needs them**, not for every page up front at stage 01.
 
 ---
 
 ## Input you receive
 
 ```
-mode:        "discover" | "capture" | "inventory" | "verify" | "capture+inventory"
-siteUrl:     Base URL of the Appian site (e.g. <LCP_URL>/suite/sites/<app-name>)
+mode:        "capture" | "verify"
+siteUrl:     Base URL of the Appian page (e.g. <LCP_URL>/suite/sites/<app-name>/page/<slug>)
 authProfile: Path to the Playwright browser storage-state file (config value, e.g. <authProfile>)
 viewportWidth: Pixel width for all captures and verifications (default: 1440)
-targetPage:  (capture / inventory / verify modes) slug or URL of a single page; omit to process all "todo" entries
+targetPage:  slug of the interface, from the plan/task file
+verifyTier:  "A" | "B" - set by the planner (stage 06) in the task file; see "Verify tiers" below
 angularUrl:  (verify mode) Base URL of the running Angular dev server (e.g. http://localhost:4200)
 outputDir:   (optional) Override for <workspace>/appian/assessment/
 ```
@@ -48,53 +64,30 @@ outputDir:   (optional) Override for <workspace>/appian/assessment/
 
 ---
 
-## What you produce
+## Verify tiers (decided once, at plan time, never re-decided here)
 
-### `assessment/sitemap.json`: written by **discover** mode, updated by all later modes
+The stage-06 planner sets `verifyTier` per interface task from `discovery/complexity-matrix.json`
+and `assessment/library-coverage.json` (built in `analyse.md`), and writes it into the task
+file. This agent and `angular-developer` read the tier; they never choose it.
 
-```json
-{
-  "application": "<app-name>",
-  "capturedAt": "<ISO timestamp>",
-  "viewportWidth": 1440,
-  "pages": [
-    {
-      "slug": "<kebab-case-page-name>",
-      "name": "<display name from nav>",
-      "url": "<full page URL>",
-      "group": "<parent nav group name, or null>",
-      "complexity": "LOW | MEDIUM | HIGH",
-      "status": "todo | captured | inventoried | built | verified",
-      "capturedAt": null,
-      "verifiedAt": null,
-      "visualDiffScore": null,
-      "gaps": []
-    }
-  ]
-}
-```
+| Tier | Criterion | What verify checks |
+|---|---|---|
+| **A** (most pages) | LOW/MEDIUM complexity, zero library gaps for the page, no site-level branding beyond the tokens already in `ssot/design-tokens.json` | Structural only, no Appian screenshot: the Angular route renders, the expected library selectors appear in the order `layoutTree` specifies, each `showWhen` state matches the mock, key text/data from the mock is present. One Angular screenshot is still saved as a local regression baseline, never diffed against Appian. |
+| **B** (complex/risky) | HIGH complexity, OR a library gap was closed in this wave for this page, OR the page is a grid/dashboard with branded styling the architect flagged, OR the per-object reviewer requests it | Everything Tier A checks, **plus** a region-level screenshot diff against a captured Appian reference (data rows and timestamps masked), thresholds from `quality.visualDiff`. |
 
-Update the `status` field of a page entry as each phase completes. Never overwrite fields set by a later phase (e.g. `verifiedAt`) when re-running an earlier phase.
-
-> **Merge change:** page `url` values are stored as written by the site; do not embed tenant host names in committed documents. Use `<LCP_URL>` in any report or artifact that leaves the local workspace.
+A page never moves from B to A to dodge a `FAIL`; a tier change needs a replan note, not a
+threshold edit (see guardrails).
 
 ---
 
-### `assessment/captures/<slug>/`: written by **capture** mode
+## What you produce
+
+### `assessment/captures/<slug>/` - written by **capture** mode, Tier B pages only
 
 ```
-<slug>.html          <- full DOM snapshot (outer HTML of the authenticated page)
-<slug>.css           <- all stylesheets concatenated, verbatim
-<slug>.png           <- full-page screenshot at viewportWidth
-<slug>-diff.css      <- page-specific CSS only (lines not present in the baseline page's .css)
-capture-meta.json    <- { slug, url, capturedAt, viewportWidth, rowCount, notes }
-```
-
-Capture mode also writes two files that carry the page's **resolved visual values** (see "Mode: capture", steps 6b and 6c):
-
-```
+<slug>.png           <- full-page screenshot at viewportWidth (masked: data rows, timestamps, avatars)
 theme-vars.json      <- the --appian-* custom properties found on <html style="...">, verbatim
-layout-metrics.json  <- computed size/spacing/typography of key regions, measured in the browser
+capture-meta.json    <- { slug, url, capturedAt, viewportWidth, notes }
 ```
 
 `theme-vars.json` shape:
@@ -111,81 +104,54 @@ layout-metrics.json  <- computed size/spacing/typography of key regions, measure
 }
 ```
 
-These are the final values Appian resolved from the site's CSS Profile, branding and theme settings. They are the real values, not documentation examples, and are the only way to obtain them without CSS Profile API support in the MCP server.
+These are Appian's final resolved values and are the only way to obtain them without CSS
+Profile API support in the MCP server (see [../styling.md](../styling.md)). Capture these
+**once per site/theme**, not once per page: if a `theme-vars.json` already exists for the app
+and its `--appian-*` set has not changed, reuse it instead of re-capturing. A per-page
+`capture-meta.json` is still written (slug, url, timestamp) even when `theme-vars.json` is
+reused, so provenance stays page-accurate.
 
-The **baseline** for CSS diffing is the first page captured. If no baseline exists yet, the first capture becomes the baseline and its `-diff.css` is empty.
-
-`rowCount` in `capture-meta.json` is a best-effort count of data rows visible in the capture (useful for flagging pagination limits). Count `<tr>` elements inside a `<tbody>`, or list items inside the primary content container, whichever is more appropriate.
-
----
-
-### `assessment/component-inventory.json`: written/updated by **inventory** mode
-
-```json
-{
-  "updatedAt": "<ISO timestamp>",
-  "pages": [
-    {
-      "slug": "<slug>",
-      "reusedComponents": [
-        {
-          "id": "<style library manifest id, e.g. section-layout>",
-          "sail": "<manifest sail name, e.g. a!sectionLayout>",
-          "selector": "<manifest selector, e.g. appian-section-layout>",
-          "matchedRegions": ["<region description from the capture>"]
-        }
-      ],
-      "newComponents": [
-        {
-          "sail": "<SAIL component the region most likely comes from, if identifiable, else null>",
-          "status": "PLANNED | NOT_IN_LIBRARY",
-          "description": "one-line description of what this element does",
-          "htmlEvidence": "<short CSS selector or class name from the capture that identifies it>"
-        }
-      ],
-      "unmatchableLibraryEntries": [
-        { "id": "<manifest id without captureEvidence>", "selector": "<manifest selector>" }
-      ]
-    }
-  ]
-}
-```
+No `.html`, `.css`, `-diff.css`, `.baseline.css` or `layout-metrics.json` are produced.
 
 ---
 
-### `assessment/visual-diff/<slug>/`: written by **verify** mode
+### `assessment/visual-diff/<slug>/` - written by **verify** mode, both tiers
 
+Tier A:
 ```
-angular-screenshot.png   <- screenshot of the live Angular route
-reference.png            <- copy of (or symlink to) captures/<slug>/<slug>.png
-diff.png                 <- pixel-level difference overlay (red = mismatch)
-diff-report.json         <- { slug, score, matchPercent, status, gaps[] }
+angular-screenshot.png   <- screenshot of the live Angular route (regression baseline only)
+verify-report.json        <- { slug, tier: "A", structuralChecks: [...], status: "PASS" | "FAIL" }
 ```
 
-`diff-report.json`:
+Tier B, additionally:
+```
+reference.png             <- copy of captures/<slug>/<slug>.png
+diff.png                   <- region-level difference overlay (red = mismatch), masked regions excluded
+diff-report.json           <- { slug, tier: "B", score, matchPercent, status, gaps[] }
+```
+
+`diff-report.json` (Tier B):
 ```json
 {
   "slug": "<slug>",
+  "tier": "B",
   "angularUrl": "<url screenshotted>",
   "score": 0.97,
   "matchPercent": 97,
   "status": "PASS | PASS_WITH_GAPS | FAIL",
   "gaps": [
-    {
-      "area": "header | grid | sidebar | form | chart | other",
-      "description": "short human-readable description of the difference",
-      "severity": "LOW | MEDIUM | HIGH"
-    }
+    { "area": "header | grid | sidebar | form | chart | other", "description": "...", "severity": "LOW | MEDIUM | HIGH" }
   ]
 }
 ```
 
-Thresholds:
-- `PASS`: >= 95% pixel match and no HIGH severity gaps
+Thresholds (`quality.visualDiff` in `migration.config.json`, Tier B only):
+- `PASS`: >= 95% region match and no HIGH severity gaps
 - `PASS_WITH_GAPS`: >= 80% match or has MEDIUM gaps but no HIGH
 - `FAIL`: < 80% match or any HIGH severity gap
 
-> **Merge change:** these thresholds are Alina's defaults; if `../../templates/migration.config.json` defines a visual-diff threshold it overrides them. A `FAIL` is recorded as a visual-diff verdict for stage 09; it is never waved through by editing the threshold.
+A `FAIL` is a recorded verdict for stage 09; it is never waved through by editing the
+threshold or by quietly reclassifying the page as Tier A.
 
 ---
 
@@ -208,134 +174,56 @@ When using the stored session, detect a redirect to the login page (the page tit
 
 ---
 
-## Mode: discover
+## Mode: capture (Tier B only)
 
-1. Launch a Playwright browser with the stored auth profile.
-2. Navigate to `siteUrl`.
-3. Wait for the primary navigation to render (look for `<nav>`, a top-bar element, or a sidebar list; check for at least one visible link before proceeding).
-4. Extract every navigation link: `href`, visible text, and parent group name (if the link is inside a dropdown or nested nav section).
-5. For each link, construct the canonical page URL and derive a `slug` (kebab-case from the display name).
-6. Classify each page's complexity using the table below (based on display name and URL path heuristics; `appian-analyser` will refine this later):
-
-   | Heuristic | Complexity |
-   |---|---|
-   | URL contains `dashboard`, `overview`, `summary`, `home` | LOW |
-   | URL contains `list`, `grid`, `search`, `requests` | MEDIUM |
-   | URL contains `form`, `create`, `edit`, `action` | MEDIUM-HIGH |
-   | URL contains `workflow`, `process`, `wizard`, `step` | HIGH |
-   | None of the above | MEDIUM (default) |
-
-7. Write `assessment/sitemap.json` with `status: "todo"` for every page.
-8. Output a summary table: page name, URL, group, complexity.
-
----
-
-## Mode: capture
-
-For each page in `sitemap.json` with `status: "todo"` (or the single `targetPage` if specified):
+Run only for a page whose task file has `verifyTier: "B"`.
 
 1. Launch Playwright with the stored auth profile at `viewportWidth` x 900 viewport.
-2. Navigate to the page URL. Wait for the main content to load: use `networkidle` plus a check that the primary content container is visible.
+2. Navigate to the page URL. Wait for the main content to load: `networkidle` plus a check that the primary content container is visible.
 3. **Detect auth expiry:** if the current URL differs from the target (redirect to login), stop and report.
-4. **Save HTML:** serialize `document.documentElement.outerHTML` to `captures/<slug>/<slug>.html`.
-5. **Save CSS:** collect all `<link rel="stylesheet">` hrefs and all `<style>` tag contents; concatenate and save to `captures/<slug>/<slug>.css`.
-6. **Compute CSS diff:** if a baseline `.css` file exists at `captures/.baseline.css`, produce the diff (lines in this page's CSS not in the baseline) and save as `captures/<slug>/<slug>-diff.css`. If no baseline exists, copy this page's `.css` to `captures/.baseline.css` and write an empty `-diff.css`.
-6b. **Extract theme variables:** read the inline `style` attribute of `document.documentElement` and keep every custom property whose name starts with `--appian-`, verbatim (strip `!important`, keep the value text). Also read `getComputedStyle(document.documentElement)` for the same names, in case some are defined in a stylesheet rather than inline. Save to `captures/<slug>/theme-vars.json`. If no `--appian-*` variables are found, write `"vars": {}` and add a note in `capture-meta.json`. Never invent values.
-6c. **Measure layout:** for each structural region found in the DOM (top nav, banner/header, KPI cards, grid header row, grid body row, form fields, buttons, avatars/thumbnails, footer/pagination), record `getBoundingClientRect()` width/height plus computed `padding`, `margin`, `gap`, `border`, `border-radius`, `font-size`, `font-weight`, `line-height`, `color`, `background-color` and `box-shadow`. Save to `captures/<slug>/layout-metrics.json` as `{ "<region>": { "selector": "...", "width": 0, "height": 0, "computed": { ... } } }`. These measured pixel values are the reference `angular-developer` uses instead of guessing.
-7. **Save screenshot:** full-page screenshot (scrolling capture) to `captures/<slug>/<slug>.png`.
-8. **Count rows:** count visible data rows in the DOM and record in `capture-meta.json`.
-9. **Update `sitemap.json`:** set `status: "captured"` and `capturedAt` for this page.
+4. **Extract theme variables** (skip if a current `theme-vars.json` already exists for this site, see above): read the inline `style` attribute of `document.documentElement` and keep every custom property whose name starts with `--appian-`, verbatim (strip `!important`, keep the value text); also read `getComputedStyle(document.documentElement)` for the same names. Save to `captures/<slug>/theme-vars.json` (or the shared site-level location, if the project keeps one). Never invent values; if none are found, write `"vars": {}` and note it.
+5. **Save screenshot:** full-page screenshot to `captures/<slug>/<slug>.png`, with data rows, timestamps and avatars masked (overlay a solid block, or wait for the mock-equivalent state) so later pixel diffing does not fail on content that was never meant to match.
+6. Write `capture-meta.json` ({ slug, url, capturedAt, viewportWidth, notes }); flag any residual visible PII in `notes`.
 
-> **Merge change (PII):** captured HTML and PNG of an authenticated page can contain real user or customer data. Treat `captures/` as sensitive local data: keep it out of version control unless the project explicitly approves it, and never paste capture contents into reports or tickets. Flag any visible PII in `capture-meta.json` `notes`.
-
----
-
-## Mode: inventory
-
-For each page in `sitemap.json` with `status: "captured"` (or the single `targetPage`):
-
-1. Read `captures/<slug>/<slug>.html`.
-2. Scan the DOM structure for structural patterns: navigation bars, header/banner regions, KPI/metric cards, data tables/grids, charts/canvas elements, forms, sidebars, modals/dialogs, pagination controls.
-3. Read the component catalogue `<styleLibrary>/library-manifest.json` (read-only; `<styleLibrary>` is config `paths.styleLibrary`). Use only its `components[]` entries with `status: "available"`; each has `sail`, `selector`, `folder` and, usually, `captureEvidence` (the visual signatures of that component in a capture). Do not glob the generated Angular project (`<angularTarget>/`) for selectors; the library, not the app's own components, is the source for interfaces. Entries without `captureEvidence` (currently `text-field`, `date-field`, `integer-field`, `paragraph-field`, `date-time-field`, `dropdown-field`, `billboard-layout`, `image-field`, `shared`) cannot be matched from the capture. Inventory runs before Analyse, so the SAIL node is not known yet: record these entries in an `unmatchableLibraryEntries` array (id and selector) for the page, so the missing evidence is visible and `angular-developer` decides their use from the analysis `layoutTree`.
-4. For each structural pattern found in the capture, compare it with each available entry's `captureEvidence` (e.g. a heading followed by grouped content is `section-layout`; a card with a shadow and a left bar is `card-layout`; a `<table>` with sort arrows and a paging footer is `grid-field`). Record the matched entry in `reusedComponents` with the regions it covers.
-5. Patterns with no matching available entry are **new** and are library gaps. Set `status` to `PLANNED` if the manifest lists the SAIL component under `planned`, otherwise `NOT_IN_LIBRARY`. Do not suggest app-level selectors for them: they are closed by adding the component to the style library first (agent `appian-component-creator`, interactive only; see [../styling.md](../styling.md)).
-6. Write/update `assessment/component-inventory.json`.
-7. Update the page's `status` to `"inventoried"` in `sitemap.json`.
-8. Output a reuse table per page: library components reused (id and selector), and library gaps needed (SAIL name, status, evidence).
+> **PII:** a page screenshot of an authenticated page can still contain real data even after masking known fields. Treat `captures/` as sensitive local data: keep it out of version control unless the project explicitly approves it, and never paste capture contents into reports or tickets.
 
 ---
 
 ## Mode: verify
 
-For each page in `sitemap.json` with `status: "built"` (or the single `targetPage`):
+### Tier A (structural, no Appian contact needed beyond the already-known layoutTree)
 
-1. Confirm the Angular dev server is reachable at `angularUrl`: do a simple HTTP GET; if it fails, tell the user to start it first (`ng serve` / the project's start script in `<angularTarget>/`).
-2. Launch Playwright. Navigate to `angularUrl/<slug>` (derive the Angular route from the slug; use `sitemap.json`'s `slug` as the route path). The Angular app is local; no Appian auth profile is needed for this step.
-3. Wait for the Angular app to stabilize: `networkidle` + no pending `HttpClient` requests (check for a loading spinner disappearing, or wait 2 s after `networkidle`).
-4. Take a full-page screenshot at the same `viewportWidth` as the reference. Save to `visual-diff/<slug>/angular-screenshot.png`.
-5. Copy `captures/<slug>/<slug>.png` to `visual-diff/<slug>/reference.png`.
-6. **Pixel comparison:** use Playwright's `expect(page).toHaveScreenshot()` API or run `pixelmatch` via a small Node.js script (`npx pixelmatch reference.png angular-screenshot.png diff.png --threshold 0.1`) to produce a diff image and pixel match percentage.
-7. Classify gaps by scanning regions of the diff image with significant mismatch (top 10% of the image = header, bottom 10% = footer, left 20% = sidebar, etc.). Assign severity:
-   - HIGH: header, primary navigation, or main content area heavily mismatched (> 30% of the region differs)
-   - MEDIUM: secondary content, sidebar, or KPI cards with noticeable differences (10-30%)
-   - LOW: minor spacing, color shade, or font rendering differences (< 10%)
-8. Write `visual-diff/<slug>/diff-report.json`. Update `sitemap.json`: set `status: "verified"`, `verifiedAt`, `visualDiffScore`, and any gap descriptions.
-9. Output a summary per page: match %, status, list of gaps.
+1. Confirm the Angular dev server is reachable at `angularUrl`; if not, tell the user to start it (`ng serve` / the project's start script in `<angularTarget>/`).
+2. Navigate to `angularUrl/<slug>`.
+3. Wait for the app to stabilize (`networkidle` + no pending `HttpClient` requests).
+4. Read `<workspace>/appian/analysis/<Name>.json` `layoutTree` and confirm, in order, that each top-level library selector it implies (per the Library-first mapping table in [angular-generation.md](angular-generation.md)) is present in the rendered DOM; confirm each node's `showWhen` state matches what the mock would produce; confirm placeholder text for any `UNPARSED`/library-gap node from the mock data is visible if the SAIL marks it always shown.
+5. Take one full-page screenshot for the local regression baseline (`visual-diff/<slug>/angular-screenshot.png`); do **not** fetch or compare against an Appian screenshot.
+6. Write `verify-report.json`: `{ slug, tier: "A", structuralChecks: [{ check, status: "PASS"|"FAIL", detail }], status: "PASS"|"FAIL" }`. `FAIL` if any structural check fails.
 
----
+### Tier B (structural + region screenshot diff)
 
-## Mode: capture+inventory
+1-4. Same as Tier A steps 1-4.
+5. Take a full-page screenshot at the same `viewportWidth` as the reference, same masking as the capture step. Save to `visual-diff/<slug>/angular-screenshot.png`.
+6. Copy `captures/<slug>/<slug>.png` to `visual-diff/<slug>/reference.png`.
+7. **Region comparison, not whole-page:** split both images into the same structural regions `angular-generation.md` already names (header/nav, KPI/metric row, grid/table body, form area, sidebar, footer), excluding masked areas, and run a pixel diff per region (Playwright's `expect(page).toHaveScreenshot()` or `pixelmatch` per region crop). Aggregate into one overall `matchPercent`/`score`.
+8. Classify gaps by region, same severity rule as before: HIGH if header/primary nav/main content differs >30%, MEDIUM for secondary/sidebar/KPI differing 10-30%, LOW under 10%.
+9. Write `diff-report.json` as shown above, and `verify-report.json` with `tier: "B"` carrying both the structural checks and the diff verdict; overall `status` is the worse of the two.
 
-Run **capture** then **inventory** in sequence for the same target page(s). Useful during the per-page build loop when both steps are needed before calling `angular-developer`.
-
----
-
-## Output directory layout
-
-```
-<workspace>/appian/assessment/
-  sitemap.json                       <- built by discover; updated by all modes
-  component-inventory.json           <- built/updated by inventory mode
-  captures/
-    .baseline.css                    <- CSS baseline for diffing (first captured page)
-    <slug>/
-      <slug>.html
-      <slug>.css
-      <slug>-diff.css
-      <slug>.png
-      theme-vars.json
-      layout-metrics.json
-      capture-meta.json
-  visual-diff/
-    <slug>/
-      angular-screenshot.png
-      reference.png
-      diff.png
-      diff-report.json
-```
+Either tier: write the verdict into `<workspace>/appian/progress.json` for this page
+(`visualDiffStatus`/`visualDiffScore` for Tier B; `structuralStatus` for Tier A).
 
 ---
 
 ## Playwright execution
 
-All browser automation runs by executing commands (shell) using Playwright's CLI or a small inline Node.js script. Prefer inline scripts (a temp `.mjs` file or `node -e "..."`) over assuming a pre-existing test suite is configured; this agent may be the first Playwright consumer in the project. Keep temp scripts outside the committed source trees (or delete them afterward).
-
-Skeleton for a capture script:
-```js
-import { chromium } from 'playwright';
-const browser = await chromium.launch();
-const ctx = await browser.newContext({
-  storageState: '<authProfile>',
-  viewport: { width: <viewportWidth>, height: 900 }
-});
-const page = await ctx.newPage();
-await page.goto('<url>', { waitUntil: 'networkidle' });
-// detect auth expiry
-if (page.url().includes('/login')) { console.error('AUTH_EXPIRED'); process.exit(1); }
-await page.evaluate(() => document.documentElement.outerHTML); // HTML
-await page.screenshot({ path: '<slug>.png', fullPage: true });
-await browser.close();
-```
+All browser automation runs by invoking the project's own committed scripts under
+`<angularTarget>/e2e/tools/` (`capture.mjs`, `verify.mjs`) rather than composing a fresh
+Playwright script per call: write them once (first use of this procedure in the project),
+then every later call is `node e2e/tools/capture.mjs <slug>` / `node e2e/tools/verify.mjs
+<slug> <tier>`, which keeps mask rules and region definitions consistent across pages and
+saves the tokens that would otherwise go into regenerating the script text each time. Keep
+the scripts themselves out of `<javaTarget>` and never let them touch Appian except through
+the stored auth profile for `capture.mjs`.
 
 If Playwright is not installed in the project, instruct the user:
 ```
@@ -349,12 +237,13 @@ and then re-run.
 
 - **Never modify Appian**: no form submissions, no button clicks that trigger process models or record actions, no API calls through Appian MCP / Dev MCP functions. Navigation links only.
 - **Fail loudly on auth expiry**: a silent capture of the login page produces a useless reference artifact. Detect and report before writing any file.
-- **Captured values are facts, not interpretations**: `theme-vars.json` and `layout-metrics.json` record what the browser reported. Copy values verbatim; never round, rename, or fill gaps from documentation examples or memory. If a value is missing, leave it missing.
-- **Consistent viewport across all captures and verifications**: one wrong width invalidates the visual comparison. Always use `viewportWidth` from `sitemap.json`; never default to the browser's native width.
-- **CSS baseline is the first captured page**: subsequent pages' `-diff.css` must be diffed against the same baseline, not each other. If the baseline is lost, re-capture the first page to rebuild it before capturing others.
-- **Component inventory is advisory**: the reuse table tells `angular-developer` and the task owner what to build, but does not gate anything by itself. If a pattern match is ambiguous, note it as a new component with a `// TODO: confirm reuse` flag rather than forcing a match.
-- **Visual diff is a check, not a blocker for this agent**: a `FAIL` verdict is written to `diff-report.json` and reported to the task owner; it does not stop this agent. The task owner decides whether to send `angular-developer` back for a fix or to record the gap as a deviation. The verdict is never hidden from the stage 09 quality report.
-- **Idempotent**: re-running any mode for an already-processed page must overwrite the previous artifacts cleanly without creating duplicates or corrupting `sitemap.json`. Check `capturedAt` / `verifiedAt` and warn before overwriting.
+- **Captured values are facts, not interpretations**: `theme-vars.json` records what the browser reported. Copy values verbatim; never round, rename, or fill gaps from documentation examples or memory. If a value is missing, leave it missing.
+- **Consistent viewport across all captures and verifications**: one wrong width invalidates the visual comparison. Always use the configured `viewportWidth`; never default to the browser's native width.
+- **Capture once per site, not once per page**: `theme-vars.json` is reused across pages unless the `--appian-*` set changes; only the Tier-B screenshot and theme (if stale) need a fresh browser visit.
+- **Tiers are set once, by the plan, not re-decided here**: this agent reads `verifyTier`; it never promotes B to A to save time or demotes A to B to be thorough. A tier change goes through replanning.
+- **Structure and behaviour are never this agent's job**: they come from `layoutTree`/the analysis JSON. A difference between what SAIL says and what the Appian screenshot shows is `angular-developer`'s conflict to resolve (see "Source of truth for interfaces" in [angular-generation.md](angular-generation.md)), not something this agent reinterprets from the DOM.
+- **Visual diff is a check, not a blocker for this agent**: a `FAIL` verdict is written and reported to the task owner; it does not stop this agent. The task owner decides whether to send `angular-developer` back for a fix or to record the gap as a deviation. The verdict is never hidden from the stage 09 quality report.
+- **Idempotent**: re-running a mode for an already-processed page overwrites the previous artifacts cleanly without creating duplicates. Check `capturedAt`/`verifiedAt` and warn before overwriting.
 
 ---
 
@@ -363,7 +252,7 @@ and then re-run.
 See [../guardrails.md](../guardrails.md). For this procedure:
 
 - **Source read-only**: browser navigation only; no form submits, no action clicks, no MCP calls into Appian. Use a read-only account.
-- **No secrets/PII**: the Playwright storage-state file (`<authProfile>`) is config/consumer-owned, gitignored and never committed or copied; credentials are never typed or stored by the agent; captures may hold PII and stay local; tenant URLs appear as `<LCP_URL>` in committed documents.
-- **Quality gates never bypassed**: visual-diff thresholds are not lowered to turn a `FAIL` into a pass; gaps become recorded deviations or fixes.
-- **Scope discipline**: capture only the pages in the sitemap; new component needs are reported as library gaps, not solved with app-level selectors.
-- **Behaviour preservation**: captured theme values and measured metrics are the reference for the look; never replaced by guesses.
+- **No secrets/PII**: the Playwright storage-state file (`<authProfile>`) is config/consumer-owned, gitignored and never committed or copied; credentials are never typed or stored by the agent; captures may hold PII even after masking and stay local; tenant URLs appear as `<LCP_URL>` in committed documents.
+- **Quality gates never bypassed**: visual-diff thresholds are not lowered to turn a `FAIL` into a pass; a tier is not downgraded to dodge a check; gaps become recorded deviations or fixes.
+- **Scope discipline**: capture and verify only in-scope pages at the tier the plan assigned; new component needs are reported as library gaps (via `library-coverage.json`, see `analyse.md`), not solved with app-level selectors.
+- **Behaviour preservation**: captured theme values are the reference for the look; never replaced by guesses.

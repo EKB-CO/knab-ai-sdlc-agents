@@ -12,7 +12,7 @@ Applies to stages 04, 05, 07, 08, 09 and 10. Values come from `migration.config.
 | CRAP | per-method CRAP <= `quality.crap.threshold` (8.0) using the approved Gradle-compatible measurement | per-function CRAP <= same threshold using the approved Angular-compatible measurement |
 | Format | Spotless with google-java-format, check clean | Prettier + ESLint clean |
 | E2E | Gradle integration tests (`*IT`, Testcontainers where the strategy says so) | Playwright against the running stack (mock first, real service after the swap) |
-| Visual | - | `diff-report.json` verdict PASS, or PASS_WITH_GAPS with gaps recorded as deviations (thresholds `quality.visualDiff`) |
+| Visual | - | `verify-report.json`/`diff-report.json` verdict PASS, or PASS_WITH_GAPS with gaps recorded as deviations, at the interface's assigned tier (Tier A: structural only; Tier B: structural + region screenshot diff, thresholds `quality.visualDiff`) |
 | Security | no open CRITICAL/HIGH review finding | same |
 
 - The Java build tool is **Gradle** through the committed Wrapper. Never introduce Maven.

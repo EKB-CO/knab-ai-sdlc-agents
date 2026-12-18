@@ -8,6 +8,7 @@ parallel: false
 depends_on: []
 traces: [F-001, C-001]
 objects: []
+verifyTier: null  # Interface tasks only: "A" | "B" (see interface-capture.md "Verify tiers"); omit/null for non-interface tasks
 ---
 
 # T-001: Short imperative title
@@ -33,7 +34,7 @@ Constraints from architecture/ADRs; anything the executor must not decide alone.
 - [ ] Formatter check passes (Java and Angular, as touched)
 - [ ] Build and all tests pass (`./gradlew check`; `ng test`; Playwright where in scope)
 - [ ] Coverage and CRAP on touched code meet the project gates
-- [ ] Visual verdict PASS or PASS_WITH_GAPS recorded (interfaces only)
+- [ ] Visual verdict PASS or PASS_WITH_GAPS recorded at the assigned `verifyTier` (interfaces only)
 - [ ] `progress.json` and the task log updated
 
 ## Execution log

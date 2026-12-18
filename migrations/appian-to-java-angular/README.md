@@ -14,13 +14,13 @@ Procedures, contracts, templates and guardrails are inside it.
 | Stage | Owner role / agent | Output | Gate |
 |---|---|---|---|
 | 00 Intake | `technical-lead` | access, target stack, decisions in `migration.config.json` | **approval** |
-| 01 Discovery | `appian-discovery`, `appian-interface-capture` | inventory, object graph, scope candidates (unreferenced/dead objects proposed for exclusion), complexity, design decisions, captures | |
+| 01 Discovery | `appian-discovery` | inventory, object graph, scope candidates (unreferenced/dead objects proposed for exclusion), complexity, design decisions | |
 | 02 Inventory | `business-analyst` | features F-### traced to Appian objects; scope decisions (IN_SCOPE / EXCLUDED) | |
 | 03 Requirements | `business-analyst` (optional) | requirements with acceptance criteria | |
 | 04 Architecture | `solutions-architect` | mapping of Appian constructs onto the signed-off target architecture, gap decisions/ADRs, traceability, validation | **approval** |
 | 05 Test strategy | `qa-engineer` | pyramid, gates, equivalence method per feature | |
 | 06 Plan | `technical-lead` + `appian-migration-reviewer` | waves, task files T-###, independent validation | **approval** |
-| 07 Implementation | owner per task: `appian-analyser`, `qa-engineer`, `angular-developer`, `java-developer`, `devops-engineer` | per object: baseline, analysis, contract, RED, GREEN + visual, Java, integrate, review | |
+| 07 Implementation | owner per task: `appian-analyser`, `appian-interface-capture` (Tier B pages only, + verify), `qa-engineer`, `angular-developer`, `java-developer`, `devops-engineer` | per object: baseline, analysis (incl. library coverage), contract, RED, GREEN + tiered visual verify, Java, integrate, review | |
 | 08 Format | `software-developer` (`java-developer`, `angular-developer`) | Spotless / Prettier+ESLint clean | |
 | 09 Quality | `qa-engineer` | coverage >= 90%, CRAP <= 8, E2E, visual, security | |
 | 10 Handover | `technical-lead` | SSOT, parity report, runbook, deviations register | |
@@ -64,6 +64,9 @@ A stage's `result.json` and `<workspace>/appian/progress.json` show position; no
 
 ## Target architecture
 Provide the signed-off target architecture at intake (`architecture.reference` in `migration.config.json`). Stage 04 then maps what was found in Appian onto it and lists gaps; it does not redesign. Code generation, tests and review are based on that architecture and mapping. Without a reference the pipeline falls back to a full design that a human must approve.
+
+## Interfaces
+Interface pages are built from the **Appian Style Library** (`paths.styleLibrary`), never Material or hand-written substitutes. Structure and behaviour come from the Appian object's own SAIL (`layoutTree`, parsed by `appian-analyser`); a deterministic name match against the library manifest - also computed once by `appian-analyser`, into `assessment/library-coverage.json` - decides which library component each node uses, not a browser scan of a captured page. Look is the library's own default-theme rendering plus brand tokens; a page's own pixels are captured only for interfaces the plan marks **Tier B** (complex, a library gap, or custom branding) and only once, for a region-level screenshot check. Most pages are **Tier A**: visual verification there is structural (the right library components, in the right order, in the right `showWhen` states) with no Appian browser contact at all. This keeps `appian-interface-capture` out of stage 01 and out of most of stage 07, and avoids capturing, inventorying and diffing the same page twice. See `references/procedures/interface-capture.md` ("Verify tiers") for the full rule.
 
 ## Guardrails in one paragraph
 Appian is read-only evidence; behaviour is preserved (quirks reproduced and listed, differences are

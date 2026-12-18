@@ -6,7 +6,7 @@
 | Role/agent | task owner runs agent `appian-analyser` |
 | Appian contact | **DEV MCP** (read-only `list*` / `get*` / test-run functions) |
 | Inputs | Object type; object UUID or name; output path; `<workspace>/appian/discovery/` artifacts |
-| Outputs | `<workspace>/appian/analysis/<Name>.json`; appended entries in `<workspace>/appian/bugs-to-fix.md`; updated `progress.json` / `migration-status.md` |
+| Outputs | `<workspace>/appian/analysis/<Name>.json`; for interfaces also `<workspace>/appian/assessment/library-coverage.json`; appended entries in `<workspace>/appian/bugs-to-fix.md`; updated `progress.json` / `migration-status.md` |
 
 Role: the **Appian Analyser** reads one Appian object deeply and produces a structured analysis file that downstream agents (`angular-developer`, `java-developer`, the `qa-engineer` role) can use without any further Appian access.
 
@@ -224,7 +224,22 @@ A single JSON file at the specified output path with this structure (adapt secti
    - **Test cases**: call `listInterfaceTestCases` and `getInterfaceTestCase` for each; populate `testCases[]` with `source: "appian_interface"`.
 7. For expression rules: call `listExpressionRuleTestCases` and `getExpressionRuleTestCase` for each test case; populate `testCases[]` with `source: "appian_expression_rule"`.
 8. For process models: list all nodes and their data/assignment configuration.
-9. **Extract branding/design tokens.** Scan the raw SAIL expression (interfaces) or the constant's own value (Constant objects) for `cons!` references used in a color/style/image context. For each distinct reference, call `getConstant` to resolve its literal value and append an entry to `brandingTokens[]`. Classify `valueType` from the value shape (`^#[0-9A-Fa-f]{3,8}$` is `COLOR_HEX`; a known SAIL color name like `"SECONDARY"`/`"ACCENT"` is a semantic token, not a constant, and is NOT added here; only resolved `cons!` values are). Propose `suggestedTokenName` as `--<app-prefix>-<role>-color` (lowercase, kebab-case; derive `<role>` from the constant's own name, e.g. `NZC_CUSTOM_ACCENT_COLOR` becomes `--nzc-accent-color`). If the object is a Site or Portal, also call `listDocuments`/`getDocument` to check for an uploaded `.css`/image asset in the app's folders; if found, call `getDocumentContent` and record it under `brandingTokens[]` with `valueType: "OTHER"` and a note in `migrationHints.todoItems` pointing the team at the raw asset (do not inline large binary content into the JSON). Never invent a value: if a `cons!` reference can't be resolved, skip it and add a `migrationHints.todoItems` note instead.
+9a. **For interfaces only: check Style Library coverage.** Once `layoutTree` is complete, walk every node's `component` name and match it against `<styleLibrary>/library-manifest.json` `components[]` (`sail` is a string or array; match the leading SAIL function name, e.g. `a!buttonLayout (single array)` matches `a!buttonLayout`). This is a **deterministic name lookup**, not a visual/DOM scan: no browser or capture is involved. Only entries with `status: "available"` count as reused. Write (or update) `<workspace>/appian/assessment/library-coverage.json`:
+   ```json
+   {
+     "updatedAt": "<ISO timestamp>",
+     "pages": [
+       {
+         "slug": "<page slug>",
+         "reused": [ { "id": "<manifest id>", "selector": "<manifest selector>", "sailNode": "<layoutTree path or node name>" } ],
+         "gaps": [ { "sail": "<SAIL component name>", "status": "PLANNED | NOT_IN_LIBRARY", "sailNode": "<layoutTree path>" } ],
+         "unparsed": [ "<layoutTree path of each UNPARSED node>" ]
+       }
+     ]
+   }
+   ```
+   A SAIL component the manifest lists under `planned` gets `status: "PLANNED"`; one the manifest does not mention at all gets `"NOT_IN_LIBRARY"`. This file is what `angular-developer` reads to know which library selectors to use and which gaps to close (via `appian-component-creator`) **before** generation starts for the wave, instead of discovering gaps page-by-page during GREEN. It replaces the former browser-based "inventory" step: `layoutTree` already names every component exactly, so there is nothing a DOM scan would add, and a DOM scan could not match the 9 manifest entries that carry no `captureEvidence` anyway.
+9b. **Extract branding/design tokens.** Scan the raw SAIL expression (interfaces) or the constant's own value (Constant objects) for `cons!` references used in a color/style/image context. For each distinct reference, call `getConstant` to resolve its literal value and append an entry to `brandingTokens[]`. Classify `valueType` from the value shape (`^#[0-9A-Fa-f]{3,8}$` is `COLOR_HEX`; a known SAIL color name like `"SECONDARY"`/`"ACCENT"` is a semantic token, not a constant, and is NOT added here; only resolved `cons!` values are). Propose `suggestedTokenName` as `--<app-prefix>-<role>-color` (lowercase, kebab-case; derive `<role>` from the constant's own name, e.g. `NZC_CUSTOM_ACCENT_COLOR` becomes `--nzc-accent-color`). If the object is a Site or Portal, also call `listDocuments`/`getDocument` to check for an uploaded `.css`/image asset in the app's folders; if found, call `getDocumentContent` and record it under `brandingTokens[]` with `valueType: "OTHER"` and a note in `migrationHints.todoItems` pointing the team at the raw asset (do not inline large binary content into the JSON). Never invent a value: if a `cons!` reference can't be resolved, skip it and add a `migrationHints.todoItems` note instead.
 10. Identify migration complexity: nested loops in SAIL, custom scripts, external integrations; note these in `migrationHints.complexityNotes`.
 11. Write the JSON to the specified output path.
 12. Return a brief Markdown summary (3-5 bullet points) of what you found, suitable for logging in `<workspace>/appian/migration-status.md`. Update `progress.json` for this object.

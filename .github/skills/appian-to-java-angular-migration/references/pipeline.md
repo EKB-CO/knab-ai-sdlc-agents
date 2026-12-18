@@ -11,13 +11,13 @@ and SDLC frame*. Stage ids 00-10 are stable; Appian steps nest inside them.
 | Stage | Role (agent) | Appian pipeline step(s) | Procedure(s) | Appian contact | Gate |
 |---|---|---|---|---|---|
 | 00 Intake | technical-lead | new: access, MCP, target stack | - | none | human approval |
-| 01 Discovery | technical-lead -> `appian-discovery`, `appian-interface-capture` | 0 Discover | discovery, interface-capture (discover) | Dev MCP + browser | - |
+| 01 Discovery | technical-lead -> `appian-discovery` | 0 Discover | discovery | Dev MCP | - |
 | 02 Inventory | business-analyst | features/user stories F-### from sites, record views, actions | - (template 02) | none | - |
 | 03 Requirements | business-analyst | optional | - | none | - |
 | 04 Architecture | solutions-architect | 2b Architect, reframed as mapping Appian onto the approved target architecture (+ testability requirements) | architecture | none | human approval |
 | 05 Test strategy | qa-engineer | 2a Test strategy | test-generation (strategy mode) | none | - |
 | 06 Plan | technical-lead (+ `appian-migration-reviewer` validation) | 1 Plan, 2 Validate plan | plan, plan-validation | none | human approval |
-| 07 Implementation (loop) | task owner | 3 Baseline, 3b Inventory, 4 Analyse, 4b Contract, 5 RED, 6 GREEN + visual, 6a Close gaps, 6b Java, 7 Integrate, 8 per-object Review | analyse, interface-capture (inventory/verify), test-generation, angular-generation, java-generation, review | analyse + capture tasks only | - |
+| 07 Implementation (loop) | task owner | 3 Baseline, 4 Analyse (incl. library-coverage check), 4b Contract, 5 RED, 6 GREEN + tiered visual, 6a Close gaps, 6b Java, 7 Integrate, 8 per-object Review | analyse, interface-capture (capture Tier B only / verify), test-generation, angular-generation, java-generation, review | analyse + capture tasks only | - |
 | 08 Format | software-developer | new | - | none | - |
 | 09 Quality | qa-engineer | new gates | - | none | - |
 | 10 Handover | technical-lead | 9 Document (SSOT), final review | documentation, review | none | - |
@@ -69,14 +69,18 @@ their saved artifacts.
 ## Interfaces: which source decides what
 | Question | Source of truth |
 |---|---|
-| Structure (component tree, nesting, columns) and behaviour (bindings, filters, sort/paging, validation, actions, `showWhen`, security) | SAIL via `analysis/<Name>.json` |
-| Look (colours, radii, spacing, typography, shadows, measured sizes) | Capture: `theme-vars.json`, `layout-metrics.json`, `<slug>.png` |
-| What is visible when SAIL and the capture disagree | Capture |
+| Structure (component tree, nesting, columns) and behaviour (bindings, filters, sort/paging, validation, actions, `showWhen`, security) | SAIL via `analysis/<Name>.json` (`layoutTree`) |
+| Which Style Library component to use | A deterministic name match, SAIL -> `library-manifest.json`, computed once by `appian-analyser` into `assessment/library-coverage.json` - no browser/DOM scan |
+| Look (colours, radii, text-transform - brand deviations only) | `theme-vars.json`, captured only for Tier-B pages; everything else is the library's own default-theme values, already verified against Appian |
+| What is visible when SAIL and a Tier-B capture disagree | The capture (Tier-A pages have no capture to disagree with) |
 
 Interfaces compose the Appian Style Library (never Material or hand-written substitutes);
 brand values override the library's own CSS tokens. A SAIL component with no library entry is a
 **library gap**: placeholder + TODO, closed by `appian-component-creator` in the Style Library
-repository (interactive only), otherwise reported for a decision.
+repository (interactive only), otherwise reported for a decision. Visual verification runs at
+one of two tiers set by the plan (structural-only "A" for most pages, or "A" plus a region
+screenshot diff against a captured reference for complex/risky "B" pages) - see
+`interface-capture.md` "Verify tiers".
 
 ## Security
 Built into existing steps with OWASP Top 10 as baseline: the analyser records each object's
@@ -94,10 +98,10 @@ team's secret store.
 | Design decisions unresolved before coding | 01-04 | architect resolves `OPEN` items or labels a default; human gate at 04 |
 | Frontend/backend contract drift | 07 | abstract service class from the contract phase is the single source; both sides implement it |
 | Appian object changes after analysis | 07 | re-run `appian-analyser`; diff against the previous analysis |
-| Auth expiry during site capture | 01 | detect login redirect, pause and re-authenticate (storage state outside git) |
+| Auth expiry during site capture | 07 (Tier-B pages only) | detect login redirect, pause and re-authenticate (storage state outside git) |
 | Tests written against wrong behaviour | 07 | tests derive from analysis JSON, saved baseline and actual Appian tests |
 | Mock too simple | 07 | mock covers empty, error, paginated, filtered states |
-| Interfaces drift from Appian look | 01, 07 | Style Library only; component inventory finds gaps; brand values go to library tokens |
+| Interfaces drift from Appian look | 07 | Style Library only; library-coverage check (from SAIL, at analyse time) finds gaps before generation; brand values go to library tokens; Tier-B pages get a region screenshot diff |
 | Metrics gamed or gates weakened | 07-09 | guardrails; reviewer treats weakening as CRITICAL |
 | Secrets in committed browser/MCP state | all | gitignore + guardrails; storage state and `.env` are never committed |
 
