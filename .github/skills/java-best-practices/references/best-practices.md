@@ -32,6 +32,18 @@ are not universal requirements.
 - Secrets from Key Vault/env only; never in code, tests, fixtures, or Docker layers.
 - Validate at the boundary (Bean Validation) and in the domain for invariants.
 
+**Authentication and authorization**
+- Deny by default: every route requires an authenticated caller; anonymous routes are listed explicitly and match the source.
+- Validate tokens, never only decode them: signature, issuer, audience and expiry, configured from properties. Skipping validation because a gateway already checked the token needs an approved decision that also confirms the service cannot be reached around the gateway.
+- Code that needs the caller's identity reads it from the Spring `SecurityContext` (directly or through a bean that does), never by parsing the `Authorization` header itself.
+- Authorization follows the source's model: roles or groups become authorities checked with `@PreAuthorize`, which works only with method security enabled; claim-based rules (for example "the caller may see only their own customer's records") are checked in the service or the query against the record.
+- Expose only the operations the source offers; never add endpoints it did not have.
+- Forward the caller's token only to internal services that expect it, and record that in the architecture; never to external systems. Service credentials come from configuration.
+- Stateless token APIs disable CSRF and sessions. No CORS unless browsers call the service directly; then an explicit origin list.
+- Never disable TLS certificate or hostname validation, in any profile; use a test truststore instead.
+- Management endpoints: expose only what operations needs (health, info, metrics), never `*`; a separate management port does not replace that.
+- Security tests run with the real security configuration, never with security auto-configuration excluded: 401 without a token, 401 for an invalid or expired token, 403 without the required right, denial for another caller's record.
+
 **Concurrency & performance**
 - Virtual threads for blocking I/O; no shared mutable state; thread-safe by construction.
 - Timeouts and bounded retries on every outbound call (Resilience4j), matching source semantics.
