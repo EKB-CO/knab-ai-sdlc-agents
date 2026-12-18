@@ -10,8 +10,8 @@
       "slice": "PROJ-101",
       "requiredLanes": ["java", "angular"],
       "targets": [
-        { "lane": "java", "repo": "loan-app-backend", "path": "src/main/java/com/knab/loan/domain/LoanApplication.java", "version": "v0.3.0", "status": "migrated", "pr": "loan-app-backend#41" },
-        { "lane": "angular", "repo": "loan-app-frontend", "path": "src/app/loan/models/loan-application.model.ts", "status": "in-progress", "pr": "loan-app-frontend#12" }
+        { "lane": "java", "repo": "appian-backend", "path": "apps/loan-app/src/main/java/com/knab/loan/domain/LoanApplication.java", "version": "v0.3.0", "status": "migrated", "pr": "appian-backend#41" },
+        { "lane": "angular", "repo": "appian-frontend", "path": "projects/loan-app/src/app/loan/models/loan-application.model.ts", "status": "in-progress", "pr": "appian-frontend#12" }
       ],
       "contract": "v1.2",
       "updatedBy": "ci-bot",
@@ -24,7 +24,7 @@
       "slice": "PROJ-101",
       "requiredLanes": ["java"],
       "targets": [
-        { "lane": "java", "repo": "loan-app-backend", "path": "src/main/java/com/knab/loan/service/EligibilityService.java", "version": "v0.3.0", "status": "migrated", "pr": "loan-app-backend#41" }
+        { "lane": "java", "repo": "appian-backend", "path": "apps/loan-app/src/main/java/com/knab/loan/service/EligibilityService.java", "version": "v0.3.0", "status": "migrated", "pr": "appian-backend#41" }
       ],
       "contract": "v1.2",
       "updatedBy": "ci-bot",
@@ -37,7 +37,7 @@
       "slice": "PROJ-101",
       "requiredLanes": ["java"],
       "targets": [
-        { "lane": "java", "repo": "loan-app-backend", "path": "src/main/resources/application.yml", "version": "v0.3.0", "status": "migrated", "pr": "loan-app-backend#41" }
+        { "lane": "java", "repo": "appian-backend", "path": "apps/loan-app/src/main/resources/application.yml", "version": "v0.3.0", "status": "migrated", "pr": "appian-backend#41" }
       ],
       "contract": null,
       "updatedBy": "ci-bot",
@@ -52,7 +52,7 @@
       "owner": "mindia",
       "requiredLanes": ["java"],
       "targets": [
-        { "lane": "java", "repo": "loan-app-backend", "path": "src/main/java/com/knab/loan/service/SubmitApplicationService.java", "status": "in-progress", "pr": "loan-app-backend#44" }
+        { "lane": "java", "repo": "appian-backend", "path": "apps/loan-app/src/main/java/com/knab/loan/service/SubmitApplicationService.java", "status": "in-progress", "pr": "appian-backend#44" }
       ],
       "updatedBy": "ci-bot",
       "updatedAt": "2026-12-16T08:05:00Z"
@@ -65,7 +65,7 @@
       "owner": "norbert",
       "requiredLanes": ["angular"],
       "targets": [
-        { "lane": "angular", "repo": "loan-app-frontend", "path": "src/app/loan/application-form/application-form.component.ts", "status": "in-review", "pr": "loan-app-frontend#12" }
+        { "lane": "angular", "repo": "appian-frontend", "path": "projects/loan-app/src/app/loan/application-form/application-form.component.ts", "status": "in-review", "pr": "appian-frontend#12" }
       ],
       "updatedBy": "ci-bot",
       "updatedAt": "2026-12-16T09:40:00Z"

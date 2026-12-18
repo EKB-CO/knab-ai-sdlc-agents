@@ -7,10 +7,14 @@
       "name": "Loan application",
       "kind": "application",
       "analysisPath": "apps/loan-app",
-      "repos": { "backend": "loan-app-backend", "frontend": "loan-app-frontend" },
+      "repos": { "backend": "appian-backend", "frontend": "appian-frontend" },
+      "modules": { "backend": "apps/loan-app", "frontend": "projects/loan-app" },
       "jiraProject": "PROJ",
+      "jiraComponent": "loan-app",
       "owner": "eduardo",
+      "uatApprover": "<client key user>",
       "stage": "migration",
+      "$stage": "analysis | migration | uat | maintenance",
       "dependsOnApps": ["shared-common"]
     },
     {
@@ -18,9 +22,12 @@
       "name": "Shared common",
       "kind": "shared",
       "analysisPath": "apps/shared-common",
-      "repos": { "backend": "shared-common-backend", "frontend": "shared-common-frontend" },
+      "repos": { "backend": "appian-backend", "frontend": "appian-frontend" },
+      "modules": { "backend": "apps/shared-common", "frontend": "projects/shared-common" },
       "jiraProject": "PROJ",
+      "jiraComponent": "shared-common",
       "owner": "eduardo",
+      "uatApprover": "<client key user>",
       "stage": "migration",
       "dependsOnApps": []
     }

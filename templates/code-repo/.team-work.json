@@ -1,9 +1,10 @@
 {
-  "$comment": "DRAFT example. Placed at the root of every backend and frontend repo. team-sync reads it to find the team-work repo and the app folder. Contains no secrets.",
+  "$comment": "DRAFT example. Placed at the root of appian-backend and appian-frontend (one pair for all Appian applications), and of each non-Appian code repo. team-sync reads it to find the team-work repo and the app folder of each module. Contains no secrets.",
   "teamWorkRepo": "knab-team-work",
-  "app": "loan-app",
   "role": "backend",
-  "analysisPath": "apps/loan-app",
-  "ticketPattern": "PROJ-[0-9]+",
-  "contractLock": "contract.lock"
+  "modules": [
+    { "app": "loan-app", "path": "apps/loan-app", "analysisPath": "apps/loan-app", "contractLock": "apps/loan-app/contract.lock" },
+    { "app": "shared-common", "path": "apps/shared-common", "analysisPath": "apps/shared-common", "contractLock": "apps/shared-common/contract.lock" }
+  ],
+  "ticketPattern": "PROJ-[0-9]+"
 }

@@ -7,6 +7,19 @@ Team: Alina (Appian), Anton (BA), Eduardo (solution architect), Oleksii and Olek
 Mindia, Gaziz and Natan (Java), Norbert and Stefan (Angular). Everyone runs agents on a local
 machine. Jira holds the work, GitHub holds the artifacts, Jenkins gates delivery.
 
+**Backups for single-person roles.** Every approval or review that one person owns has a named backup, so
+an absence or a time-zone gap does not stop the flow. The backup is listed in CODEOWNERS next to the owner
+and may approve alone.
+
+| Role | Owner | Backup |
+|---|---|---|
+| Solution architect (contracts, ADRs, plan, slice and scope-map sign-off) | Eduardo | Mindia (Java lead) |
+| Appian discovery and analysis | Alina | Ievgen (Appian expert) |
+| Business analysis (stories, KI/RK allocation, scope map) | Anton | Aykui (BA) |
+
+The source Appian applications are **frozen**: they get no releases during the migration. The export taken at
+analysis time is the source baseline for the whole migration (its hash is recorded in `catalog.json`).
+
 ---
 
 ## 1. The idea in one page
@@ -15,9 +28,10 @@ machine. Jira holds the work, GitHub holds the artifacts, Jenkins gates delivery
    No one depends on another person's session. An agent starts by reading files and ends by writing files.
 2. **One team-work repository, separate code repositories.** `knab-team-work` is the **single entry point**
    for the whole team: analysis, artifacts, tracking and shared material for every application, in a folder
-   per application. Each application has its own backend repo (Java) and frontend repo (Angular) that hold
-   code only. Applications migrate in parallel and are independent. Shared Appian applications (for example
-   "shared common") get their own folder and code repos.
+   per application. **All Appian applications migrate into one Java repo and one Angular repo**, with one
+   module per Appian application (shared Appian applications such as "shared common" are modules too).
+   Non-Appian sources (.NET, React) migrate into their own repos. Code repos hold code only. Applications
+   migrate in parallel; inside the shared Appian repos they are kept apart by module ownership (section 3).
 3. **One folder per Jira ticket** (`apps/<app>/PROJ-123/`) with per-lane files and a generated `status.md`,
    so the scope, owner, log and artifacts of a piece of work are in one place.
 4. **Identify everything by a stable key** (Appian object UUID; a component is identified by the UUID of its entry point) so that agents
@@ -72,11 +86,12 @@ tokens spent. Usage is in the [team guide, Option C](TEAM_GUIDE.md#option-c-only
 | Person | Profile |
 |---|---|
 | Everyone | `core` (installed together with the role profile) |
-| Alina | `appian-analysis` |
-| Anton | `ba` |
+| Alina, Ievgen | `appian-analysis` |
+| Anton, Aykui | `ba` |
 | Eduardo | `architecture` |
 | Oleksii, Oleksandr | `qa` |
-| Mindia, Gaziz, Natan | `java-dev` |
+| Mindia | `java-dev`, plus `architecture` as Eduardo's backup |
+| Gaziz, Natan | `java-dev` |
 | Norbert, Stefan | `angular-dev` |
 | Library maintainers | `factory` (local-only, never installed on headless workers) |
 
@@ -187,10 +202,11 @@ approval, merge, deployment or credential authority.
 ### One repository for coordination, separate repositories for code
 
 All analysis, specs, tracking and shared material for every application live in **one repository**, here
-called `knab-team-work`. It is the single entry point for the whole team. The code lives in separate
-backend (Java) and frontend (Angular) repositories per application. Those hold code only and point back to
-`knab-team-work` (a `.team-work.json` in each names the team-work repo, the app id and the ticket folder
-convention).
+called `knab-team-work`. It is the single entry point for the whole team. The code of **all Appian
+applications** lives in one Java repo (`appian-backend`) and one Angular repo (`appian-frontend`), one module
+per Appian application. Each non-Appian source (.NET, React) gets its own code repos. Code repos hold code only
+and point back to `knab-team-work` (a `.team-work.json` in each names the team-work repo, the module-to-app
+mapping and the ticket folder convention).
 
 ```mermaid
 flowchart TD
@@ -199,13 +215,18 @@ flowchart TD
   TW --> A1["apps/app_1/: analysis, tickets, contracts, QA evidence"]
   TW --> A2["apps/app_2/"]
   TW --> AC["apps/shared-common/"]
-  A1 -. "code" .-> B1["app_1-backend"]
-  A1 -. "code" .-> F1["app_1-frontend"]
-  A2 -. "code" .-> B2["app_2-backend"]
-  A2 -. "code" .-> F2["app_2-frontend"]
-  AC -. "code" .-> B3["shared-common-backend"]
-  AC -. "code" .-> F3["shared-common-frontend"]
+  TW --> N1["apps/net-module/ (.NET source)"]
+  A1 -. "module app_1" .-> BE["appian-backend (Java, one module per Appian app)"]
+  A2 -. "module app_2" .-> BE
+  AC -. "module shared-common" .-> BE
+  A1 -. "module app_1" .-> FE["appian-frontend (Angular, one module per Appian app)"]
+  A2 -. "module app_2" .-> FE
+  AC -. "module shared-common" .-> FE
+  N1 -. "code" .-> NB["net-module-backend (own repo)"]
 ```
+
+The Appian and non-Appian layouts differ. The rest of this document says "the code repo" for both. For
+Appian, read it as "the app's module in the shared repo".
 
 - **Why one repo.** Every application belongs to the same client and team. Cross-application deduplication
   becomes a lookup inside one repo, with no pinned snapshots between repos. There is one CI, one CODEOWNERS
@@ -284,10 +305,11 @@ allowed to push the generated files straight to `main` (limit the bot to those g
 Each person edits only their own lane file, so people never conflict on one shared file. The same job
 validates schemas, scans for secrets and checks path ownership.
 
-**Lifecycle.** The repo exists to share work between people and agents during the migration. The client
-does not need it afterwards. Keep it private while the work runs, and archive or delete it when the
-migration is done, after exporting anything the client should keep. It still contains client application
-analysis, so treat it as confidential and grant access only to the team.
+**Lifecycle.** The repo is kept after the migration. Bug fixing and gap rounds on migrated code
+([section 13](#13-after-migration-uat-defects-and-gap-rounds)) need its analysis, discrepancies, quirk (`QK-`) and
+deviation (`DV-`) decisions and parity evidence. Keep it private. It contains client application analysis, so
+treat it as confidential and grant access only to the team. When an application is in `maintenance` and its
+history is no longer needed, its folder can be made read-only.
 
 ### Lane file `PROJ-123/lanes/java.md`
 
@@ -296,8 +318,9 @@ The YAML front matter is read by CI and by agents. The body is for people.
 ```markdown
 ---
 ticket: PROJ-123
-lane: java                      # ba | architecture | qa | java | angular
-stage: dev                      # inventory | stories | architecture | qa-baseline | dev | qa-parity | done
+lane: java                      # ba | architecture | qa | java | angular | fix
+stage: dev                      # inventory | stories | architecture | qa-baseline | dev | qa-parity | uat | done
+round: 1                        # 1 = first migration; 2+ = gap round (section 13)
 owner: mindia
 scope_components: ["a1b2c3d4-...", "e5f6a7b8-..."]   # entry-point UUIDs
 reconciliation: reconciled      # open | in-review | reconciled
@@ -331,6 +354,30 @@ flowchart LR
 
 - **Code PRs happen in the backend and frontend repos.** They keep their own protected `main`, review
   rules and Jenkins gates. Java and Angular never wait on each other at repo level.
+- **One repo pair for all Appian applications.** Several applications are migrated at once in
+  `appian-backend` and `appian-frontend`, so parallel work is separated by module, not by repo:
+  - **One module per Appian application** (Gradle subproject `apps/<app>/`, Angular lazy-loaded feature
+    library `projects/<app>/`). `shared-common` is a module as well, and the other modules depend on its
+    public API only, never on its internals. An architecture test (ArchUnit, Nx or ESLint module boundaries)
+    fails a PR that crosses this rule.
+  - **CODEOWNERS per module.** The module's Java or Angular owner reviews. Shared files (root
+    `build.gradle`/`settings.gradle`, `package.json`, `angular.json`, app shell routing, security
+    configuration, CI files) are owned by the Java lead (Mindia) and the Angular leads, and are changed in small,
+    separate PRs.
+  - **Files that collide when several modules change them at once.** Use Flyway migrations per module
+    (`db/migration/<app>/`) with timestamp versions, not sequential numbers. Register routes per feature
+    library so no one edits a central route list. Manage dependency versions in one catalog
+    (`libs.versions.toml`) that only the leads change.
+  - **Merge queue** on `main` in both repos. Parallel PRs from different applications are then rebuilt
+    together before they merge, and green-alone but red-together merges cannot happen.
+  - **The PR names its application.** The migration block carries `app:`. The required check validates the
+    UUIDs against that app's `catalog.json`, and rejects a PR that changes another app's module without
+    listing it.
+  - **One `contract.lock` per module** (`apps/<app>/contract.lock`). Calls between backend modules inside
+    the repo go through the shared-common module's Java API. The OpenAPI contract is what Angular and Java
+    agree on.
+  - **Jenkins builds only what changed.** Build and test the changed modules and the modules that depend on
+    them, so one application's PR does not wait for every application's tests.
 - **`knab-team-work` is the only coordination point.** Lane files, handoffs, the reconciliation folder
   and the contracts live there. The code repos hold no coordination files.
 - **Contract first.** Eduardo's OpenAPI contract and mock live in `architecture/` of the ticket (or in
@@ -368,6 +415,15 @@ rare race.
 - **Known limits.** Jira cannot assign atomically, so two people can both assign themselves; the second
   assignment is visible and the start-up warning catches it. For a team of eleven working at human pace
   this is acceptable. Add real claims later only if duplicated work shows up in practice.
+- **Releasing or taking over work is a direct edit.** There are no leases, so a registration does not
+  expire by itself. When someone is away or leaves, the owner, their lead or the new owner releases it
+  directly in `knab-team-work`. They change `owner` in the lane file and set the `migration-map.json` entry
+  back to `planned`, or to the new owner. Do this through `team-sync release PROJ-123 --lane java --reason
+  "..."` (or `--reassign <person>`) rather than by hand, so the JSON is schema-checked and the reason is logged.
+  Then change the Jira assignee. A hand edit is allowed, and CI validates it after the push.
+- **Stale work is reported, not expired.** The CI status generator lists every `in-progress` entry that has
+  no PR and no lane-file change for 5 working days. The list goes in `portfolio/STATUS.md` under
+  "Stale", and the lead decides whether to release it.
 - **`run.lock` stays** (local, git-ignored). It stops two sessions on the same checkout.
 - **Lane files and status.** Each lane writes only its own `lanes/<lane>.md` through `team-sync`.
   `status.md` and the `STATUS.md` files are generated.
@@ -392,27 +448,45 @@ rare race.
 sequenceDiagram
   autonumber
   participant P as Team member
-  participant TS as team-sync agent
+  participant H as Hooks (.github/hooks/team-sync.json)
+  participant TS as team-sync scripts
   participant CA as Coding agent (Java or Angular)
   participant TW as knab-team-work (main)
   participant CR as Code repo (backend or frontend)
   participant JI as Jira
   participant BOT as CI bot
-  P->>TS: start work on PROJ-123, lane java
+  P->>CA: open session in the code repo on the PROJ-123 branch
+  rect rgb(235, 245, 255)
+  Note over H,TW: sessionStart hook: team-sync start
+  H->>TS: start (ticket from the branch name, lane from config)
   TS->>TW: git pull
   TS->>JI: read ticket, status and assignee
   TS->>TW: read lanes/*.md and the object-index.json lookup
-  TS-->>P: warn if the lane or an object is taken, stop if so
   TS->>TW: register in-progress in migration-map.json (direct push, retry on conflict)
-  TS->>CA: hand over the context pack (summary first, details only if needed)
+  TS-->>H: write marker file: ok, or refused with the reason
+  TS-->>CA: print the context pack (summary first, details only if needed)
+  end
+  rect rgb(255, 245, 235)
+  Note over H,CA: preToolUse hook: team-sync check
+  CA->>H: about to edit a file or run a command
+  H-->>CA: deny with the reason while the marker is missing or refused
+  CA-->>P: report the refusal and stop, a person decides
+  end
   CA->>CR: write code and tests, open PR with the migration block
-  CA-->>TS: done, with the PR link
+  rect rgb(235, 255, 240)
+  Note over H,JI: sessionEnd hook: team-sync finish
+  H->>TS: finish (PR found from branch and ticket key)
   TS->>TW: update lane file and handoffs, add PR link (direct push)
   TS->>JI: short comment with links
+  Note over TS: no PR yet: exit 0, change nothing, run again later
+  end
   CR->>BOT: PR ready for review, merged, reverted
   BOT->>TW: set in-review, migrated, needs-rework (direct push)
   TW->>TW: CI regenerates STATUS.md and object-index.json
 ```
+
+Without hooks the coding agent runs the same two scripts itself, as its first and last step (see below). The
+diagram is the same, only the caller changes.
 
 **Tiered context** (the main token saver): `status.md`, then the app and component summaries, then
 full artifacts. Agents are told not to read downward unless the ticket needs it.
@@ -433,7 +507,9 @@ they cost no tokens. The coding agent runs `start` as its first step and `finish
 remember either. This can be one session: `start`, the Java or Angular work, the PR, then `finish`.
 
 - **`start` is a gate.** It exits non-zero when the ticket or lane is owned by someone else, or a unit is
-  already `in-progress`, `in-review`, `migrated` or `verified`. On refusal the agent stops and asks the human; it
+  already `in-progress`, `in-review`, `migrated`, `verified` or `accepted`. The one exception is the `fix`
+  lane: a Bug or Gap ticket that names the unit may reopen it
+  ([section 13](#13-after-migration-uat-defects-and-gap-rounds)). On refusal the agent stops and asks the human; it
   never overrides on its own (an override needs a logged reason from a person). On success it prints the context
   pack (`status.md` first) so the agent knows what to read.
 - **`finish` runs after the PR is raised.** It records the PR link in the lane file, writes the handoff and
@@ -443,9 +519,21 @@ remember either. This can be one session: `start`, the Java or Angular work, the
   `finish` works from files and git only (lane file, branch, PR) and can run from any session, later.
 - **A forgotten `finish` is not fatal.** The CI bot still sets `in-review`, `migrated` and `verified` from PR
   events. Only the lane file update, the handoff and the Jira comment are missing.
-- **Wiring.** Put the two steps in the common instructions of the `core` profile so every role's agent follows
-  them in any client. Where the client supports hooks, add a start hook, and a reminder hook at session end ("PR
-  raised: run `team-sync finish`"). A hook cannot know whether the PR exists, so `finish` stays an explicit step.
+- **Wiring.** Two layers. The common instructions of the `core` profile tell every role's agent to run `start`
+  first and `finish` last, which works in any client. Where the client supports hooks, the code repo also ships
+  one hook file, `.github/hooks/team-sync.json` (named after the script it calls), so nobody has to remember:
+  - `sessionStart` runs `team-sync start`, which prints the context pack and records the result in a marker file.
+    A start hook cannot stop the session, so the gate is a second hook.
+  - `preToolUse` runs `team-sync check`, which denies file edits and shell commands while the marker is missing or
+    holds a refusal. This is what makes `start` a real gate when hooks are on.
+  - `sessionEnd` runs `team-sync finish`. It cannot ask the agent anything, so `finish` finds the PR from the
+    branch and ticket key itself. If there is no PR yet it exits 0 with a one-line note and changes nothing (the
+    lane stays `in-progress`); run it again after the PR exists.
+
+  The hook file only calls the scripts. All rules stay in `team-sync`, so a client without hooks behaves the same
+  through the instructions. The hook schema and event names (`sessionStart`, `preToolUse`, `sessionEnd`; a
+  `bash` and a `powershell` command per entry) are those of GitHub Copilot CLI and must be checked against the
+  current docs before the template is published.
 - **Working directories and access.** `start` and `finish` run against the `knab-team-work` checkout (a sibling of
   the code repo, push access needed); the coding agent works in the code repo. The Jira token comes from the
   environment, never from files.
@@ -475,8 +563,11 @@ flowchart TD
   E --> V["Java and Angular engineers implement, PRs linked to the ticket"]
   Q --> V
   V --> G["Jenkins gates on the PRs"]
-  G --> P["QA: rerun the same scenarios on the migrated app, parity report"]
-  P --> Z["Done"]
+  G --> P["QA: rerun the same scenarios on the migrated app (dev), parity report"]
+  P --> U["UAT on test: client acceptance"]
+  U -- "accepted" --> Z["Done: application complete (section 13.4)"]
+  U -- "defects and gaps" --> FX["Bug and Gap tickets: fix lane, gap round (section 13)"]
+  FX --> G
 ```
 
 Reconciliation is a **gate per component**, so QA can start on clean components while others are
@@ -737,8 +828,9 @@ two copies would drift apart.
 **The solution in four steps** (the diagram follows the example):
 
 1. The object is **owned by one application**, here `shared-common`. Its catalog entry says `owningApp`.
-2. It is **migrated once**, into the `shared-common` code repos, and published as a **versioned contract**
-   (an OpenAPI file plus a mock), for example `v1.2`.
+2. It is **migrated once**, into the `shared-common` module of `appian-backend` and `appian-frontend`. Its
+   public API (a Java interface, and an OpenAPI file plus a mock where Angular calls it) is versioned, for
+   example `v1.2`.
 3. Each consuming application **does not convert it**. It marks it `external: shared-common@v1.2` in its own
    `migration-map.json` and calls it through the contract. Teams can start before the common service is done,
    by coding against the mock.
@@ -748,7 +840,7 @@ two copies would drift apart.
 ```mermaid
 flowchart TD
   OBJ["COMMON_getCustomer: one Appian object used by loan-app and other-app"]
-  OBJ --> OWN["Owned by shared-common: migrated once into shared-common-backend"]
+  OBJ --> OWN["Owned by shared-common: migrated once into the shared-common module of appian-backend"]
   OWN --> CON["Published as a versioned contract (OpenAPI) and a mock, v1.2"]
   CON --> L1["loan-app: marks it external shared-common v1.2 and calls it through the contract"]
   CON --> L2["other-app: does the same"]
@@ -757,8 +849,8 @@ flowchart TD
   IDX --> L2
 ```
 
-- The common app has its own folder in `knab-team-work` and its own backend and frontend code repos. It
-  migrates first, or in parallel with a published contract and mock, so consumers do not wait.
+- The common app has its own folder in `knab-team-work` and its own module in each of the two Appian code
+  repos. It migrates first, or in parallel with a published API and mock, so consumers do not wait.
 - Because everything is in one repo, a consumer looks the object up in the generated `object-index.json`.
   What stays pinned is the **version of the common service and contract** that an app implements
   (`external: shared-common@v1.2` and `contract.lock`). A bump is an explicit change, which keeps runs
@@ -787,17 +879,21 @@ Only a merged PR that passed review and the Jenkins gates is evidence.
 | `in-progress` | someone is working on it | the agent starting the work, via `team-sync` | work started: direct push to `main`; if two people push at once, git rejects the second push and `team-sync` retries after a fresh lookup |
 | `in-review` | PR open and ready for review | **CI bot** | PR ready for review |
 | `migrated` | merged and gates green | **CI bot** | PR merged with `state: complete` (records target path, version, contract, PR link) |
-| `verified` | QA parity passed (R4) | **CI bot** | R4 pass in `component-status.json` |
+| `verified` | QA parity passed (R4) on dev | **CI bot** | R4 pass in `component-status.json` |
+| `accepted` | UAT passed on test | **CI bot** | UAT sign-off recorded for the component ([section 13](#13-after-migration-uat-defects-and-gap-rounds)) |
 | `needs-rework` | reverted, or parity failed | **CI bot** | revert, or R4 failure linked to the object |
+| `reopened` | a Bug or Gap ticket names a `verified` or `accepted` object | `team-sync start --lane fix`, via script | fix work started on a linked ticket |
 | `blocked`, `external` | waiting, or owned by another app | agent or reconciler, via script | in a PR |
+| `out-of-scope` | will not be migrated: dead, replaced or decommissioned | BA and architect, via PR (reason and approver required) | scope decision, for example on an `unreferenced` object |
+| `deferred` | will be migrated in a later round | BA and architect, via PR (`round` required) | scope decision |
 
 A `partial` PR keeps the object at `in-progress`. A PR closed without merging returns the object to
 `in-progress` (or `planned` if no one continues).
 
-**For deduplication, only `planned` (in this slice) and `needs-rework` allow converting.** Every other
-status means "do not convert", so `in-review` already protects an object before its merge. `migrated` and
-`verified` are separate because merged code is not yet validated: `verified`, not `migrated`, closes the
-ticket.
+**For deduplication, only `planned` (in this slice), `needs-rework` and `reopened` allow converting.** Every
+other status means "do not convert", so `in-review` already protects an object before its merge. `migrated`,
+`verified` and `accepted` are separate because merged code is not yet validated. `verified` closes the
+development ticket and `accepted` closes the component.
 
 **Status per target.** An object may need a backend and a frontend part (for example a record type with a
 Java entity and an Angular model). Each entry in `targets[]` has its own `lane` and `status`, and the
@@ -838,7 +934,10 @@ PROJ-123
 ```yaml
 migration:
   ticket: PROJ-123
-  lane: java                      # java | angular
+  app: loan-app                   # Appian application = module in appian-backend / appian-frontend
+  lane: java                      # java | angular | fix
+  round: 1                        # 1 = first migration; 2+ = gap round (section 13)
+  fixes: []                       # Bug or GAP ids this PR closes, for example [GAP-012]
   component: a1b2c3d4-...         # entry-point UUID
   contract: v1.2                  # contract.lock version this PR implements
   objects:
@@ -866,7 +965,8 @@ Objects: a1b2c3d4-..., e5f6a7b8-...
 **Rules**
 
 - A required check in each code repo fails the PR when the migration block is missing, malformed, or names
-  a UUID that is not in the app's `catalog.json`. This needs read access to `knab-team-work` (a read-only
+  a UUID that is not in the `catalog.json` of the app named by `app:`. It also fails when the diff changes the
+  module of an app that the block does not name. This needs read access to `knab-team-work` (a read-only
   token or GitHub App).
 - `state: complete` for an object's target sets that target `migrated`. `partial` keeps it `in-progress`
   and records what is done.
@@ -1014,6 +1114,8 @@ _app/reconciliation/
 | 3b | Slicing: slicer, `slices.json`, context packs, Jira creation from slices, commit conventions | S1 to S5 |
 | 4b | QA reconciliation: coverage matrix, failure routing, parity roll-up, QA lane assignment | A9 to A13 |
 | 5 | Role profiles in the install scripts (done: `.github/profiles/`, `-Profile` / `--profile`) | section 2 |
+| 5b | Fix lane, Gap records, extra statuses, completeness check, UAT recording | C1 to C8 (section 13) |
+| 5c | Jira setup: issue types, labels, components, link types | section 14 |
 | 6 | Pilot on one application, then retrospective | all |
 
 ### 10.1 Phasing and staffing
@@ -1110,6 +1212,15 @@ tracked separately.
 9. **Decided: phased start.** Phase 1 is one small Appian application (about 2 weeks). Phase 2 is one M-size Appian
    application plus one .NET REST API module in parallel. Resources are split after phase 2 ([section 10.1](#101-phasing-and-staffing)).
 10. Which .NET REST API module is the phase 2 candidate, and who owns it (a Java engineer, with the architect for the contract)?
+11. **Decided: one Java repo and one Angular repo for all Appian applications**, one module per application.
+    Non-Appian sources get their own repos (section 3).
+12. **Decided: source applications are frozen.** There are no source releases during the migration, so no
+    source-change process is needed. An emergency change in a source app is raised as a Gap (section 13).
+13. **Decided: `knab-team-work` is kept** after the migration for bug fixing and gap rounds (section 3, Lifecycle).
+14. **Decided: environments are dev, test and prod.** Test is UAT, and client acceptance happens there (section 13.1).
+15. **Decided: backups** are Mindia for Eduardo, Ievgen for Alina and Aykui for Anton (top of this document).
+16. Jira: is the project company-managed or team-managed, and who has Jira admin rights? This decides what
+    can be set up (section 14).
 
 ## 12. Example files
 
@@ -1136,3 +1247,194 @@ object can be followed from the catalog to the migration map. The
 | [`code-repo/contract.lock`](../templates/code-repo/contract.lock) | 3 |
 | [`code-repo/.github/pull_request_template.md`](../templates/code-repo/.github/pull_request_template.md) (Appian) | 7 |
 | [`code-repo/.github/PULL_REQUEST_TEMPLATE/code-to-code.md`](../templates/code-repo/.github/PULL_REQUEST_TEMPLATE/code-to-code.md) (.NET, React) | 5.2, 7 |
+
+---
+
+## 13. After migration: UAT, defects and gap rounds
+
+> **Status: To build.** Sections 3 to 8 end at `verified`. This section covers the time after that: client
+> acceptance, bug fixing on migrated code, and further rounds for anything the first round missed,
+> misinterpreted or deferred. The goal is an application that is fully migrated and works like the source.
+
+### 13.1 Environments and where each check runs
+
+| Environment | What runs there | Who | Result |
+|---|---|---|---|
+| Source (frozen Appian) | R3 baseline runs. It is the reference for any "how should it behave" question. | QA | expected behaviour |
+| dev | Jenkins deploys `main` of both code repos after each merge. QA runs R4 parity against the source. | QA | `verified` per component |
+| test (UAT) | Release candidates promoted from dev. Client key users run acceptance. | client key users, QA records | `accepted` per component, or Bug tickets |
+| prod | Cutover per application, after the completeness check passes (13.5) | architect, DevOps | application in `maintenance` |
+
+- **Promotion rule.** Only builds that passed R4 on dev for the components in the drop go to test. A fix for a
+  UAT defect goes through dev and the R4 rerun for that component first, and then goes to test again.
+- **Recording UAT.** QA writes the UAT result for each component in
+  `_app/reconciliation/UAT/<entry-uuid>.md` (scenarios run, result, approver, date, Jira links). The bot reads
+  it and sets the component's objects `accepted`. The client approver for each application is named in
+  `apps.json` (`uatApprover`).
+
+### 13.2 Classifying a defect
+
+Every defect is classified before anyone fixes it, because the class decides what the right behaviour is.
+`appian-qa-failure-analyst` proposes the class (extension of A10). QA confirms it, and the BA confirms
+misinterpretations.
+
+| Class | What decides correct behaviour | Handling | Status effect |
+|---|---|---|---|
+| `parity` (target differs from source) | the frozen source app | fix lane | object `reopened`, then the normal path |
+| `quirk` (target reproduces a source bug) | a person: BA and client | keep it as `QK-`, or fix it as a deviation `DV-` | unchanged, or `reopened` |
+| `misinterpretation` (story or scenario was wrong) | source evidence | Gap (13.4): fix the story, then the scenario, then the code | component back to R1 |
+| `missed` (behaviour not migrated at all) | source evidence | Gap (13.4) | new or reopened slice |
+| `environment` (configuration, data, access) | DevOps | no code change | none |
+| `change` (new requirement, no source behaviour) | client product owner | normal story, no migration objects | none |
+
+### 13.3 The fix lane
+
+- A Bug ticket (or a Gap ticket, 13.4) links to the original story and names the component and the object
+  UUIDs (or the unit ids for code to code). It gets a small ticket folder with `lanes/fix.md`.
+- `team-sync start PROJ-456 --lane fix` is the one case where `start` accepts `verified` or `accepted`
+  objects. It only accepts objects named in the ticket, and it sets them `reopened`. The usual ownership
+  and dedup checks still apply: a second fix on the same object is refused while the first is open.
+- The PR carries `lane: fix` and `fixes: [PROJ-456]`. After merge the bot sets the objects `migrated`.
+  R4 for the component sets them `verified`, and the UAT retest sets them `accepted`.
+- **Each fix adds the test that would have caught it.** QA adds or corrects the scenario in the R2 coverage
+  matrix. A fix PR with no new or changed scenario id needs a reason in the PR.
+- **Maintenance uses the same lane.** After cutover the application's stage in `apps.json` is `maintenance`.
+  Bugs use the fix lane. Changes (class `change`) are ordinary stories with `objects: []` in the PR block,
+  and the bot changes no migration status for them. This is the normal SDLC with the same agents: the
+  `java-dev` and `angular-dev` profiles, Jenkins gates and the QA regression suite built during migration.
+
+### 13.4 Gap rounds: missed, misinterpreted or deferred work
+
+A **gap** is behaviour of the source that the migrated application does not have, or has wrongly, because an
+earlier step missed or misread it. Gaps come from UAT, R4 failures that trace back to analysis, developers and
+QA noticing something, the completeness check (13.5), and `deferred` objects whose round has come.
+
+Gaps are records in the same log as discrepancies (`_app/reconciliation/discrepancies.json`), so there is one
+place to look:
+
+```json
+{
+  "id": "DSC-0107",
+  "stage": "gap",
+  "type": "missed-in-migration",
+  "origin": "uat",
+  "round": 2,
+  "component": "a1b2c3d4-...",
+  "objects": ["f9e8d7c6-..."],
+  "rootCause": "slicing",
+  "evidence": { "source": "R3-source-baseline/a1b2c3d4.md#scenario-14", "uat": "PROJ-480" },
+  "severity": "high",
+  "owner": "anton",
+  "status": "open",
+  "ticket": "PROJ-481"
+}
+```
+
+Types: `missed-in-migration`, `misinterpreted`, `deferred-due`. `rootCause` is one of `analysis`, `stories`,
+`slicing`, `conversion`, `scenario` or `agent-library`.
+
+```mermaid
+flowchart TD
+  IN["Gap reported: UAT, QA, dev, completeness check, deferred round due"] --> CL["Classify (13.2) and write the gap record"]
+  CL --> LO{"Object in catalog.json?"}
+  LO -- "no" --> DX["Discovery defect: Alina or Ievgen check the export, catalog updated"]
+  DX --> IM
+  LO -- "yes" --> IM["Impact: usedBy, slices, contracts, scenarios"]
+  IM --> SL{"Object owned by an open slice?"}
+  SL -- "yes" --> RS["Add to that slice"]
+  SL -- "no" --> GS["New gap slice in slices.json, round N, approved like any slice"]
+  RS --> CM["Change mode: re-analyse only the impacted records (inventory, stories)"]
+  GS --> CM
+  CM --> R1["Component back to in-review: R1 for the impacted part"]
+  R1 --> R2["R2: scenarios added or corrected"]
+  R2 --> DEV["Fix lane or normal lanes, PR with round N and fixes"]
+  DEV --> R4["R4 on dev, then UAT on test"]
+  R4 --> ACC["accepted"]
+  CL -- "rootCause agent-library" --> LIB["PR to knab-ai-sdlc-agents (conv-lessons), so the next application avoids it"]
+```
+
+- **A round is a planning batch.** Gaps found during one UAT drop are collected, sliced and planned together as
+  round N. A high-severity gap goes straight in without waiting for the batch.
+- **Change mode already exists for BA work** (`appian-ba-analysis/agents/shared/change-mode.md`: a change plan,
+  then a patch-merge, then a check that nothing else changed). A gap round reuses it. Only the impacted records
+  are re-analysed, and unchanged reconciled parts keep their status.
+- **Root causes are counted.** The retrospective after each round reads `rootCause` across gaps. Many
+  `slicing` gaps mean the slicer rules need fixing. Many `agent-library` gaps mean an agent or skill needs a fix
+  before the next application.
+
+### 13.5 When an application is fully migrated
+
+"Done" for an application is a check that a script runs, not an opinion. A `completeness` script runs in CI
+for each application and writes its result into `_app/STATUS.md`. The application can be cut over when every
+item passes:
+
+1. **Every object has a final status.** Every UUID in `catalog.json` is `accepted`, `external` (with the owning
+   app accepted) or `out-of-scope` (with approver and reason). The counts of `planned`, `in-progress`,
+   `deferred` and `reopened` objects are zero.
+2. **No silent drops.** Every `unreferenced` object (already flagged by `appian-discovery` and the inventory
+   as a `scope-undecided` candidate issue) has a scope decision. Every active object that no entry point
+   reaches (timer or scheduled process models, web APIs called only from outside, groups, email templates,
+   data stores) belongs to a slice. The slicer uses them as extra roots next to the scope-map entry points.
+3. **Nothing open.** No open discrepancies or gaps. Every `QK-` and `DV-` has a recorded decision.
+4. **Tested.** R2 coverage is 100%, R4 passes for every component, and UAT has accepted every component.
+5. **Beyond functional parity.** A checklist per application has an owner and a result for each of: security
+   and role mapping, data migration, cases still in progress at cutover, integrations and connected systems,
+   notifications and documents, scheduled jobs, reports, performance and audit. The source being frozen does
+   not remove its data or open cases; who owns their migration is still to be decided.
+
+For code to code (.NET, React) item 1 uses the unit list. The script lists every route, controller, job and page
+at the source commit, and each one must map to a unit with a final status. Code-to-code has no R1 (section
+10.2), so this is how a missed endpoint is found.
+
+### 13.6 Improvements to build
+
+| # | Improvement | Owner (proposed) |
+|---|---|---|
+| C1 | `team-sync start --lane fix` and the `reopened` status; `team-sync release` / `--reassign` | Maintainers |
+| C2 | Gap types, `round`, `origin` and `rootCause` in the discrepancy schema | Maintainers, Anton |
+| C3 | `accepted`, `reopened`, `out-of-scope` and `deferred` in the `migration-map` schema; bot reading UAT results | Maintainers |
+| C4 | `completeness` script per application (Appian catalog; code-to-code entry-point enumeration) | Maintainers, Alina |
+| C5 | Slicer extra roots for active objects that no entry point reaches; scope decisions for `unreferenced` objects | Alina, Eduardo |
+| C6 | Promotion rule dev to test in Jenkins and the UAT record | QA, DevOps |
+| C7 | Defect classes in `appian-qa-failure-analyst` and the regression-scenario rule | QA |
+| C8 | Non-functional parity checklist per application | Eduardo, QA |
+
+---
+
+## 14. Jira setup
+
+> **Status: proposal.** What can be configured depends on the project type and on who has admin rights
+> (decision 16 in section 11). Open **Project settings**. A team-managed project says so in the sidebar, and
+> there the project admin can add issue types and statuses. In a company-managed project, statuses, issue types,
+> custom fields and link types need a Jira administrator.
+
+The design works with Jira's defaults and needs no admin changes. Everything Jira cannot hold is in the lane
+files in git. Admin changes are optional improvements.
+
+| What | Who can set it up | How we use it |
+|---|---|---|
+| Issue types Epic, Story, Sub-task, Bug | exist by default | Epic = component (entry point), Story = slice, Sub-task = lane (java, angular, qa), Bug = defect (13.2) |
+| Gap issue type | admin (company-managed) or project admin (team-managed) | optional. Without it, a Gap is a Story with the label `gap` |
+| Labels | anyone, no admin | `lane-java`, `lane-angular`, `lane-qa`, `lane-fix`; `round-2`, `round-3`; `gap-missed`, `gap-misinterpreted`, `gap-deferred`; `defect-parity`, `defect-quirk`, `change`; `found-dev`, `found-uat`. Scripts set labels from a fixed list, so there are no typos |
+| Components | project admin | one per Appian application (`loan-app`, `shared-common`), the same as the module name, for filters and boards |
+| Fix versions | project admin | UAT drop or wave (`uat-2027-01`) |
+| Link types `blocks`, `relates to`, `duplicates`, `clones` | exist by default | `blocks` = `blocked_by` in the lane file; `relates to` = Bug or Gap to the original story; `duplicates` = a semantic duplicate (B7) |
+| Statuses and workflow | admin (company-managed) or project admin (team-managed) | keep the defaults To Do, In Progress, In Review, Done. Only if admin is available, add `UAT` and `Reopened` |
+| Custom fields (UUID, round) | admin | not needed. UUIDs live in the repo, and each ticket links to its ticket folder |
+| Automation rules | project admin (Jira Cloud) | optional, for example to close the Story when all its sub-tasks are Done |
+| API token for `team-sync` | each person, from their own Atlassian account | environment variable, never in files |
+
+**Status mapping** (scripts move the status, and people assign and comment):
+
+| Jira | Sub-task (lane) | Story (slice) | Epic (component) |
+|---|---|---|---|
+| To Do | `planned` | no lane started | |
+| In Progress | `in-progress` (set by `team-sync start`) | any lane in progress | any slice in progress |
+| In Review | `in-review` (set by the bot) | | |
+| Done | `verified` | all lanes `verified` | every object `accepted` (UAT) |
+
+- **One direction.** Scope, links, labels and status go from the repo to Jira, written by `team-sync`, the bot
+  and the slice script (S3). If a person moves a status by hand, the next sync reports the mismatch in
+  `STATUS.md` and does not overwrite it.
+- **One assignee per story** (section 10.2, item 4). The Story assignee is the main lane owner, and each lane
+  sub-task has its own assignee. `team-sync start` checks the sub-task of its lane.

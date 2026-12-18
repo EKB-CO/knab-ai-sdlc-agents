@@ -15,8 +15,8 @@ blocked_by: []
 links:
   jira: https://<jira>/browse/PROJ-101
   prs:
-    - loan-app-backend#41       # merged
-    - loan-app-backend#44       # open
+    - appian-backend#41       # merged
+    - appian-backend#44       # open
 updated: 2026-12-16T08:05:00Z
 ---
 ## Summary

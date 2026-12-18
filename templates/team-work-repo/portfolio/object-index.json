@@ -7,7 +7,7 @@
       "owningApp": "shared-common",
       "status": "migrated",
       "slice": "PROJ-050",
-      "target": { "repo": "shared-common-backend", "path": "src/main/java/com/knab/common/customer/CustomerClient.java", "version": "v1.2" },
+      "target": { "repo": "appian-backend", "path": "apps/shared-common/src/main/java/com/knab/common/customer/CustomerClient.java", "version": "v1.2" },
       "usedBy": ["loan-app", "other-app"]
     },
     "a1b2c3d4-0001-4000-8000-000000000001": {
@@ -16,8 +16,8 @@
       "status": "in-progress",
       "slice": "PROJ-101",
       "targets": [
-        { "lane": "java", "repo": "loan-app-backend", "path": "src/main/java/com/knab/loan/domain/LoanApplication.java", "version": "v0.3.0", "status": "migrated" },
-        { "lane": "angular", "repo": "loan-app-frontend", "path": "src/app/loan/models/loan-application.model.ts", "status": "in-progress" }
+        { "lane": "java", "repo": "appian-backend", "path": "apps/loan-app/src/main/java/com/knab/loan/domain/LoanApplication.java", "version": "v0.3.0", "status": "migrated" },
+        { "lane": "angular", "repo": "appian-frontend", "path": "projects/loan-app/src/app/loan/models/loan-application.model.ts", "status": "in-progress" }
       ],
       "usedBy": ["loan-app"]
     },
