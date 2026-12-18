@@ -4,8 +4,13 @@
 > repository. Sections marked **To build** are the improvements this proposal asks the team to agree on.
 
 Team: Alina and Ievgen (Appian), Anton and Aykui (BA), Eduardo (solution architect), Oleksii and Oleksandr (QA),
-Mindia, Gaziz and Natan (Java), Norbert and Stefan (Angular). Everyone runs agents on a local
-machine. Jira holds the work, GitHub holds the artifacts, Jenkins gates delivery.
+Mindia, Gaziz and Natan (Java), Norbert and Stefan (Angular), Alen (DevOps), Svetlana (AI Factory engineer).
+Everyone runs agents on a local machine. Jira holds the work, GitHub holds the artifacts, Jenkins gates delivery.
+
+**Who "Maintainers" and "DevOps" are.** In the "Improvements to build" tables, **Maintainers** means Svetlana:
+the agent library, its CI and the agentic tooling (`team-sync`, schemas, generators, the PR bot, the Jira script,
+hooks, profiles). **DevOps** means Alen: Jenkins, environments (dev, test, prod), merge queues, builds per module
+and promotion. The work list per person is in [BACKLOG.md](BACKLOG.md).
 
 **Backups for single-person roles.** Every approval or review that one person owns has a named backup, so
 an absence or a time-zone gap does not stop the flow. The backup is listed in CODEOWNERS next to the owner
@@ -93,7 +98,8 @@ tokens spent. Usage is in the [team guide, Option C](TEAM_GUIDE.md#option-c-only
 | Mindia | `java-dev`, plus `architecture` as Eduardo's backup |
 | Gaziz, Natan | `java-dev` |
 | Norbert, Stefan | `angular-dev` |
-| Library maintainers | `factory` (local-only, never installed on headless workers) |
+| Alen (DevOps) | `architecture` (holds `devops-engineer`, `iac.instructions.md`, `github-actions-sdlc-pipeline`); to confirm with Alen |
+| Svetlana (library maintainer, AI Factory) | `factory` (local-only, never installed on headless workers) |
 
 **Complete mapping.** The repository currently has **50 agents and 38 skills**. Every one of them appears in at
 least one profile below. Duplication across profiles is intended: an asset used by several roles is listed
@@ -317,12 +323,15 @@ The YAML front matter is read by CI and by agents. The body is for people.
 
 ```markdown
 ---
-ticket: PROJ-123
+ticket: PROJ-123                # Jira story of the slice (also the folder name)
+slice: SL-loan-app-001          # stable slice id from slices.json (section 5.1)
+subtask: PROJ-126               # Jira sub-task of this lane, from slices.json jira.subtasks
 lane: java                      # ba | architecture | qa | java | angular | fix
 stage: dev                      # inventory | stories | architecture | qa-baseline | dev | qa-parity | uat | done
 round: 1                        # 1 = first migration; 2+ = gap round (section 13)
 owner: mindia
-scope_components: ["a1b2c3d4-...", "e5f6a7b8-..."]   # entry-point UUIDs
+component: "a1b2c3d4-..."       # entry-point UUID of the slice's component
+owns: ["a1b2c3d4-...", "e5f6a7b8-..."]   # object UUIDs this lane works on
 reconciliation: reconciled      # open | in-review | reconciled
 blocked_by: []
 links:
@@ -836,9 +845,9 @@ flowchart TD
   L -- "planned in this slice or needs-rework" --> C
   L -- "planned in another slice" --> M2
   L -- "unmapped, owned by another app" --> M3["Do not convert here. Raise a ticket for the owning app"]
-  L -- "unmapped, owned by this app" --> C{"Register in-progress entry in migration-map.json (PR)"}
-  C -- "conflict: someone registered it first" --> M2
-  C -- "merged" --> M4["Convert, then record target, version and contract in the map"]
+  L -- "unmapped, owned by this app" --> C{"team-sync start registers in-progress in migration-map.json (direct push to main)"}
+  C -- "push rejected, fresh lookup shows someone registered it first" --> M2
+  C -- "pushed" --> M4["Convert, then record target, version and contract in the map"]
   M4 --> W{"Semantic duplicate check (backstop)"}
   W -- "similar logic under a different UUID" --> H["Report as a discrepancy for a human"]
   W -- "none" --> OK["Done"]
@@ -1292,7 +1301,7 @@ object can be followed from the catalog to the migration map. The
 | Source (frozen Appian) | R3 baseline runs. It is the reference for any "how should it behave" question. | QA | expected behaviour |
 | dev | Jenkins deploys `main` of both code repos after each merge. QA runs R4 parity against the source. | QA | `verified` per component |
 | test (UAT) | Release candidates promoted from dev. Client key users run acceptance. | client key users, QA records | `accepted` per component, or Bug tickets |
-| prod | Cutover per application, after the completeness check passes (13.5) | architect, DevOps | application in `maintenance` |
+| prod | Cutover per application, after the completeness check passes (13.5) | architect, Alen (DevOps) | application in `maintenance` |
 
 - **Promotion rule.** Only builds that passed R4 on dev for the components in the drop go to test. A fix for a
   UAT defect goes through dev and the R4 rerun for that component first, and then goes to test again.
@@ -1424,7 +1433,7 @@ at the source commit, and each one must map to a unit with a final status. Code-
 | C3 | `accepted`, `reopened`, `out-of-scope` and `deferred` in the `migration-map` schema; bot reading UAT results | Maintainers |
 | C4 | `completeness` script per application (Appian catalog; code-to-code entry-point enumeration) | Maintainers, Alina |
 | C5 | Slicer extra roots for active objects that no entry point reaches; scope decisions for `unreferenced` objects | Alina, Eduardo |
-| C6 | Promotion rule dev to test in Jenkins and the UAT record | QA, DevOps |
+| C6 | Promotion rule dev to test in Jenkins and the UAT record | Alen (promotion), QA (UAT record) |
 | C7 | Defect classes in `appian-qa-failure-analyst` and the regression-scenario rule | QA |
 | C8 | Non-functional parity checklist per application | Eduardo, QA |
 

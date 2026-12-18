@@ -26,6 +26,11 @@ Local copy scripts are supplied for Windows and macOS; no dmtools is involved.
 See the [overview](../README.md) and [implementation plan](IMPLEMENTATION_PLAN.md)
 for the catalog, release gates and headless factory design.
 
+**Working as a team.** How the distributed team shares work between local sessions (the `knab-team-work`
+repo, ticket and lane files, slices, reconciliation, UAT, bug fixing and gap rounds) is described in the
+[team operating model](TEAM_OPERATING_MODEL.md). What still has to be built in this library for that model,
+per person, is in the [backlog](BACKLOG.md).
+
 ## 1. Install and sign in to Copilot
 
 Install your organization's supported Copilot CLI/Desktop version and sign in

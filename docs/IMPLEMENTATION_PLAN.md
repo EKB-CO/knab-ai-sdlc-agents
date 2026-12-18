@@ -147,7 +147,10 @@ Preserve every bundle's referenced files and licenses. A resolver must reject
 missing dependencies, duplicate names, stale references, and conflicting
 instructions; do not assume undocumented prompt precedence resolves conflicts.
 
-**No custom YAML profiles, profile parser, or composition schema are needed.**
+**No composition schema or new profile engine is needed.** *(Updated: role profiles were added later as plain
+install manifests, `.github/profiles/<name>.profile`, one asset per line, used only by the install scripts and
+checked by `scripts/validate-catalog.py`; see [TEAM_OPERATING_MODEL.md, section 2](TEAM_OPERATING_MODEL.md#2-three-layers).
+They select which native files to install and do not change how agents are composed.)*
 Use native selectable `.agent.md` agents, natively discovered `SKILL.md`
 procedures, common/path-scoped `.instructions.md`, and project artifacts.
 Existing dmtools runner configurations suffice for headless Jenkins orchestration.

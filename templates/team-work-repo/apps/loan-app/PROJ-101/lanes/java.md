@@ -4,7 +4,8 @@ ticket: PROJ-101                # Jira story of the slice (folder name); resolve
 slice: SL-loan-app-001          # stable slice id from slices.json
 subtask: PROJ-106               # Jira sub-task of this lane (slices.json jira.subtasks.java); team-sync start checks its assignee
 lane: java                      # ba | architecture | qa | java | angular | fix
-stage: dev                      # inventory | stories | architecture | qa-baseline | dev | qa-parity | done
+stage: dev                      # inventory | stories | architecture | qa-baseline | dev | qa-parity | uat | done
+round: 1                        # 1 = first migration; 2+ = gap round
 owner: mindia
 component: a1b2c3d4-0001-4000-8000-000000000001
 owns:
