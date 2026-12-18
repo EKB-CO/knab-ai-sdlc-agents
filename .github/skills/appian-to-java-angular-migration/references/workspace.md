@@ -40,7 +40,7 @@ migration.config.json
     plan/                    migration-plan.json (+ .md), plan-verdict.json, plan-review.md,
                              user-stories.json + work-plan.md (stage 02 feature view), architecture-decisions.json (+ .md), test-strategy.json
     analysis/<ObjectName>.json
-    assessment/              written only by appian-interface-capture: sitemap.json, component-inventory.json, captures/, visual-diff/
+    assessment/              library-coverage.json (written by appian-analyser, from layoutTree, no browser); captures/ (Tier-B pages only: <slug>.png, theme-vars.json, capture-meta.json) and visual-diff/ (both tiers), written only by appian-interface-capture
     reviews/<ObjectName>-review.md, <ObjectName>-verdict.json (and _final-* for stage 10)
     ssot/                    data-model.json, CDT-catalogue.json, seed-data.json, rules-catalogue.md, business-rules.json,
                              integration-register.json, schema-hints.json, security-matrix.json, design-tokens.json,

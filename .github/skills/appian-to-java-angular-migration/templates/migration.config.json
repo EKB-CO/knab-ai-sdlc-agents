@@ -49,7 +49,11 @@
       "angularMeasurement": "REPLACE_WITH_APPROVED_ANGULAR_COMPATIBLE_TOOL"
     },
     "format": { "java": "spotless-google-java-format", "angular": "prettier-eslint" },
-    "visualDiff": { "pass": 95, "passWithGaps": 80 }
+    "visualDiff": {
+      "pass": 95,
+      "passWithGaps": 80,
+      "tierBCriteria": ["complexity:HIGH", "libraryGap", "brandedStyling", "reviewerRequested"]
+    }
   },
   "infra": {
     "iac": "REPLACE_AT_INTAKE",

@@ -12,7 +12,7 @@ Role: the **Appian Discovery** agent runs **once per application**, before any p
 
 Companion docs: [../pipeline.md](../pipeline.md), [../stages.json](../stages.json), [../workspace.md](../workspace.md), [../guardrails.md](../guardrails.md), [../gates.md](../gates.md).
 
-> **Merge change:** The discovery JSON files (the four originals plus `scope-candidates.json`) are written to `<workspace>/appian/discovery/` (Alina's `./migration-output/discovery/`); the stage documents `codebase-map.md` and `result.json` go to the stage directory `<workspace>/01-discovery/`. Per-object/loop state (`progress.json`, `migration-status.md`) stays in `<workspace>/appian/`. The page-level capture part of Alina's step 0 is the separate procedure [interface-capture.md](interface-capture.md) (discover mode), also run in stage 01.
+> **Merge change:** The discovery JSON files (the four originals plus `scope-candidates.json`) are written to `<workspace>/appian/discovery/` (Alina's `./migration-output/discovery/`); the stage documents `codebase-map.md` and `result.json` go to the stage directory `<workspace>/01-discovery/`. Per-object/loop state (`progress.json`, `migration-status.md`) stays in `<workspace>/appian/`. Alina's step 0 page-level capture no longer happens here: this procedure already inventories every site page/interface and scores its complexity, so [interface-capture.md](interface-capture.md) now runs only inside stage 07, per task, and only takes a reference screenshot for pages the plan tiers "B".
 
 ## SOURCE ENVIRONMENT - READ-ONLY (applies to the whole procedure)
 
@@ -274,7 +274,7 @@ Typical triggers: custom Appian plugins with no Java/Angular equivalent, process
 > - **Scope proposal**: counts of `ROOT` / `REACHABLE` / `UNREFERENCED` / `DEAD_TRANSITIVE` / `UNCERTAIN` (they sum to `objectCount`), by type and by component; roots used; known limits.
 > - **Open decisions**: every `OPEN` `DD-###` / `Q-###` with title and category.
 > - **Metadata gaps**: anything in `metadataGaps` and what it blocks.
-> - **Next step**: hand-off to stage 02 inventory (business-analyst) and to [interface-capture.md](interface-capture.md) discover mode.
+> - **Next step**: hand-off to stage 02 inventory (business-analyst). Interface pages captured here are scheduled for `appian-interface-capture` only in stage 07, per task.
 
 ### 6. `result.json` (stage contract)
 
