@@ -17,6 +17,11 @@ def bash_path(path):
     return value
 
 
+def find_powershell():
+    """Windows PowerShell is `powershell`; PowerShell 7 on Linux/macOS (and optionally Windows) is `pwsh`."""
+    return shutil.which("powershell") or shutil.which("pwsh")
+
+
 def find_bash():
     """A bash that actually runs. On Windows `bash` on PATH is often the WSL launcher with no distro
     installed, so probe candidates and fall back to Git Bash."""
@@ -42,8 +47,8 @@ class InstallTests(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.base = Path(self.temporary.name).resolve()
         self.runtimes = []
-        if shutil.which("powershell"):
-            self.runtimes.append(("powershell", shutil.which("powershell")))
+        if find_powershell():
+            self.runtimes.append(("powershell", find_powershell()))
         if find_bash():
             self.runtimes.append(("bash", find_bash()))
         self.assertTrue(self.runtimes, "Install PowerShell or Bash to run installer checks.")
@@ -430,8 +435,8 @@ class HeadlessTests(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.base = Path(self.temporary.name).resolve()
         self.runtimes = []
-        if shutil.which("powershell"):
-            self.runtimes.append(("powershell", shutil.which("powershell")))
+        if find_powershell():
+            self.runtimes.append(("powershell", find_powershell()))
         if find_bash():
             self.runtimes.append(("bash", find_bash()))
         self.assertTrue(self.runtimes)

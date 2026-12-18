@@ -98,7 +98,7 @@ function Get-Signature([string]$Path) {
     $root = Get-Item -LiteralPath $Path -Force
     if (-not $root.PSIsContainer) { return 'F:' + (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
     $entries = [string[]]@(foreach ($item in Get-ChildItem -LiteralPath $Path -Recurse -Force) {
-        $relative = $item.FullName.Substring($root.FullName.Length).TrimStart('\').Replace('\', '/')
+        $relative = $item.FullName.Substring($root.FullName.Length).TrimStart('\', '/').Replace('\', '/')
         if ($relative -match '[\r\n\t]') { throw "Unsupported asset filename: $($item.FullName)" }
         if ($item.PSIsContainer) { 'D:' + $relative } else {
             'F:' + $relative + ':' + (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -166,7 +166,7 @@ if ($Scope -eq 'Headless') {
     $instrRoot = Join-Path $src 'instructions'
     if (Test-Path -LiteralPath $instrRoot) {
         $instrFiles = @(Get-ChildItem -LiteralPath $instrRoot -Recurse -File | ForEach-Object {
-            'instructions/' + $_.FullName.Substring($instrRoot.Length).TrimStart('\').Replace('\', '/')
+            'instructions/' + $_.FullName.Substring($instrRoot.Length).TrimStart('\', '/').Replace('\', '/')
         })
         [System.Array]::Sort($instrFiles, [System.StringComparer]::Ordinal)
         foreach ($f in $instrFiles) { $units.Add($f) }
@@ -247,7 +247,7 @@ if ($Scope -eq 'Headless') {
         Assert-NoLinks $dest
         if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
         New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dest) | Out-Null
-        $from = Join-Path $src ($rel -replace '/', '\')
+        $from = Join-Path $src $rel.Replace('/', [string][System.IO.Path]::DirectorySeparatorChar)
         Copy-Item -LiteralPath $from -Destination $dest -Recurse
         if ((Get-Fingerprint $dest) -cne (Get-Fingerprint $from)) { throw "Copy verification failed: $dest" }
         $copied += $rel
@@ -294,9 +294,9 @@ if ($Scope -eq 'Headless') {
 
 $state = Join-Path $target '.knab-agents-state'
 $record = Join-Path $state 'profile'
-$agentSource = Join-Path $library '.github\agents'
-$skillSource = Join-Path $library '.github\skills'
-$instrRoot = Join-Path $library '.github\instructions'
+$agentSource = Join-Path (Join-Path $library '.github') 'agents'
+$skillSource = Join-Path (Join-Path $library '.github') 'skills'
+$instrRoot = Join-Path (Join-Path $library '.github') 'instructions'
 Assert-NoLinks $state
 Assert-NoLinks $agentSource
 Assert-NoLinks $skillSource
@@ -360,14 +360,14 @@ if ($mode -eq 'full') {
         foreach ($name in $p.Instruction) {
             $files = @()
             if ($name.EndsWith('/')) {
-                $dir = Join-Path $instrRoot ($name.TrimEnd('/') -replace '/', '\')
+                $dir = Join-Path $instrRoot $name.TrimEnd('/').Replace('/', [string][System.IO.Path]::DirectorySeparatorChar)
                 if (-not (Test-Path -LiteralPath $dir -PathType Container)) { throw "Profile '$part' names an instruction folder that is not in the catalog: $name" }
                 $files = [string[]]@(Get-ChildItem -LiteralPath $dir -Recurse -File | ForEach-Object {
-                    $_.FullName.Substring($instrRoot.Length).TrimStart('\').Replace('\', '/')
+                    $_.FullName.Substring($instrRoot.Length).TrimStart('\', '/').Replace('\', '/')
                 })
                 [System.Array]::Sort($files, [System.StringComparer]::Ordinal)
             } else {
-                if (-not (Test-Path -LiteralPath (Join-Path $instrRoot ($name -replace '/', '\')) -PathType Leaf)) {
+                if (-not (Test-Path -LiteralPath (Join-Path $instrRoot $name.Replace('/', [string][System.IO.Path]::DirectorySeparatorChar)) -PathType Leaf)) {
                     throw "Profile '$part' names an instruction file that is not in the catalog: $name"
                 }
                 $files = @($name)
@@ -376,7 +376,7 @@ if ($mode -eq 'full') {
                 if ($seen.ContainsKey("instructions/$rel")) { continue }
                 $seen["instructions/$rel"] = $true
                 if ($Scope -eq 'User') { $instrSkipped++; continue }
-                $relWin = $rel -replace '/', '\'
+                $relWin = $rel.Replace('/', [string][System.IO.Path]::DirectorySeparatorChar)
                 Add-Unit (Join-Path $instrRoot $relWin) (Join-Path (Join-Path $target 'instructions') $relWin) (Join-Path (Join-Path $state 'instructions') ($relWin + '.sha256'))
                 $instrCount++
             }
@@ -420,7 +420,7 @@ if ($mode -eq 'profile') {
         if (-not (Test-Path -LiteralPath $groupRoot -PathType Container)) { continue }
         $recordFiles = @(Get-ChildItem -LiteralPath $groupRoot -Recurse -File -Filter '*.sha256' | Sort-Object { $_.FullName } -CaseSensitive)
         foreach ($recordFile in $recordFiles) {
-            $rel = $recordFile.FullName.Substring($groupRoot.Length).TrimStart('\')
+            $rel = $recordFile.FullName.Substring($groupRoot.Length).TrimStart('\', '/')
             $rel = $rel.Substring(0, $rel.Length - '.sha256'.Length)
             $dest = Join-Path (Join-Path $target $group) $rel
             if ($selectedDestinations.ContainsKey($dest)) { continue }
