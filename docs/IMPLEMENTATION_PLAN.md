@@ -149,7 +149,7 @@ instructions; do not assume undocumented prompt precedence resolves conflicts.
 
 **No composition schema or new profile engine is needed.** *(Updated: role profiles were added later as plain
 install manifests, `.github/profiles/<name>.profile`, one asset per line, used only by the install scripts and
-checked by `scripts/validate-catalog.py`; see [TEAM_OPERATING_MODEL.md, section 2](TEAM_OPERATING_MODEL.md#2-three-layers).
+checked by `scripts/validate-catalog.py`; see [the operating model, three layers](operating-model/02-repositories-and-files.md#three-layers).
 They select which native files to install and do not change how agents are composed.)*
 Use native selectable `.agent.md` agents, natively discovered `SKILL.md`
 procedures, common/path-scoped `.instructions.md`, and project artifacts.

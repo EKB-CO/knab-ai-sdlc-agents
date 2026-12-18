@@ -1,6 +1,6 @@
 <!--
 DRAFT for team discussion. Code-to-code variant (.NET or React source). See templates/code-repo/README.md and
-docs/TEAM_OPERATING_MODEL.md section 5.2. For Appian sources use ../pull_request_template.md.
+docs/operating-model/04-delivery-flow.md (Other sources). For Appian sources use ../pull_request_template.md.
 Select this template with ?template=code-to-code.md in the PR URL, or copy it over pull_request_template.md in
 a repo that only receives code-to-code work.
 The `migration` block is machine-readable: a required check validates it, and after merge a bot in
@@ -18,7 +18,7 @@ migration:
   ticket: SCRUM-123
   lane: java                      # java | angular | qa   (qa = test-only PR, changes no target status)
   component: ""                   # business capability of the slice, for example capability:loan-approval
-  contract: ""                    # contract.lock version this PR implements, or the external contract it calls; empty if none
+  contract: ""                    # contract.lock version this PR implements, or the external contract it calls; empty if none; a mismatch is tracked and never blocks
   units:                          # every unit this PR migrates, one entry each
     - unit: ""                    # unit id from slices.json: <kind>:<name>, for example flow:billing-example
       target: ""                  # path of the main target file in this repo (a test file for lane qa)

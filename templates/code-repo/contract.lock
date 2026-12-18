@@ -1,5 +1,5 @@
 {
-  "$comment": "DRAFT example. The contract version this repo implements. A contract change is its own PR in knab-team-work that both the java and angular lanes review.",
+  "$comment": "DRAFT example. A record (not a lock) of the contract version this repo implements. A mismatch is tracked as a discrepancy and never blocks an engineer or an agent. A contract change is its own PR in knab-team-work that both the java and angular lanes review.",
   "contract": "apps/loan-app/PROJ-101/architecture/loan-api.yaml",
   "version": "v1.2",
   "hash": "sha256:7c3e90d1...",

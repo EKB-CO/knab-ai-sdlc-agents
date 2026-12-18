@@ -203,7 +203,7 @@ Both options above install the whole catalog. To load only what your role needs,
 role profile. A profile lists agents, the skills those agents invoke (skills carry their own
 scripts and templates) and, at repository scope, path-scoped instructions. `core` (shared basics) is
 always added. Profiles live in [`.github/profiles/`](../.github/profiles) and are described in
-[section 2 of the operating model](TEAM_OPERATING_MODEL.md#2-three-layers).
+[roles and profiles in the operating model](operating-model/01-roles-and-profiles.md).
 
 | Profile | For |
 |---|---|

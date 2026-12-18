@@ -19,7 +19,7 @@ migration:
   round: 1                        # 1 = first migration; 2+ = gap round
   fixes: []                       # Bug or gap ids this PR closes; objects may be [] for a `change` ticket
   component: ""                   # entry-point UUID of the component this slice belongs to
-  contract: ""                    # contract.lock version this PR implements, for example v1.2
+  contract: ""                    # contract.lock version this PR implements, for example v1.2; optional, a mismatch is tracked and never blocks
   objects:                        # every Appian object this PR migrates, one entry each
     - uuid: ""                    # Appian object UUID, must exist in the app's catalog.json
       target: ""                  # path of the main target file in this repo

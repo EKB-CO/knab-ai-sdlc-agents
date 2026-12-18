@@ -11,7 +11,7 @@ sync-back tooling exist but are **not on `main`** (they are on `feature/team-ope
 `feature/skill-sync-tooling`). Many items are partly there and have a good base: discovery has UUIDs, reachability and
 extra roots, BA has change mode and a Portfolio Index, and QA has scenario traceability and a release gate.
 
-**Phases** (from [section 10.1](TEAM_OPERATING_MODEL.md#101-phasing-and-staffing)): **P1** pilot on one small Appian
+**Phases** (from [phasing](operating-model/09-rollout-and-decisions.md#phasing-and-staffing)): **P1** pilot on one small Appian
 application, **P2** an M-size Appian application plus one .NET module, **P3** UAT, fix lane and gap rounds. In P1
 everything not built yet is done by hand. **Size:** S under 2 days, M up to a week, L more than a week.
 
