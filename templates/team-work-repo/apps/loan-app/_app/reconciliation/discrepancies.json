@@ -54,6 +54,27 @@
       "status": "open",
       "ticket": "PROJ-101",
       "resolution": ""
+    },
+    {
+      "id": "DSC-0107",
+      "stage": "gap",
+      "type": "missed-in-migration",
+      "origin": "uat",
+      "round": 2,
+      "component": "a1b2c3d4-0001-4000-8000-000000000010",
+      "summary": "In UAT no reminder reaches the approver after 2 days; the source timer process LOAN_approvalReminder was never sliced because no entry point reaches it",
+      "objects": ["a1b2c3d4-0001-4000-8000-000000000013"],
+      "rootCause": "slicing",
+      "evidence": {
+        "source": "R3-source-baseline/a1b2c3d4-0001-4000-8000-000000000010.md#scenario-14",
+        "uat": "PROJ-480"
+      },
+      "severity": "high",
+      "owner": "anton",
+      "status": "open",
+      "slice": "SL-loan-app-003",
+      "ticket": "PROJ-481",
+      "resolution": ""
     }
   ]
 }

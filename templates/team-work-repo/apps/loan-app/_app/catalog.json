@@ -95,6 +95,16 @@
       "dependsOn": ["a1b2c3d4-0001-4000-8000-000000000005"]
     },
     {
+      "uuid": "a1b2c3d4-0001-4000-8000-000000000013",
+      "type": "processModel",
+      "name": "LOAN_approvalReminder",
+      "description": "Timer process: reminds the approver of an open approval after 2 days (no entry point reaches it; missed in round 1, see slice SL-loan-app-003)",
+      "owningApp": "loan-app",
+      "usedBy": ["loan-app"],
+      "versionHash": "sha256:bb55...",
+      "dependsOn": ["a1b2c3d4-0001-4000-8000-000000000010"]
+    },
+    {
       "uuid": "b2c3d4e5-0001-4000-8000-000000000001",
       "type": "integration",
       "name": "COMMON_getCustomer",

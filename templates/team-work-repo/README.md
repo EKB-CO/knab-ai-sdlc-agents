@@ -5,7 +5,7 @@ discuss, not final schemas. All files use one fictional application (`loan-app`)
 (`shared-common`), and the same object UUIDs, so you can follow one object across files.
 
 Follow `a1b2c3d4-0001-4000-8000-000000000005` (rule `LOAN_calculateEligibility`) through:
-catalog, scope-map, slices (owned by PROJ-101, external in PROJ-102), migration-map (migrated), and
+catalog, scope-map, slices (owned by slice SL-loan-app-001 = Jira PROJ-101, external in SL-loan-app-002 = PROJ-102), migration-map (migrated), and
 discrepancies (DSC-0001 concerns the constant it uses).
 
 ## Files
@@ -16,7 +16,7 @@ discrepancies (DSC-0001 concerns the constant it uses).
 | `portfolio/object-index.json` | cross-app lookup: UUID to owning app, status, target | **CI, generated** | 3, 7 |
 | `apps/loan-app/_app/catalog.json` | every Appian object: UUID, type, name, owner app, usedBy, version hash, dependencies | **script, generated** from the export | 6, 7 |
 | `apps/loan-app/_app/scope-map.json` | components keyed by entry-point UUID, with their object UUIDs and externals | script proposes; Anton, Alina, Eduardo approve | 6 |
-| `apps/loan-app/_app/slices.json` | ticket-sized slices: owned objects, externals, waves, size | slicer; Eduardo and Anton approve | 5.1 |
+| `apps/loan-app/_app/slices.json` | ticket-sized slices: stable slice id, owned objects, externals, waves, rounds, size, Jira keys (story, lane sub-tasks, related bugs and gaps) | slicer (id, scope); Jira script S3 (`jira` block); Eduardo and Anton approve | 5.1 |
 | `apps/loan-app/_app/migration-map.json` | migration status per object, with targets and PR links | slicer (`planned`), `team-sync` (`in-progress`), **CI bot** (`migrated`) | 7 |
 | `apps/loan-app/_app/reconciliation/discrepancies.json` | single log of discrepancies for R1 to R4 | agents through one script | 6, 8 |
 | `apps/loan-app/_app/reconciliation/component-status.json` | state of R1 to R4 per component | **CI, generated** | 8 |

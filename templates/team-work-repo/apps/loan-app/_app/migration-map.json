@@ -7,7 +7,7 @@
       "name": "LOAN_Application",
       "status": "in-progress",
       "statusReason": "java target migrated, angular target still in progress",
-      "slice": "PROJ-101",
+      "slice": "SL-loan-app-001",
       "requiredLanes": ["java", "angular"],
       "targets": [
         { "lane": "java", "repo": "appian-backend", "path": "apps/loan-app/src/main/java/com/knab/loan/domain/LoanApplication.java", "version": "v0.3.0", "status": "migrated", "pr": "appian-backend#41" },
@@ -21,7 +21,7 @@
       "uuid": "a1b2c3d4-0001-4000-8000-000000000005",
       "name": "LOAN_calculateEligibility",
       "status": "migrated",
-      "slice": "PROJ-101",
+      "slice": "SL-loan-app-001",
       "requiredLanes": ["java"],
       "targets": [
         { "lane": "java", "repo": "appian-backend", "path": "apps/loan-app/src/main/java/com/knab/loan/service/EligibilityService.java", "version": "v0.3.0", "status": "migrated", "pr": "appian-backend#41" }
@@ -34,7 +34,7 @@
       "uuid": "a1b2c3d4-0001-4000-8000-000000000006",
       "name": "LOAN_MAX_AMOUNT",
       "status": "migrated",
-      "slice": "PROJ-101",
+      "slice": "SL-loan-app-001",
       "requiredLanes": ["java"],
       "targets": [
         { "lane": "java", "repo": "appian-backend", "path": "apps/loan-app/src/main/resources/application.yml", "version": "v0.3.0", "status": "migrated", "pr": "appian-backend#41" }
@@ -48,7 +48,7 @@
       "name": "LOAN_SubmitApplication",
       "status": "in-progress",
       "statusReason": "validation done, persistence open (partial)",
-      "slice": "PROJ-101",
+      "slice": "SL-loan-app-001",
       "owner": "mindia",
       "requiredLanes": ["java"],
       "targets": [
@@ -61,7 +61,7 @@
       "uuid": "a1b2c3d4-0001-4000-8000-000000000002",
       "name": "LOAN_ApplicationForm",
       "status": "in-review",
-      "slice": "PROJ-101",
+      "slice": "SL-loan-app-001",
       "owner": "norbert",
       "requiredLanes": ["angular"],
       "targets": [
@@ -74,7 +74,7 @@
       "uuid": "a1b2c3d4-0001-4000-8000-000000000003",
       "name": "LOAN_ApplicationSummary",
       "status": "planned",
-      "slice": "PROJ-101",
+      "slice": "SL-loan-app-001",
       "requiredLanes": ["angular"],
       "targets": [],
       "updatedBy": "slicer",
@@ -84,7 +84,7 @@
       "uuid": "a1b2c3d4-0001-4000-8000-000000000010",
       "name": "LOAN_ApprovalFlow",
       "status": "planned",
-      "slice": "PROJ-102",
+      "slice": "SL-loan-app-002",
       "requiredLanes": ["java"],
       "targets": [],
       "updatedBy": "slicer",
@@ -94,7 +94,7 @@
       "uuid": "a1b2c3d4-0001-4000-8000-000000000011",
       "name": "LOAN_ApprovalTask",
       "status": "planned",
-      "slice": "PROJ-102",
+      "slice": "SL-loan-app-002",
       "requiredLanes": ["angular"],
       "targets": [],
       "updatedBy": "slicer",
@@ -104,7 +104,7 @@
       "uuid": "a1b2c3d4-0001-4000-8000-000000000012",
       "name": "LOAN_approvalRouting",
       "status": "planned",
-      "slice": "PROJ-102",
+      "slice": "SL-loan-app-002",
       "requiredLanes": ["java"],
       "targets": [],
       "updatedBy": "slicer",

@@ -6,7 +6,7 @@
       "name": "COMMON_getCustomer",
       "owningApp": "shared-common",
       "status": "migrated",
-      "slice": "PROJ-050",
+      "slice": "SL-shared-common-001",
       "target": { "repo": "appian-backend", "path": "apps/shared-common/src/main/java/com/knab/common/customer/CustomerClient.java", "version": "v1.2" },
       "usedBy": ["loan-app", "other-app"]
     },
@@ -14,7 +14,7 @@
       "name": "LOAN_Application",
       "owningApp": "loan-app",
       "status": "in-progress",
-      "slice": "PROJ-101",
+      "slice": "SL-loan-app-001",
       "targets": [
         { "lane": "java", "repo": "appian-backend", "path": "apps/loan-app/src/main/java/com/knab/loan/domain/LoanApplication.java", "version": "v0.3.0", "status": "migrated" },
         { "lane": "angular", "repo": "appian-frontend", "path": "projects/loan-app/src/app/loan/models/loan-application.model.ts", "status": "in-progress" }
@@ -25,7 +25,7 @@
       "name": "LOAN_SubmitApplication",
       "owningApp": "loan-app",
       "status": "in-progress",
-      "slice": "PROJ-101",
+      "slice": "SL-loan-app-001",
       "target": null,
       "usedBy": ["loan-app"]
     }

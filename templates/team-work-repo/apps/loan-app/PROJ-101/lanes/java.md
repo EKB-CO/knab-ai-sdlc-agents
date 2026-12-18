@@ -1,7 +1,9 @@
 ---
 # DRAFT example. Written only through `team-sync finish`. PROJ-101/status.md is generated from the lane files.
-ticket: PROJ-101
-lane: java                      # ba | architecture | qa | java | angular
+ticket: PROJ-101                # Jira story of the slice (folder name); resolved to the slice through slices.json jira.story
+slice: SL-loan-app-001          # stable slice id from slices.json
+subtask: PROJ-106               # Jira sub-task of this lane (slices.json jira.subtasks.java); team-sync start checks its assignee
+lane: java                      # ba | architecture | qa | java | angular | fix
 stage: dev                      # inventory | stories | architecture | qa-baseline | dev | qa-parity | done
 owner: mindia
 component: a1b2c3d4-0001-4000-8000-000000000001

@@ -1,15 +1,15 @@
 {
-  "$comment": "DRAFT example. Produced by the slicer, reviewed by Eduardo and Anton, then used to create Jira stories. Each object is owned by exactly one slice; other slices reference it as external. Waves order the work (shared first).",
+  "$comment": "DRAFT example. Produced by the slicer, reviewed by Eduardo and Anton (backups Mindia and Aykui). Each slice has a stable id (SL-<app>-NNN) allocated by the slicer; every other file refers to the slice by this id. The `jira` block is empty when the slicer writes it and is filled by the Jira script (S3) after it creates the story and the lane sub-tasks. The epic is not repeated here: it comes from scope-map.json (`jiraEpic` of the slice's component). There is no slice status field: status is derived from the lane files and migration-map.json and shown in STATUS.md. Each object is owned by exactly one slice; other slices reference it as external. Waves order the work (shared first); rounds number the gap rounds (1 = first migration).",
   "app": "loan-app",
   "approvedBy": ["eduardo", "anton"],
   "limits": { "maxObjects": 12, "maxContextTokens": 40000 },
   "slices": [
     {
-      "ticket": "PROJ-101",
-      "epic": "PROJ-100",
+      "id": "SL-loan-app-001",
       "name": "Loan application: enter, submit, view",
       "component": "a1b2c3d4-0001-4000-8000-000000000001",
       "wave": 1,
+      "round": 1,
       "owns": [
         "a1b2c3d4-0001-4000-8000-000000000001",
         "a1b2c3d4-0001-4000-8000-000000000002",
@@ -19,32 +19,76 @@
         "a1b2c3d4-0001-4000-8000-000000000006"
       ],
       "external": [
-        { "uuid": "b2c3d4e5-0001-4000-8000-000000000001", "owningApp": "shared-common", "status": "migrated", "version": "v1.2" }
+        { "uuid": "b2c3d4e5-0001-4000-8000-000000000001", "owningApp": "shared-common", "ownedBySlice": "SL-shared-common-001", "version": "v1.2" }
       ],
       "dependsOnSlices": [],
       "lanes": ["ba", "architecture", "qa", "java", "angular"],
       "size": { "objects": 6, "complexity": 14, "contextTokens": 18500 },
-      "status": "in-progress"
+      "jira": {
+        "story": "PROJ-101",
+        "subtasks": { "ba": "PROJ-103", "architecture": "PROJ-104", "qa": "PROJ-105", "java": "PROJ-106", "angular": "PROJ-107" },
+        "related": [
+          { "key": "PROJ-456", "type": "bug", "class": "parity" }
+        ],
+        "label": "slice-SL-loan-app-001",
+        "syncedAt": "2026-12-18T10:00:00Z",
+        "syncedHash": "sha256:5d41402a..."
+      }
     },
     {
-      "ticket": "PROJ-102",
-      "epic": "PROJ-110",
+      "id": "SL-loan-app-002",
       "name": "Loan approval: route and decide",
       "component": "a1b2c3d4-0001-4000-8000-000000000010",
       "wave": 2,
+      "round": 1,
       "owns": [
         "a1b2c3d4-0001-4000-8000-000000000010",
         "a1b2c3d4-0001-4000-8000-000000000011",
         "a1b2c3d4-0001-4000-8000-000000000012"
       ],
       "external": [
-        { "uuid": "a1b2c3d4-0001-4000-8000-000000000003", "owningApp": "loan-app", "ownedBySlice": "PROJ-101", "status": "planned" },
-        { "uuid": "a1b2c3d4-0001-4000-8000-000000000005", "owningApp": "loan-app", "ownedBySlice": "PROJ-101", "status": "migrated" }
+        { "uuid": "a1b2c3d4-0001-4000-8000-000000000003", "owningApp": "loan-app", "ownedBySlice": "SL-loan-app-001" },
+        { "uuid": "a1b2c3d4-0001-4000-8000-000000000005", "owningApp": "loan-app", "ownedBySlice": "SL-loan-app-001" }
       ],
-      "dependsOnSlices": ["PROJ-101"],
+      "dependsOnSlices": ["SL-loan-app-001"],
       "lanes": ["ba", "architecture", "qa", "java", "angular"],
       "size": { "objects": 3, "complexity": 8, "contextTokens": 9200 },
-      "status": "planned"
+      "jira": {
+        "story": "PROJ-102",
+        "subtasks": { "ba": "PROJ-108", "architecture": "PROJ-109", "qa": "PROJ-111", "java": "PROJ-112", "angular": "PROJ-113" },
+        "related": [],
+        "label": "slice-SL-loan-app-002",
+        "syncedAt": "2026-12-18T10:00:00Z",
+        "syncedHash": "sha256:7b52009b..."
+      }
+    },
+    {
+      "id": "SL-loan-app-003",
+      "name": "Gap: approval reminder timer (missed in round 1)",
+      "component": "a1b2c3d4-0001-4000-8000-000000000010",
+      "wave": 2,
+      "round": 2,
+      "gaps": ["DSC-0107"],
+      "owns": [
+        "a1b2c3d4-0001-4000-8000-000000000013"
+      ],
+      "external": [
+        { "uuid": "a1b2c3d4-0001-4000-8000-000000000010", "owningApp": "loan-app", "ownedBySlice": "SL-loan-app-002" }
+      ],
+      "dependsOnSlices": ["SL-loan-app-002"],
+      "lanes": ["qa", "java"],
+      "size": { "objects": 1, "complexity": 3, "contextTokens": 4100 },
+      "jira": {
+        "story": null,
+        "subtasks": {},
+        "related": [
+          { "key": "PROJ-480", "type": "bug", "class": "missed", "foundIn": "uat" },
+          { "key": "PROJ-481", "type": "gap", "gap": "DSC-0107" }
+        ],
+        "label": "slice-SL-loan-app-003",
+        "syncedAt": null,
+        "syncedHash": null
+      }
     }
   ]
 }
