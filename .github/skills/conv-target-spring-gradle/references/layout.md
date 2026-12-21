@@ -15,16 +15,24 @@ Base package `<package_root>` (for example `com.knab.orders`). Unit kinds map to
 | `security` | `<root>.security` | `SecurityFilterChain`, role constants |
 | `facade` (.NET) | `<root>.web` | mobile-facing controllers |
 
+Run `scripts/validate-spring-structure.mjs <target-root>` before a Spring unit is marked done and again before
+quality/review. It rejects monolithic `Application.java` files, implementation classes in the root package, misplaced
+Spring stereotypes, multiple top-level types in one file and direct layer violations such as controllers importing
+repositories, JDBC, JPA or `DataSource`.
+
 ## Rules the architecture test enforces
 
-- `web` does not depend on `repository`; `service` does not depend on `web`; `repository` depends on neither `web`
-  nor `service`. A web class that needs data calls a service; when the source's route ran SQL itself, add a small
-  `@Service` in `<root>.service` and have the controller call it.
+- `web` does not depend on `repository` or persistence APIs; `service` does not depend on `web`; `repository`
+  depends on neither `web` nor `service`. A web class that needs data calls a service; when the source's route ran SQL
+  itself, add a small `@Service` in `<root>.service`, move SQL into `<root>.repository`, and have the controller call
+  the service.
 - No `@Autowired`, `@Inject` or `@Resource` on fields.
 
 ## Files
 
-- One public top-level type per file; the file name is the type name.
+- One top-level type per file; the file name is the type name.
+- `Application.java` contains only the `@SpringBootApplication` bootstrap class and optional `main` method. It never
+  contains controllers, services, repositories, request mappings, SQL/JDBC access or DTO/entity types.
 - Every package, including new ones, gets `package-info.java`:
   `@org.jspecify.annotations.NullMarked package <package>;`.
 - Test classes: unit tests `*Test` in `src/test/java`, integration tests `*IT` in `src/integrationTest/java`,

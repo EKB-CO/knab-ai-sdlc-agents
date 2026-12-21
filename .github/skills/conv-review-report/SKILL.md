@@ -16,18 +16,22 @@ converter's assumptions. It reads artifacts and code; it writes only under `.con
    At most 8 per unit. A finding is **valid only if it cites at least one source row and one target row**; drop the rest.
 3. **Backends also run** [API and security review](references/api-security-review.md): endpoint inventory of source and
    target, deterministic checks, and explanations of each endpoint and SQL statement.
-4. **Rank** findings by severity into `review/findings.md`. Fixable findings go back to the owning unit through
+4. **Check source integrity** with
+   `node <conv-workflow>/scripts/source-integrity.mjs check .conversion/<slice> --source <source path>`. Record the
+   result in `review/source-integrity.md`. Drift after oracle approval is a high finding unless the gate already
+   accepted refreshing discovery/oracle or reduced confidence.
+5. **Rank** findings by severity into `review/findings.md`. Fixable findings go back to the owning unit through
    `conv-convert-loop` for **one** checked repair per unit; a repair counts only if the unit check and the relevant
    oracle tests pass afterwards. High findings left open make the stage `warned` and are listed in the report.
    Critical or high security findings are also recorded as escalated decisions: fix before release, or accept the risk
    (a person decides at the final gate).
-5. A bad or unusable review for a unit is reported as `review-failed` for that unit; do not invent findings.
+6. A bad or unusable review for a unit is reported as `review-failed` for that unit; do not invent findings.
 
 ## Stage `report` (owner `conv-reporter`)
 
 Follow [report](references/report.md). Collect measured values into `metrics.json`, write `report.md` from it, run
 `node <this skill>/scripts/check-report-numbers.mjs .conversion/<slice>/report.md .conversion/<slice>/metrics.json`
-until it passes, write `gates/final.md` as `awaiting-approval`, and stop.
+until it passes, check source integrity one last time, write `gates/final.md` as `awaiting-approval`, and stop.
 
 ## Final gate
 

@@ -8,6 +8,12 @@
     "scope": ["<files, routes, controllers or Appian objects in this slice>"],
     "scope_note": "<one line: why this chunk>"
   },
+  "source_integrity": {
+    "file": "source-fingerprint.json",
+    "status": "unknown",
+    "last_checked": null,
+    "reason": null
+  },
   "target": {
     "path": "<from the profile output_dir_template>",
     "branch": "conv/<slice-id>"

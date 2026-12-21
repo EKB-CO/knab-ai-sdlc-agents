@@ -1,5 +1,6 @@
 package __PACKAGE__;
 
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 
@@ -37,6 +38,51 @@ class ArchitectureTest {
                   .should()
                   .dependOnClassesThat()
                   .resideInAnyPackage("..web..", "..service..")
+                  .allowEmptyShould(true));
+
+  @ArchTest
+  static final ArchRule SPRING_COMPONENT_PACKAGES =
+      CompositeArchRule.of(
+              classes()
+                  .that()
+                  .areAnnotatedWith("org.springframework.web.bind.annotation.RestController")
+                  .should()
+                  .resideInAPackage("..web..")
+                  .allowEmptyShould(true))
+          .and(
+              classes()
+                  .that()
+                  .areAnnotatedWith("org.springframework.stereotype.Controller")
+                  .should()
+                  .resideInAPackage("..web..")
+                  .allowEmptyShould(true))
+          .and(
+              classes()
+                  .that()
+                  .areAnnotatedWith("org.springframework.web.bind.annotation.RestControllerAdvice")
+                  .should()
+                  .resideInAPackage("..web..")
+                  .allowEmptyShould(true))
+          .and(
+              classes()
+                  .that()
+                  .areAnnotatedWith("org.springframework.stereotype.Service")
+                  .should()
+                  .resideInAPackage("..service..")
+                  .allowEmptyShould(true))
+          .and(
+              classes()
+                  .that()
+                  .areAnnotatedWith("org.springframework.stereotype.Repository")
+                  .should()
+                  .resideInAPackage("..repository..")
+                  .allowEmptyShould(true))
+          .and(
+              classes()
+                  .that()
+                  .areAnnotatedWith("jakarta.persistence.Entity")
+                  .should()
+                  .resideInAPackage("..entity..")
                   .allowEmptyShould(true));
 
   @ArchTest

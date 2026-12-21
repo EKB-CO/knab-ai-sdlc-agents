@@ -25,6 +25,11 @@
   the loop with the exact diagnostics. When the errors sit in a caller file the unit may not change, say so.
 - Check 2: `./gradlew spotlessApply` then `./gradlew spotlessCheck checkstyleMain -q` for the unit's files.
   Full `./gradlew check` runs in the quality stage.
+- Check 3: run the target Spring structure gate from the library:
+  `node <conv-target-spring-gradle>/scripts/validate-spring-structure.mjs <target-root>`. Do not mark the unit done if
+  it reports a monolithic `Application.java`, root-package implementation class, misplaced Spring stereotype or
+  multiple top-level types in one file. A controller that imports repositories, JDBC, JPA or `DataSource` is also a
+  failed unit; split the missing service/repository units instead of adding logic to the controller.
 - Timestamp rule: never bind or read a Postgres `timestamptz` as `Instant` (the driver does not convert it); use
   `OffsetDateTime`. Never use `java.util.Date`, `java.sql.Date` or `java.sql.Timestamp`; use `java.time` everywhere.
 - The converter does not guess behaviour: for a route, replicate the recorded status, headers and JSON exactly.

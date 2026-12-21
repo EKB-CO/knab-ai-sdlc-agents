@@ -4,6 +4,8 @@
 
 ```text
 run.json            kind, scope, target, per-stage status, gate list (template: templates/run.json)
+source-fingerprint.json
+                    SHA-256 source baseline from scripts/source-integrity.mjs; no file contents
 intake.md           what the user asked, profile values proposed and confirmed, open questions
 prerequisites.md    registries, runtimes, services, env vars, external hosts, each with a state
 inventory.md|json   stack, unit candidates, dependency graph, routes or endpoints, data access, risks
@@ -27,6 +29,25 @@ short `reason` code (`missing-input`, `tool-missing`, `below-target`, `needs-hum
 `oracle-unstable`, `gate-changes-requested`). `warned` means the stage finished with findings that stay visible in
 the report; `failed` means a blocking check still fails; `skipped` needs a reason that a reader can verify.
 A stage that recorded nothing is `skipped`, never `passed`.
+
+## Source integrity
+
+The prerequisites stage creates `.conversion/<slice>/source-fingerprint.json` with:
+
+```sh
+node <conv-workflow>/scripts/source-integrity.mjs write .conversion/<slice> --source <source path>
+```
+
+The artifact records file paths, sizes, hashes, ignored generated directories and a root hash. It never stores source
+contents or secret values. Later stages check it with:
+
+```sh
+node <conv-workflow>/scripts/source-integrity.mjs check .conversion/<slice> --source <source path>
+```
+
+`run.json.source_integrity.status` is `unknown`, `clean`, `drift`, `missing` or `skipped`; update
+`last_checked` and `reason` whenever a check is made. Drift before discovery means refresh discovery. Drift after the
+oracle gate means stop and return to discovery/oracle unless a person accepts a reduced-confidence path in the gate.
 
 ## Units (`units.json`)
 
@@ -64,4 +85,5 @@ history; keep at most the last three change/error pairs in full, older ones by s
 ## Resuming
 
 A new session knows nothing. Read `run.json`, `intake.md`, the last stage's outputs and `units.json`, run
-`conv-state.mjs next`, and continue. If `run.json` and the files disagree, trust the files, fix `run.json` and say so.
+`conv-state.mjs next`, check the source fingerprint when the source path is available, and continue. If `run.json` and
+the files disagree, trust the files, fix `run.json` and say so.

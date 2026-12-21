@@ -17,8 +17,8 @@
       "id": "prerequisites",
       "agent": "conv-discovery",
       "skill": "conv-prerequisites",
-      "outputs": ["prerequisites.md"],
-      "exit": "Registries, runtime versions, services, env vars and external hosts are listed with a state each; missing required values are asked from the user, never guessed."
+      "outputs": ["prerequisites.md", "source-fingerprint.json"],
+      "exit": "Source path and target state are assessed; source fingerprint is baselined or checked; registries, runtime versions, services, env vars and external hosts are listed with a state each; missing required values are asked from the user, never guessed."
     },
     {
       "id": "discovery",

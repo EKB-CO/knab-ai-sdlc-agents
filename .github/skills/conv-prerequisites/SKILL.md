@@ -6,8 +6,21 @@ description: Scan a source slice for what is needed to install, build and start 
 # Prerequisites
 
 Stage `prerequisites`. Read-only scan of the slice's source tree, no installs, no starts. Output
-`.conversion/<slice>/prerequisites.md`. The point is to find out before the oracle stage what would stop the
-original from running, and to ask for it once.
+`.conversion/<slice>/prerequisites.md` and the source fingerprint. The point is to find out before the oracle stage
+what would stop the original from running, prove which source was inspected, and ask for missing input once.
+
+## Preflight checks
+
+- **Source path:** verify `run.json.source.repo_root` + `source.path` resolves to a readable, non-empty directory.
+  Missing or empty source is `blocked` (`missing-input`).
+- **Target path:** inspect `run.json.target.path` without deleting anything. Classify it as `empty`, `prior-run`,
+  `unrelated` or `unknown`; unrelated non-empty targets stop for a human decision.
+- **Toolchain:** record the runtime/build tools that later stages need (for example Node package manager, .NET SDK,
+  Java, Gradle, database CLIs). Missing tools warn here and block only the stages that require them.
+- **Source fingerprint:** run
+  `node <conv-workflow>/scripts/source-integrity.mjs write .conversion/<slice> --source <source path>` on a fresh run.
+  On resume, run `check` instead. If drift is found before discovery, mark discovery stale; after oracle approval,
+  block until a person chooses whether to refresh discovery/oracle or continue with reduced confidence.
 
 ## Scan
 
@@ -45,5 +58,7 @@ approve continuing without them: record that, and expect the oracle stage to ski
 
 ## Exit
 
-Mark `prerequisites` `passed` when nothing required is missing, `warned` when the user continued without values
-(reason `missing-input`), `blocked` when they did not answer. Stop; next stage `discovery`.
+Mark `prerequisites` `passed` when nothing required is missing, the target is safe to use, and source integrity is
+baselined or clean. Mark it `warned` when the user continued without values or with known reduced confidence (reason
+`missing-input` or `source-drift-approved`), `blocked` when they did not answer or the source/target state is unsafe.
+Stop; next stage `discovery`.

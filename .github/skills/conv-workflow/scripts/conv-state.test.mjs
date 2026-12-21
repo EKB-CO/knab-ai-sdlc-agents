@@ -93,9 +93,22 @@ test('validate requires a reason for skipped, warned, failed and blocked stages'
   edit(dir, (run) => {
     run.stages.intake = { status: 'skipped', reason: null, updated: null }
   })
+
   const result = validate(dir)
   assert.equal(result.ok, false)
   assert.match(result.errors.join('\n'), /intake: status skipped needs a reason/)
+})
+
+test('validate checks source integrity state shape when present', () => {
+  const dir = slice()
+  edit(dir, (run) => {
+    run.source_integrity.status = 'mystery'
+    run.source_integrity.last_checked = 1
+  })
+  const result = validate(dir)
+  assert.equal(result.ok, false)
+  assert.match(result.errors.join('\n'), /source_integrity.status/)
+  assert.match(result.errors.join('\n'), /source_integrity.last_checked/)
 })
 
 test('validate rejects a stage that follows an unfinished one and two stages in progress', () => {

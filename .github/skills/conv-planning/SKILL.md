@@ -28,6 +28,10 @@ order, ties and cycles broken by phase (utilities, api, store, hook, component, 
 repository, service, middleware, controller, global), then path. Read `cycles` in its output and break each by
 splitting a unit or recording an interface; do not ignore them.
 
+For backend slices (`node-spring`, `dotnet-spring`, `appian-spring`), also run
+`node <this skill>/scripts/validate-backend-plan.mjs .conversion/<slice>/plan.json`. A non-zero result is a plan
+failure, not a warning: split combined units, fix target package paths and rerun ordering/validation before exit.
+
 ## 3. Test plan
 
 For each unit write 3 to 8 acceptance criteria in `test-plans/<unit>.json` following
@@ -38,5 +42,5 @@ Drop invalid criteria and note why in `dropped`; if none survive, fix the errors
 
 ## 4. Exit
 
-Mark `plan` `passed` when every non-skipped unit has an order position, a target path, rules, and a test plan.
-Create `units.json` with every unit `pending`. Stop; next stage `scaffold`.
+Mark `plan` `passed` when every non-skipped unit has an order position, a target path, rules, a test plan, and all
+required validators pass. Create `units.json` with every unit `pending`. Stop; next stage `scaffold`.

@@ -42,13 +42,17 @@
 ## Backend (Node, .NET, Appian logic to Spring)
 
 - Entity units first: one per table (entity plus `JpaRepository`, `@IdClass` or `@EmbeddedId` for composite keys),
-  from the introspected schema, never from ORM models. Then one unit per source file: validation schemas become
-  `dto`, middleware becomes `middleware`, route files become `controller`, the app composition (global middleware,
-  error handler, mounts) becomes `global`, data-access modules become `repository`, others `service` or `module`.
+  from the introspected schema, never from ORM models. Then split by discovered responsibility, not merely by source
+  file. A single `Program.cs`, Minimal API file or route module that contains payload shapes, SQL/data access,
+  validation, business rules and route handlers becomes separate `dto`, `repository`, `service` and `controller`
+  units with dependencies between them. Route/controller units are thin adapters only.
+- Never create a combined backend unit such as `api-and-services`, `controller service repository`, `all-in-one` or
+  any unit that targets `Application.java`. `Application.java` is scaffold-owned bootstrap code only.
 - Skipped with reason: tests, tooling config, the entry point (becomes `Application.java`), connection pools
   (become `application.yml`), ORM entity files (replaced by schema entities).
 - Order: entities, DTOs, repositories, services, middleware, controllers, global.
-- Package layout `<package_root>.<kind>` with one public top-level type per file.
+- Package layout `<package_root>.<kind>` with one top-level type per file.
+- Run `scripts/validate-backend-plan.mjs` for backend plans; fix every reported error before the plan gate passes.
 - Appian logic additionally: `module` (constants), `client` (integrations), `service` (expression rules of one
   folder), `process` (the bean for a BPMN file), `security`. .NET additionally `facade` and `client`.
 

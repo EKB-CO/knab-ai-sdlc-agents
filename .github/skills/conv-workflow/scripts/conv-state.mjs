@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const skillRoot = path.resolve(here, '..')
 const REASON_REQUIRED = new Set(['warned', 'failed', 'skipped', 'blocked'])
+const SOURCE_INTEGRITY_STATUSES = new Set(['unknown', 'clean', 'drift', 'missing', 'skipped'])
 
 export function loadContract() {
   return JSON.parse(fs.readFileSync(path.join(skillRoot, 'references', 'stages.json'), 'utf8'))
@@ -77,6 +78,25 @@ export function validate(dir) {
   if (typeof run.stages !== 'object' || run.stages === null) {
     errors.push('stages is missing')
     return { ok: false, errors, warnings }
+  }
+  const sourceIntegrity = run.source_integrity
+  if (sourceIntegrity !== undefined) {
+    if (typeof sourceIntegrity !== 'object' || sourceIntegrity === null) {
+      errors.push('source_integrity must be an object')
+    } else {
+      if (typeof sourceIntegrity.file !== 'string' || sourceIntegrity.file === '') {
+        errors.push('source_integrity.file must be a path')
+      }
+      if (!SOURCE_INTEGRITY_STATUSES.has(sourceIntegrity.status)) {
+        errors.push(`source_integrity.status must be one of ${Array.from(SOURCE_INTEGRITY_STATUSES).join(', ')}`)
+      }
+      if (sourceIntegrity.last_checked !== null && sourceIntegrity.last_checked !== undefined && typeof sourceIntegrity.last_checked !== 'string') {
+        errors.push('source_integrity.last_checked must be a string or null')
+      }
+      if (sourceIntegrity.reason !== null && sourceIntegrity.reason !== undefined && typeof sourceIntegrity.reason !== 'string') {
+        errors.push('source_integrity.reason must be a string or null')
+      }
+    }
   }
 
   const ids = contract.stages.map((s) => s.id)

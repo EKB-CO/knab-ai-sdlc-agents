@@ -16,7 +16,7 @@ Collect values from the stage evidence, never from memory. Unmeasured values are
     "tests": { "coverage_lines_before": 0.0, "coverage_lines_after": 0.91, "coverage_branches_after": 0.88, "criteria_proven": 31, "criteria_total": 34, "quarantined": 2 },
     "code_quality": { "checks_run": 6, "checks_failed": 0, "exemptions": [] },
     "dependencies": { "decisions": 9, "escalated": 1, "advisories": 0 },
-    "process": { "repair_rounds": 14, "gates_decided": 3 },
+    "process": { "repair_rounds": 14, "gates_decided": 3, "source_integrity": "clean" },
     "model_usage": { "tokens": null, "note": "not measured in Copilot sessions" }
   },
   "needs_human": ["u-checkout-form"],
@@ -36,8 +36,10 @@ Lighthouse scores. Do not add a section for something you did not measure.
    unmeasured.
 3. **Needs human**: units, quarantined tests, open high findings, exemptions, floor gaps, unresolved questions.
 4. **Quirks and deviations**: behaviour reproduced on purpose, approved deviations.
-5. **Limits**: what the oracle does not cover.
-6. **Reproduce**: the commands that rebuild, test and replay the oracle.
+5. **Source integrity**: baseline file, last check status (`clean`, `drift`, `missing` or `skipped`) and any
+   changed/added/removed paths. A drifted source cannot support an unqualified equivalence claim.
+6. **Limits**: what the oracle does not cover.
+7. **Reproduce**: the commands that rebuild, test, replay the oracle and check source integrity.
 
 Run `check-report-numbers.mjs`; fix the text, not the metrics, until it passes. Then write `gates/final.md` listing the
 evidence in reading order, and stop.

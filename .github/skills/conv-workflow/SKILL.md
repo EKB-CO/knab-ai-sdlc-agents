@@ -26,7 +26,9 @@ and you do exactly one stage per invocation.
 - **Oracle first.** No conversion before the oracle (the tests that decide correctness) exists and its gate is
   approved. Converters never edit oracle files; only the oracle stage does, and each change is logged with a reason.
 - **Source is read-only evidence.** Work in the target folder on branch `conv/<slice>` (or a worktree). Test ids
-  may be added only in the working copy that the oracle runs on, never in the original tree.
+  may be added only in the working copy that the oracle runs on, never in the original tree. The prerequisites stage
+  writes a source fingerprint with `scripts/source-integrity.mjs write`; review/report check it. Source drift after
+  oracle approval is a blocker unless a person accepts refreshing discovery and oracle evidence.
 - **One side only.** A frontend slice converts client code, a backend slice converts server code. Files of the
   other side go to `handoff.json` and are context, never units.
 - **Decisions are evidence.** Dependency choices use [conv-decisions](../conv-decisions/SKILL.md) and are recorded.
@@ -45,7 +47,9 @@ and you do exactly one stage per invocation.
 ## References
 
 - [Run state, files and gates](references/run-state.md)
+- [Source integrity](references/source-integrity.md)
 - [Discovery stage](references/discovery.md) (the stage has no skill of its own)
 - [Repair discipline](references/repair-discipline.md)
 - [Stage contract](references/stages.json), templates in `templates/` (`run.json`, `gate.md`, `conversion.profile.yaml`)
-- Scripts: `scripts/conv-state.mjs init|validate|next` (plain Node, no dependencies).
+- Scripts: `scripts/conv-state.mjs init|validate|next` and
+  `scripts/source-integrity.mjs write|check|status` (plain Node, no dependencies).
