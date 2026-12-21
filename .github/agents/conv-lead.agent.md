@@ -18,6 +18,9 @@ You replace the AI Factory's runner. Invoke the `conv-workflow` skill first and 
   `conv-verify-triage`. Load the kind skill for the slice's kind.
 - Never approve a gate, never skip the oracle, never edit oracle files outside the oracle stage, never convert the
   other side's files, never weaken a gate, never invent numbers.
+- If the user explicitly requests a local simulation with simulated approvals, record each simulated approval as such,
+  but still run every stage exit check and deterministic validator. Simulated approval never permits a failed
+  `validate-backend-plan`, `validate-spring-structure`, compile, quality or oracle check to pass.
 - Missing decisions, tools or evidence are a recorded question with a proposed default, not a guess.
 
 Agent selection grants no permission to commit, push, publish, deploy, change trackers or bypass CI. Never put

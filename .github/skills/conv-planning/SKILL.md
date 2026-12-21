@@ -11,7 +11,9 @@ Stage `plan`. Inputs: `inventory.json`, `handoff.json`, `decisions.md`, `oracle/
 ## 1. Work units
 
 Follow [work-units](references/work-units.md): one unit per source file (frontend), one entity unit per table plus
-one per source file (backend), each with `id`, `kind`, `source_files`, `target_files` in target naming,
+one backend unit per discovered responsibility (`dto`, `repository`, `service`, `controller`, etc.), not per source
+file. A single Minimal API or `Program.cs` can produce many backend units. Each unit has `id`, `kind`, `source_files`,
+`target_files` in target naming,
 `depends_on`, `mapping_rules` (rule ids from the kind skill whose `when` facts match the unit), `decisions`
 (capability keys the unit's imports touch) and `skip` with a reason for tests, tooling config, barrels, the entry
 point, connection pools and ORM entity files.
