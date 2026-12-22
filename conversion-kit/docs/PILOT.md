@@ -18,8 +18,9 @@ One package with `client/` and `server/`: webpack React client, Express server, 
 
 1. Intake with the whole app named: expect **two slices** (`client` as `react-angular`, `server` as `node-spring`), not
    one. Check that the router chooses safe defaults and orders the backend first.
-2. `node-spring` slice, one resource (for example `records`): oracle against a scratch Postgres, probe set, two
+2. `node-spring`, the whole server: expect `source.mode: app` and every route in `ledger.json`. Oracle against a scratch Postgres, probe set, two
    recordings, volatile fields, checkpoint. Then convert, verify with `contract-diff.mjs`, quality, review, report.
+   Read the Java: controllers have typed parameters and no servlet types, and every exclusion in the ledger is justified.
 3. `react-angular` slice, one route group: oracle (Playwright flows, screenshots, network contract), checkpoint, convert with
    strict parity, verify, final verify.
 4. Success: both slices reach the final checkpoint with a report whose numbers pass `check-report-numbers.mjs`; the contract

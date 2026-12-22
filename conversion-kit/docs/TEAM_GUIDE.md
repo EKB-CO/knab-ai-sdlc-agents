@@ -71,17 +71,23 @@ rm -r ~/.copilot/skills/conv-*
 ```
 
 The `conv-*` agents stay. Slices in progress keep their `.conversion/` folder. `conv-state.mjs validate` is stricter now
-and may name evidence that an old slice never wrote.
+and may name evidence that an old slice never wrote. Backend slices from before the logic ledger need `source.mode` in
+`run.json` and a `ledger.json`: reset them to `discovery`, or start them again.
 
 Restart or reload the client after installing if the agents do not show up.
 
 ## 3. Convert a first slice
 
 1. Open the application repository, start `copilot`, select the agent with `/agent` (`conv-lead`).
-2. Give an ordinary task. One chunk, one kind:
+2. Give an ordinary task, one kind. Name the application to convert all of it, or name a part:
 
 ```text
 Use conv-lead to start a conversion slice: the cart and checkout routes of apps/storefront (React) to Angular.
+Run continuously until done or blocked. Do not commit or push.
+```
+
+```text
+Use conv-lead to convert the whole application apps/shop-api (Node, Express) to Spring Boot.
 Run continuously until done or blocked. Do not commit or push.
 ```
 
@@ -99,6 +105,8 @@ Use conv-lead to continue slice storefront-cart.
 5. Check the state any time: `node ~/.copilot/skills/convert/scripts/conv-state.mjs next .conversion/<slice>`.
    To preview the remaining stage sequence without changing files, run
    `node ~/.copilot/skills/convert/scripts/conv-state.mjs sequence .conversion/<slice>`.
+   What is transferred and what is not: `node ~/.copilot/skills/convert/scripts/logic-ledger.mjs summary .conversion/<slice>`.
+   A big application has a folder with `app.json`; `next` works on it too and names the slice.
 
 Prompts for single stages are still possible, but the default conversion behavior is continuous. Stage order is fixed;
 `conv-state.mjs` still refuses invalid state, failed stages and unsafe blockers.

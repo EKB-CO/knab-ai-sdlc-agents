@@ -8,6 +8,24 @@ repair. The stage contract is machine-readable in
 [stages.json](../../.github/skills/convert/references/stages.json); `conv-state.mjs next` tells you the next
 step and `conv-state.mjs sequence` previews the remaining stages.
 
+## Whole application or part
+
+```mermaid
+flowchart TD
+  Request["request"] --> Named{"names a part?"}
+  Named -->|yes| Part["one run, mode part"]
+  Named -->|"no, whole app"| Size{"within the profile limits?"}
+  Size -->|yes| App["one run, mode app, resource by resource"]
+  Size -->|no| Queue["queue: app.json, one run per slice, shared target"]
+  Queue --> Again["replay every slice on the finished target"]
+  Again --> Total["report for the whole application"]
+```
+
+Backend runs keep `ledger.json`, the list of all logic in the source and where it went. `conv-state.mjs` refuses to close
+discovery, oracle, plan, convert and final-verify while it has a gap. Details:
+[logic-ledger.md](../../.github/skills/convert/references/logic-ledger.md) and
+[app-backlog.md](../../.github/skills/convert/references/app-backlog.md).
+
 ## Stages
 
 ```mermaid

@@ -14,7 +14,7 @@ facade) to Spring Boot 3 on Java 21 with the Gradle wrapper. Kind `dotnet-spring
 ## Example
 
 ```text
-Use conv-lead to start a conversion slice: the Applications API (src/Applications.Api, ASP.NET Core) to Spring Boot.
+Use conv-lead to convert the whole Applications API (src/Applications.Api, ASP.NET Core) to Spring Boot.
 The contract comes from recordings/applications.har. Run continuously until done or blocked. Do not commit or push.
 ```
 

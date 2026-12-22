@@ -1,7 +1,7 @@
 # knab-ai-conversion-kit
 
 The AI Factory conversion workflow, distilled into GitHub Copilot instructions, skills and agents. A team
-converts small slices of an application on a laptop, or in a container with Copilot CLI, with no custom
+converts an application, whole or in slices, on a laptop, or in a container with Copilot CLI, with no custom
 pipeline, database, dashboard or orchestrator. The workflow is the same one the AI Factory runs: capture the
 behaviour of the original first, decide dependencies, plan units, convert unit by unit, verify against the
 captured behaviour, test, review independently, report. It runs without
@@ -25,8 +25,15 @@ committed Gradle Wrapper (never Maven), PostgreSQL, Angular. Choices live in `co
 
 ## How it works
 
-- **Slice.** You convert a chunk: a route group, a controller group, one .NET service, one set of Appian objects.
-  The plan holds only in-scope units plus the public API of their dependencies.
+- **Scope.** The request sets it. "Convert this app" converts all of it: a small backend (up to 60 endpoints and 8,000
+  source lines, set in the profile) in one run, a bigger one as a queue of slices that share one target project. Naming a
+  part (a route group, a controller group, a set of Appian objects) converts that part.
+- **Logic ledger.** For backends a script lists every endpoint, function, error message, table and job in the source; the
+  agent adds the business rules. A stage cannot close while one of them has no recording, no unit, no Java target or no
+  proof. The report says "x of y" and lists every exclusion with its reason.
+- **Idiomatic Spring.** Business behaviour is exact, HTTP details are Spring's own.
+  [code-style.md](../.github/skills/convert/targets/spring/code-style.md) defines the code; a script and ArchUnit reject raw
+  requests in controllers, untyped bodies, unused DTOs and similar.
 - **State on disk.** `.conversion/<slice>/` in your repository holds `run.json`, the inventory, the oracle,
   decisions, plan, unit status, report and gate files. A new Copilot session resumes from it.
 - **Stages.** intake, prerequisites, discovery, oracle, decide, plan, scaffold, convert, verify, quality, review,
