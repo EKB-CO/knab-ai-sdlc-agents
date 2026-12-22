@@ -16,6 +16,10 @@ procedure per source is in `sources/<source>/inventory.md`; this page is what ev
   packages. Backend slice: static assets and client files it must not convert. Format:
   `{ "files": [{"path": "...", "reason": "imports express"}], "packages": ["express"] }`.
 
+- `ledger.json` (backends): run `node <skill>/scripts/logic-ledger.mjs refresh .conversion/<slice>` after `handoff.json`
+  exists. Then **read every source file it names line by line**, add the business rules and note each file in `reviewed`
+  ([logic-ledger](../references/logic-ledger.md)). The ledger, not your memory, is the list of what must be converted.
+
 ## Unit kinds
 
 - Angular targets: `module` (utilities, types), `api`, `store`, `hook`, `component`, `page`, `routing`. For Appian UI:
@@ -45,6 +49,7 @@ works from those keys.
 ## Exit
 
 `discovery` is `passed` when every in-scope file is classified as a unit candidate or skipped with a reason, the
-dependency graph has no unexplained gaps, and the handoff file exists (even if empty). Record unanswered questions
+dependency graph has no unexplained gaps, the handoff file exists (even if empty), and
+`logic-ledger.mjs check --stage discovery` passes (backends). Record unanswered questions
 in `inventory.md`; choose conventional local defaults for the ones that change the plan, or block only when no safe
 default exists.

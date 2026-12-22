@@ -84,6 +84,8 @@ A result for older code must be run again. Each id still in a result needs a lin
 - `cart: remove item`: needs_human, unit u-cart-page, two attempts failed
 ```
 
+`probe` also saves a `transport` list. It is information for the report and needs no line here.
+
 Accept a difference only when a client cannot be harmed by it, or list it honestly as `needs_human`. Raw recordings and
 earlier rounds belong in subfolders (`verify/run-1/`, `verify/rounds/`), which are not checked.
 

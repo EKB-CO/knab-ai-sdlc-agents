@@ -25,6 +25,10 @@ target:
     patterns: [standalone-components, signals]
     output_dir_template: "apps/{app}-angular"
 
+scope:                           # whole application in one run up to both limits, above them a queue of slices
+  whole_app_max_endpoints: 60
+  whole_app_max_source_lines: 8000
+
 architecture:                    # expensive to reverse: set these BEFORE the run. Agents never choose them.
                                  # Needed by the slice but null: the decide stage is blocked. Not needed: leave null.
   bpm_engine: null               # operaton | flowable | camunda8 | temporal | none (Appian process models)

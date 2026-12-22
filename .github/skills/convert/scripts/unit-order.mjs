@@ -39,7 +39,7 @@ const FAMILY = {
 }
 
 function compareKeys(a, b) {
-  return a.phase - b.phase || a.path.localeCompare(b.path) || a.id.localeCompare(b.id)
+  return a.resource - b.resource || a.phase - b.phase || a.path.localeCompare(b.path) || a.id.localeCompare(b.id)
 }
 
 /** Strongly connected components (Tarjan) of the subgraph `nodes`; edges are unit -> dependency. */
@@ -82,6 +82,19 @@ function components(nodes, deps) {
   return result
 }
 
+/** Position of each resource: shared first, then a resource after the ones that it depends on. */
+function resourceRanks(units) {
+  const resourceOf = new Map(units.map((u) => [u.id, u.resource ?? '']))
+  const deps = new Map([...resourceOf.values()].map((r) => [r, new Set()]))
+  for (const unit of units) {
+    for (const dep of unit.depends_on ?? []) {
+      if (resourceOf.has(dep) && resourceOf.get(dep) !== (unit.resource ?? '')) deps.get(unit.resource ?? '').add(resourceOf.get(dep))
+    }
+  }
+  const sorted = components(new Set(deps.keys()), deps).flat().filter((r) => r !== 'shared')
+  return new Map(['shared', ...sorted].map((r, rank) => [r, rank]))
+}
+
 export function orderUnits(plan, { phases } = {}) {
   if (!plan || !Array.isArray(plan.units)) throw new Error('plan.units must be a list')
   const list = phases ?? PHASES[FAMILY[plan.kind]] ?? []
@@ -98,6 +111,7 @@ export function orderUnits(plan, { phases } = {}) {
   const ids = new Set(units.map((u) => u.id))
   const unknownKinds = []
   const missing = []
+  const ranks = resourceRanks(units)
   const keyOf = new Map()
   const deps = new Map()
   for (const unit of units) {
@@ -106,7 +120,7 @@ export function orderUnits(plan, { phases } = {}) {
       phase = list.length
       unknownKinds.push({ unit: unit.id, kind: unit.kind ?? null })
     }
-    keyOf.set(unit.id, { phase, path: String(unit.source_files?.[0] ?? ''), id: unit.id })
+    keyOf.set(unit.id, { resource: ranks.get(unit.resource ?? ''), phase, path: String(unit.source_files?.[0] ?? ''), id: unit.id })
     const own = new Set()
     for (const dep of unit.depends_on ?? []) {
       if (dep === unit.id) continue

@@ -10,6 +10,7 @@ intake.md           requested scope, profile values/defaults used, open risks
 prerequisites.md    registries, runtimes, services, env vars, external hosts, each with a state
 inventory.md|json   stack, unit candidates, dependency graph, routes or endpoints, data access, risks
 handoff.json        files of the other side (server files in a frontend slice and the reverse)
+ledger.json         backends: every endpoint, function, message, table, job and rule of the source, and where it went
 oracle/             test assessment, baseline results, suite or contract, volatile fields, screenshots
 decisions.md        one record per capability (see stages/05-decide.md)
 plan.json           ordered units (see stages/06-plan.md); test-plans/<unit>.json
@@ -21,6 +22,10 @@ lessons.md          slice lessons (see references/lessons.md)
 gates/              oracle.md, decisions.md, final.md (non-blocking evidence checkpoints by default)
 ```
 
+`run.json` `source.mode` is `app` (everything under `source.path`) or `part` (the files in `source.scope`); `app` names the
+queue a slice belongs to. A big application has its own folder with `app.json` and `report.md`: see
+[app-backlog](app-backlog.md).
+
 Raw logs are large: keep the failing part and the command that produced it, not the whole output.
 
 ## Stage statuses
@@ -30,8 +35,8 @@ short `reason` code (`missing-input`, `tool-missing`, `below-target`, `needs-hum
 `oracle-unstable`, `gate-changes-requested`). `warned` means the stage finished with findings that stay visible in
 the report; `failed` means a blocking check still fails; `skipped` needs a reason that a reader can verify.
 A stage that recorded nothing is `skipped`, never `passed`. `oracle`, `convert`, `verify`, `final-verify` and `report`
-cannot be skipped. `conv-state.mjs` checks the outputs, checkpoints and replay evidence of every finished stage, so `next`
-is `blocked` until they exist.
+cannot be skipped. `conv-state.mjs` checks the outputs, checkpoints and replay evidence of every finished stage, and for
+backends the logic ledger and the structure and style of the Java code, so `next` is `blocked` until they hold.
 
 ## Source integrity
 

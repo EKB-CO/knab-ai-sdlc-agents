@@ -24,7 +24,7 @@ Use manifests and entry points; do not read every file. Record the evidence (fil
 
 `package.json` with `react` and `express`, folders `client/` and `server/`, one manifest. Emit two slices:
 `frontend` with app path `client`, `backend` with app path `server`, repo root the repository root. If a client
-file imports a server-only package, or a server file renders React, choose the smallest evidenced backend slice first
+file imports a server-only package, or a server file renders React, do the backend slice first
 and record the ambiguous files in `handoff.json`. Server-looking files in a frontend tree are: files that import or
 `require` a server package, files used only by server files,
 files starting with `'use server'`, route handlers (`app/**/route.ts`, `pages/api/**`).

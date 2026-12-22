@@ -16,7 +16,9 @@ command, the failing part of the output, and a per-failure table.
      **content check**: headings, buttons, links and inputs per route equal the original's (a lost button fails).
    - Backend ([contract-compare](../references/contract-compare.md)): replay every recorded exchange with the
      scripts of [replay](../references/replay.md). When original and target both start here, also run its `probe` and
-     `fuzz` (`gates.differential`); when they cannot, say so in the report's limits.
+     `fuzz` (`gates.differential`); when they cannot, say so in the report's limits. `probe` separates **failures** (what
+     the application decides) from **transport** differences (what the framework decides). Copy the transport list
+     to the report. Do not repair it, do not route it to a unit, do not mark a unit `needs_human` for it.
 4. **Rerun failures once.** Pass on rerun means flaky: record it, do not route it.
 5. **Triage and route.** Classify each failure (functional, visual, network, console, flaky) and send it to the unit
    that owns it. Reconvert the owning units with the failure evidence via
@@ -28,6 +30,13 @@ command, the failing part of the output, and a per-failure table.
    [replay](../references/replay.md)); `needs_human` with the unit is a valid explanation, silence is not.
    Mark `verify` `passed` when everything matches, `warned` when only warn-band visual differences or leftovers on
    `needs_human` units remain, `failed` when a blocking gate (`behaviour`, `contract`, `visual`) still fails.
+
+## Incremental resource check (backend, during convert)
+
+When all units of a resource are `done`: `replay.py build`, `replay.py record` into `verify/<resource>/` and
+`replay.py compare`, the last two with `--scenario <name>` for each scenario of that resource, on fresh state. Such a partial
+comparison is not saved as evidence. Give failures one fix round; the rest waits for
+the full verify. A resource whose endpoints depend on another one is checked after that one.
 
 ## Incremental route check (frontend, during convert)
 

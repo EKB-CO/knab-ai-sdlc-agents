@@ -2,7 +2,8 @@
 
 Owner: `conv-reporter`.
 
-Follow [report](../references/report-format.md). Collect measured values into `metrics.json`, write `report.md` from it, run
+Follow [report](../references/report-format.md). Backends: take the `logic` section from
+`node <skill>/scripts/logic-ledger.mjs summary .conversion/<slice>`. Collect measured values into `metrics.json`, write `report.md` from it, run
 `node <skill>/scripts/check-report-numbers.mjs .conversion/<slice>/report.md .conversion/<slice>/metrics.json`
 until it passes, check source integrity one last time, write `gates/final.md` as `auto-accepted` when checks pass or
 `recorded` when warnings remain, and continue to `done`.

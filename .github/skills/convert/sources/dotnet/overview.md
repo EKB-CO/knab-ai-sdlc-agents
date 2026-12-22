@@ -21,5 +21,5 @@ Backend slice with the same shape as `node-spring`: a recorded HTTP contract is 
   dependency.
 - All .NET and Appian sources of one programme belong to one project so they share decisions and the cross-app inventory
   (shared Mongo collections, facade to Appian links, risks). Keep `.conversion/decisions-precedent.md` project-wide.
-- Class libraries and worker services without HTTP endpoints are outside this kind: record them
-  as unsupported and stop that slice.
+- Class libraries that the service uses are part of its source. Hosted services inside it are converted (`@Scheduled`) and
+  proven by tests. A worker service without any HTTP endpoint is outside this kind: record it as unsupported and stop.

@@ -24,7 +24,7 @@
 ```
 
 `route` links a frontend unit to the route(s) whose behaviour tests it completes (used for incremental checks).
-`order` is filled by `unit-order.mjs --write`.
+`order` is filled by `unit-order.mjs --write`. Backend units carry `resource` instead: the group that is checked together.
 
 ## Frontend (React or Appian UI to Angular)
 
@@ -48,8 +48,10 @@
   units with dependencies between them. Route/controller units are thin adapters only.
 - Never create a combined backend unit such as `api-and-services`, `controller service repository`, `all-in-one` or
   any unit that targets `Application.java`. `Application.java` is scaffold-owned bootstrap code only.
-- Skipped with reason: tests, tooling config, the entry point (becomes `Application.java`), connection pools
-  (become `application.yml`), ORM entity files (replaced by schema entities).
+- A whole application has one `GlobalExceptionHandler`, one unit for shared configuration, and per resource its DTOs,
+  repository, service and controller. Pure calculations and scheduled jobs are units of their own.
+- Skipped with reason, one file per entry: tests, tooling config, the entry point (becomes `Application.java`), connection
+  pools (become `application.yml`), ORM entity files (replaced by schema entities).
 - Order: entities, DTOs, repositories, services, middleware, controllers, global.
 - Package layout `<package_root>.<kind>` with one top-level type per file.
 - Run `scripts/validate-backend-plan.mjs` for backend plans; fix every reported error before the plan gate passes.

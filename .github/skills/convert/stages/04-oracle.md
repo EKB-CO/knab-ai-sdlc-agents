@@ -19,6 +19,9 @@ first converter runs. You own it; converters may not change it.
    planted bugs that no scenario notices.
    Run the captured suite on the original `gates.behaviour.stability_runs` times (default 3) on fresh state. Keep
    broken and flaky tests in `oracle/manifest.json` marked `excluded` with the reason; only stable ones verify.
+   Backends: `logic-ledger.mjs check .conversion/<slice> --stage oracle` names every endpoint without a recorded request
+   and every error message no answer shows. Add scenarios for them. `not_recorded` is for what cannot be provoked from
+   outside, such as a race or an internal error; a test proves it later.
 5. **Check the floor** ([oracle-gates](../references/oracle-gates.md)): every route or endpoint in scope has a stable
    test, every API call the source makes is exercised, at least one error answer is covered, and each form or writing
    endpoint has an accepting and a rejecting case. List gaps as `suite_floor_gaps`; they are a warning in

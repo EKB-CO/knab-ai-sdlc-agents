@@ -11,6 +11,9 @@ converter's assumptions. It reads artifacts and code; it writes only under `.con
    At most 8 per unit. A finding is **valid only if it cites at least one source row and one target row**; drop the rest.
 3. **Backends also run** [API and security review](../references/api-security-review.md): endpoint inventory of source and
    target, deterministic checks, and explanations of each endpoint and SQL statement.
+   **Function by function**: for every `function`, `job` and `rule` in `ledger.json`, put the source and its `target` side by
+   side and compare conditions, constants, rounding, order of checks, messages, writes, transactions and locks. Something
+   lost is a `high` finding. Judge the exclusions too: is `framework` or `unused` true?
 4. **Check source integrity** with
    `node <skill>/scripts/source-integrity.mjs check .conversion/<slice> --source <source path>`. Record the
    result in `review/source-integrity.md`. Drift after the oracle checkpoint is a high finding unless the gate already

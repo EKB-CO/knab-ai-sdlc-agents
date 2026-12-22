@@ -1,9 +1,9 @@
 ---
 name: convert
-description: Convert one slice of an application to Java or Angular with proven equivalence - Node.js (Express, Fastify, NestJS), ASP.NET Core / .NET or Appian logic to Spring Boot on Java 21, and React or Appian SAIL interfaces to Angular. Use when asked to convert, port, migrate or resume a conversion slice, when a repository has a .conversion/ folder, and for any conv- agent task. Records the original's behaviour first, then converts unit by unit and replays that behaviour on the result.
+description: Convert an application, whole or in part, to Java or Angular with proven equivalence - Node.js (Express, Fastify, NestJS), ASP.NET Core / .NET or Appian logic to Spring Boot on Java 21, and React or Appian SAIL interfaces to Angular. Use when asked to convert, port, migrate or resume a conversion slice, when a repository has a .conversion/ folder, and for any conv- agent task. Records the original's behaviour first, then converts unit by unit and replays that behaviour on the result.
 ---
 
-# Convert (one slice, continuous local execution)
+# Convert (continuous local execution)
 
 This is the AI Factory's pipeline without the runner. You are the runner: state is in files, gates are files,
 and the default is continuous local execution. Keep running consecutive stages until `conv-state.mjs sequence` reaches
@@ -21,6 +21,7 @@ start with `stages/`, `sources/`, `targets/`, `references/`, `scripts/` or `temp
 1. **Find the slice.** Look for `.conversion/<slice>/run.json`. Missing: start with [intake](stages/01-intake.md), the
    first stage of the same continuous run. Present: run `node <skill>/scripts/conv-state.mjs sequence .conversion/<slice>`
    to preview the remaining stages, then `next` before each stage. `next` prints the next stage, rework, blocker or `done`.
+   A folder with `app.json` is a big application: `next` also names the slice ([app-backlog](references/app-backlog.md)).
 2. **Load only what the stage needs.** Read the stage row in [stages.json](references/stages.json) (owner agent,
    instructions, outputs, exit check), then that stage file and the kind's `overview.md`. Read
    `conversion.profile.yaml`; every limit quoted in this skill is the default of that file.
@@ -55,6 +56,10 @@ Targets: [spring](targets/spring/overview.md) with [layout](targets/spring/layou
 
 ## Invariants (every stage, every kind)
 
+- **The request sets the scope.** Never convert less than asked. Whole application means every endpoint, function, rule
+  and job; the [logic ledger](references/logic-ledger.md) counts them, and a backend cannot reach `done` with a gap.
+- **Business exact, HTTP native** (backends). Routes, status codes, JSON, rules and messages match the original; what the
+  framework decides about HTTP is Spring's normal behaviour, listed in the report, never imitated in code.
 - **Oracle first.** No conversion before the oracle (the tests that decide correctness) exists and its checkpoint is
   written. Converters never edit oracle files; only the oracle stage does, and each change is logged with a reason.
 - **Source is read-only evidence.** Work in the target folder on branch `conv/<slice>` (or a worktree). Test ids

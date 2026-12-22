@@ -17,6 +17,8 @@ Read the C# of the slice with `rg` and by reading; `dotnet build` is not needed 
   `middleware`, `security`), `features` (`mongodb`, `sql`).
 - Warnings: reflection-based registration, source generators, dynamic routes, anything the read could not resolve.
 
+The list of routes, functions, messages, tables and jobs comes from `logic-ledger.mjs refresh`; describe the details here.
+
 ## Capabilities
 
 Map NuGet packages and usage to keys in [capabilities](capabilities.md#package-to-capability). Unknown packages become

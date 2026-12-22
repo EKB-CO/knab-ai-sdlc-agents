@@ -27,6 +27,8 @@ seed against an **empty scratch database**, never the application's. Write `orac
 the SQL files; they become `src/test/resources/schema/` in the target. If no schema can be found, record
 `schema-missing` and set the stage `blocked`.
 
+The list of routes, functions, messages, tables and jobs comes from `logic-ledger.mjs refresh`; describe the details here.
+
 ## Capabilities
 
 Map each package the **server code imports** (client-only packages do not count) with the table in

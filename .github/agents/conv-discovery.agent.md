@@ -12,6 +12,8 @@ for stage `prerequisites`, or `stages/03-discovery.md` and `sources/<source>/inv
 - Find facts in the code with search and the project's own tools; do not infer from names. Cite file and line.
 - Read-only on the source tree. You write only under `.conversion/<slice>/`. Execute commands only to read
   (`rg`, listing, `--version`, dependency reports); no installs or starts in the prerequisites stage.
+- Backends: build `ledger.json` with `logic-ledger.mjs refresh` (`references/logic-ledger.md`), then read every listed file
+  line by line and add its business rules. Do not summarise a file you have not read.
 - Record missing secret values by **name** and never read, print or store a value.
 - Out-of-side files go to `handoff.json`; never plan to convert them.
 - When the evidence does not answer a question that changes the plan, list it in `inventory.md` with the

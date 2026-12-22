@@ -32,7 +32,7 @@
   failed unit; split the missing service/repository units instead of adding logic to the controller.
 - Timestamp rule: never bind or read a Postgres `timestamptz` as `Instant` (the driver does not convert it); use
   `OffsetDateTime`. Never use `java.util.Date`, `java.sql.Date` or `java.sql.Timestamp`; use `java.time` everywhere.
-- The converter does not guess behaviour: for a route, replicate the recorded status, headers and JSON exactly.
+- The converter does not guess behaviour: for a route, replicate the recorded status, JSON and messages exactly.
 
 ## Always
 

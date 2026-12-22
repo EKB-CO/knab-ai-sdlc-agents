@@ -11,7 +11,7 @@ blocker without asking the user.
   Missing or empty source is `blocked` (`missing-input`).
 - **Target path:** inspect `run.json.target.path` without deleting anything. Classify it as `empty`, `prior-run`,
   `unrelated` or `unknown`; unrelated non-empty targets are `blocked` because destructive cleanup or overwrite is not
-  authorized.
+  authorized. The target that earlier slices of the same queue wrote (`run.json` `app`) is a `prior-run`.
 - **Toolchain:** record the runtime/build tools that later stages need (for example Node package manager, .NET SDK,
   Java, Gradle, database CLIs). Missing tools warn here and block only the stages that require them.
 - **Source fingerprint:** run

@@ -17,12 +17,22 @@ this loop. Prerequisites: oracle checkpoint written, decisions recorded, target 
    Commit only if `git.commit_units` is true: `convert(<unit>): <approach in a few words>`, on the conv branch.
 6. When all units of a route are done (frontend), run that route's oracle tests against the target as described in
    [09-verify](09-verify.md) (incremental check, one fix round).
-7. Continue until no pending unit remains, or stop cleanly when the session is getting long: `units.json` is the
+   **When all units of a resource are done (backend)**, check that resource before you start the next one:
+   `./gradlew compileJava`, `validate-spring-structure.mjs <target-root>`, then the resource's recorded scenarios
+   against the running target ([09-verify](09-verify.md), incremental check). Fill in `target` for the resource's
+   ledger items ([logic-ledger](../references/logic-ledger.md)).
+7. Continue until no pending unit remains and, for backends, `logic-ledger.mjs check .conversion/<slice> --stage convert`
+   finds nothing, or stop cleanly when the session is getting long: `units.json` is the
    checkpoint, so say "resume to continue" and name the next unit.
 
 ## Rules
 
-- Keep behaviour identical to the source, including texts, order of elements, requests, status codes and edge cases.
+- Keep behaviour identical to the source, including texts, order of elements, requests, status codes and edge cases of
+  the business logic. Backends: what the framework decides about HTTP (compression, charsets, header limits, path case)
+  is Spring's normal behaviour, never code. The form of the Java code is
+  [code-style](../targets/spring/code-style.md): a unit that works but breaks it is not done.
+- Read each source function of the unit line by line and transfer every branch. When you finish, compare it once more
+  with the Java method: conditions, constants, rounding, order of checks, messages, writes, locks.
   Where the source looks wrong, reproduce it and list it in `.conversion/<slice>/quirks.md`; never fix silently.
 - Convert only the unit's own side and only the unit's files. A needed change in another unit is recorded in the
   unit's attempts and raised to the planner, not edited in place.

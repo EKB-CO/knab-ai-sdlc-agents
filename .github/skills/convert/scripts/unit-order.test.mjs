@@ -116,3 +116,20 @@ test('main writes the order into plan.json and --strict flags problems', () => {
     console.error = error
   }
 })
+
+test('a plan with resources is ordered resource by resource, shared first and dependencies before dependents', () => {
+  const of = (resource, u) => ({ ...u, resource })
+  const plan = {
+    kind: 'node-spring',
+    units: [
+      of('carts', unit('carts-dto', 'dto')),
+      of('carts', unit('carts-service', 'service', ['carts-dto', 'products-service'])),
+      of('carts', unit('carts-controller', 'controller', ['carts-service'])),
+      of('products', unit('products-dto', 'dto')),
+      of('products', unit('products-service', 'service', ['products-dto', 'errors'])),
+      of('products', unit('products-controller', 'controller', ['products-service'])),
+      of('shared', unit('errors', 'global')),
+    ],
+  }
+  assert.deepEqual(orderUnits(plan).order, ['errors', 'products-dto', 'products-service', 'products-controller', 'carts-dto', 'carts-service', 'carts-controller'])
+})

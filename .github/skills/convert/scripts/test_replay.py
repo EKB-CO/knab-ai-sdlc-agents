@@ -46,6 +46,18 @@ class ReplayTest(unittest.TestCase):
             found = {f["id"]: " ".join(f["differences"]) for f in evidence["failures"]}
             self.assertIn(text, found[record])
 
+    def test_one_scenario_can_be_compared_and_is_never_saved_as_evidence(self):
+        scenarios = self.slice / "oracle" / "scenarios"
+        (scenarios / "other.json").write_text((scenarios / "items.json").read_text())
+        run("record", self.slice, "--of", "source", "--cmd", f"{PY} src/server.py", "--out", "oracle/both")
+        for bug, expected in (("", 0), ("body", 2)):
+            out = f"verify/items-{bug or 'ok'}"
+            run("record", self.slice, "--of", "target", "--cmd", f"{PY} out/server.py {bug}", "--out", out, "--scenario", "items")
+            code, printed = run("compare", self.slice, "--baseline", "oracle/both", "--candidate", out, "--scenario", "items")
+            self.assertEqual(expected, code)
+            self.assertNotIn("other/", printed)
+        self.assertFalse((self.slice / "verify" / "replay-target.json").exists())
+
     def test_old_records_are_not_overwritten(self):
         with self.assertRaises(SystemExit):
             run("record", self.slice, "--of", "source", "--cmd", f"{PY} src/server.py", "--out", "oracle/baseline")

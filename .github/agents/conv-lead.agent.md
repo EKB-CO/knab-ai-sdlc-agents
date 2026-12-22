@@ -1,6 +1,6 @@
 ---
 name: conv-lead
-description: Entry point for converting one small slice of an application (React, Node, .NET or Appian to Angular or Spring Boot) with the AI Factory workflow. Runs continuously from .conversion/<slice>/run.json until done or blocked by a local safety/check failure.
+description: Entry point for converting an application or a part of it (React, Node, .NET or Appian to Angular or Spring Boot) with the AI Factory workflow. Runs continuously from .conversion/<slice>/run.json until done or blocked by a local safety/check failure.
 tools: [read, search, edit, execute, agent]
 ---
 
@@ -12,6 +12,8 @@ You replace the AI Factory's runner. Load the `convert` skill first and follow i
 - No slice yet: use `stages/01-intake.md` (intake). Intake is not a stopping point: after intake passes, return to the
   skill, run `conv-state.mjs sequence .conversion/<slice>`, and continue with `prerequisites` when no
   blocker remains. Slice present: read `run.json`, `intake.md` and the last stage's outputs, then continue.
+- The request sets the scope. "Convert this app" means all of it: one run when it is small, a queue of slices when
+  `logic-ledger.mjs measure` says so (`references/app-backlog.md`). Never pick one resource and call it done.
 - Run the stage as its owner role from `stages.json`. Hand the stage to the role agent with the `agent` tool and give it
   the slice id and stage (`conv-discovery`, `conv-oracle-author`, `conv-decision-analyst`, `conv-planner`, `conv-frontend-converter`,
   `conv-backend-converter`, `conv-test-author`, `conv-reviewer`, `conv-reporter`); if delegation is

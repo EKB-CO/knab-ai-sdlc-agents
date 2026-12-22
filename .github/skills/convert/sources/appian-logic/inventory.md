@@ -20,6 +20,9 @@ Read the export objects of the slice. Record in `inventory.json` (names as in th
 - **Groups and security**: groups, members only if the export holds them, which objects use which group.
 - Interfaces, sites, record views: listed for the UI slice, not converted here.
 
+The ledger (`logic-ledger.mjs refresh`) lists the objects of an **unpacked** export; unzip it into a scratch folder first and
+point `source.path` at that folder. Object kinds it does not know are listed as `unclear`: read them by hand.
+
 ## SAIL facts per unit
 
 `features`: `sail` (contains expressions), `integration`, `security`, `validation`. Note functions used (`a!forEach`,

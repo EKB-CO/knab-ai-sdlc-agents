@@ -1,6 +1,6 @@
 # Node API to Spring Boot (`node-spring`)
 
-Backend slice: one resource group or controller group of the API, converted against the **existing PostgreSQL schema**.
+Backend slice: the whole API, or the part the request names, converted against the **existing PostgreSQL schema**.
 The recorded HTTP contract measures parity for the requests it covers. Target: `targets/spring/overview.md`.
 
 | Stage | What is specific | Where |
@@ -23,5 +23,6 @@ The recorded HTTP contract measures parity for the requests it covers. Target: `
   with it (`handoff_gaps`). Optional **verify UI**: build the original React app and serve it over the Spring jar,
   run the frontend slice's recorded browser suite on a scratch database, triage and repair as in `stages/09-verify.md`.
   Without the suite or a buildable Spring jar, record `verify-ui: skipped` with the reason.
+- An app that creates its own tables at start gets them as a Flyway baseline (`targets/spring/code-style.md`, Persistence).
 - File uploads and downloads (non-JSON bodies) are recorded as text; WebSockets and background jobs are not probed.
-  State that limit in the report.
+  State that limit in the report. Background jobs are converted all the same (`@Scheduled`) and proven by tests.

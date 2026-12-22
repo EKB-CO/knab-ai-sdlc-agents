@@ -5,6 +5,7 @@
   "source": {
     "repo_root": ".",
     "path": "<app folder, for example apps/storefront>",
+    "mode": "<app: everything under path | part: the files in scope>",
     "scope": ["<files, routes, controllers or Appian objects in this slice>"],
     "scope_note": "<one line: why this chunk>"
   },

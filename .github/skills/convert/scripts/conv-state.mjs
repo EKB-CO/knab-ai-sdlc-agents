@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // State helper for a conversion slice (.conversion/<slice>/run.json). No dependencies.
+// validate, next and sequence also accept the folder of a whole application (app.json, see app-backlog.mjs).
 //
 //   node conv-state.mjs init <slice dir> --kind <kind> --slice <id>
 //   node conv-state.mjs close <slice dir> <stage> --status <status> [--reason <text>]
@@ -16,6 +17,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { backlogProblems, isApp, nextInApp } from './app-backlog.mjs'
+import { checkLedger } from './logic-ledger.mjs'
 import { targetDigest } from './target-digest.mjs'
 import { validateSpringStructure } from './validate-spring-structure.mjs'
 
@@ -123,13 +126,21 @@ function replayProblems(dir, run, folder) {
   return errors
 }
 
-/** Structure and style of a Spring target. A long list is cut: the validator prints all of it. */
+const firstOf = (problems, command) => (problems.length > 10 ? [...problems.slice(0, 10), `and ${problems.length - 10} more: run ${command}`] : problems)
+
+/** Structure and style of a Spring target. */
 function structureProblems(dir, run) {
   const target = targetDir(dir, run)
-  if (!target || !targetDigest(target)) return []
-  const problems = validateSpringStructure(target)
-  const more = problems.length > 10 ? [`and ${problems.length - 10} more: run validate-spring-structure.mjs`] : []
-  return [...problems.slice(0, 10), ...more]
+  return target && targetDigest(target) ? firstOf(validateSpringStructure(target), 'validate-spring-structure.mjs') : []
+}
+
+/** Source logic that has no place, no unit or no proof yet. */
+function ledgerProblems(dir, stage) {
+  try {
+    return firstOf(checkLedger(dir, stage), `logic-ledger.mjs check --stage ${stage}`)
+  } catch (error) {
+    return [`logic ledger: ${error.message ?? error}`]
+  }
 }
 
 /**
@@ -141,6 +152,10 @@ export function evidenceProblems(dir, run, stage, { current = new Set() } = {}) 
   if (status === 'skipped') return stage.required ? ['this stage cannot be skipped'] : []
   if (status !== 'passed' && status !== 'warned') return []
   const errors = []
+  if (stage.id === 'intake' && /-spring$/.test(run.kind)) {
+    if (!['app', 'part'].includes(run.source?.mode)) errors.push('source.mode must be app or part')
+    else if (run.source.mode === 'part' && !(run.source.scope?.length > 0)) errors.push('source.scope is empty: list the files of this part')
+  }
   for (const output of stage.outputs ?? []) {
     if (output === 'target/') {
       const target = targetDir(dir, run)
@@ -155,6 +170,7 @@ export function evidenceProblems(dir, run, stage, { current = new Set() } = {}) 
     if (gate === 'invalid') errors.push(`checkpoint gates/${name}.md has no status`)
   }
   if (current.has(`replay:${stage.id}`)) errors.push(...replayProblems(dir, run, stage.replay_evidence))
+  if (current.has(`ledger:${stage.id}`)) errors.push(...ledgerProblems(dir, stage.id))
   if (current.has(`structure:${stage.id}`)) errors.push(...structureProblems(dir, run))
   return errors
 }
@@ -172,11 +188,18 @@ function lastWith(contract, run, key) {
 /** Which checks of which stages must hold for the current code, as `<check>:<stage>`. */
 function currentEvidence(contract, run) {
   const current = new Set([`replay:${lastWith(contract, run, 'replay_evidence')}`])
-  if (/-spring$/.test(run.kind)) current.add(`structure:${lastWith(contract, run, 'structure_check')}`)
+  if (/-spring$/.test(run.kind)) {
+    current.add(`structure:${lastWith(contract, run, 'structure_check')}`)
+    current.add(`ledger:${lastWith(contract, run, 'ledger_check')}`)
+  }
   return current
 }
 
 export function validate(dir) {
+  if (isApp(dir)) {
+    const errors = backlogProblems(dir)
+    return { ok: errors.length === 0, errors, warnings: [] }
+  }
   const contract = loadContract()
   const errors = []
   const warnings = []
@@ -279,6 +302,7 @@ export function validate(dir) {
 }
 
 export function next(dir) {
+  if (isApp(dir)) return nextInApp(dir)
   const contract = loadContract()
   const run = readRun(dir)
   const current = currentEvidence(contract, run)
@@ -309,6 +333,7 @@ export function next(dir) {
 }
 
 export function sequence(dir) {
+  if (isApp(dir)) return nextInApp(dir)
   const contract = loadContract()
   const run = readRun(dir)
   const current = currentEvidence(contract, run)

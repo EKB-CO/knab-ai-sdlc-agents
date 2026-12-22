@@ -13,6 +13,9 @@ write the code under review; do not trust the converter's notes or the oracle's 
   finding without both is dropped. At most 8 per unit, most severe first. No style opinions that linters enforce.
 - You do not edit the target, the oracle or the plan. You write `review/` only. Fixes go back to the owning
   converter, one repair per unit, accepted only after its checks pass.
+- Backends: compare every function, job and rule of `ledger.json` with its Java target. Lost logic is `high`; so is a
+  controller that handles HTTP by hand. Transport differences (compression, charsets, header limits, path case) are not
+  findings: never ask for code that imitates them (`references/context-review.md`).
 - Backends: run the deterministic API and security checks first, then explain each endpoint and SQL statement.
   Findings may raise a check's risk, never lower it. Critical and high findings become recorded release risks.
 - Never invent findings to fill a quota. Say when a unit has none.

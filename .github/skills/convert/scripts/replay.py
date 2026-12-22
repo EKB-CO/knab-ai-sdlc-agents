@@ -315,7 +315,7 @@ def compare(sl, args):
     counts = {t: Counter() for t in ("core", "edge", "wire")}
     failures = []
     for name, meta, outcome, diffs in compare_dirs(base, cand):
-        if args.only and meta["tag"] != args.only:
+        if args.only and meta["tag"] != args.only or args.scenario and Path(name).parts[0] not in args.scenario:
             continue
         counts[meta["tag"]][outcome] += 1
         if diffs:
@@ -332,7 +332,7 @@ def compare(sl, args):
         if not args.only or tag == args.only:
             print(f"{tag:6}{c['match']:8}{c['mismatch']:10}{c['could-not-run']:15}")
     run = read_json(cand / "run.json")
-    if run and not args.only:
+    if run and not args.only and not args.scenario:
         print("saved", sl.write_evidence(args.into, f"replay-{run['of']}", {**run, "counts": counts, "failures": failures}))
     return 2 if total["mismatch"] else 3 if total["could-not-run"] else 0
 
@@ -423,6 +423,7 @@ def main(argv=None):
     c.add_argument("--baseline", default="oracle/baseline")
     c.add_argument("--into", choices=["verify", "final", "oracle"], default="verify")
     c.add_argument("--only", choices=["core", "edge", "wire"])
+    c.add_argument("--scenario", action="append", help="compare only this scenario (repeatable); nothing is saved")
     c.add_argument("-v", "--verbose", action="store_true", help="also list matches")
     args = ap.parse_args(argv)
     sl = Slice(args.slice)

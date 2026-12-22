@@ -5,6 +5,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 
 import { close, init, loadContract, main, next, parseFrontmatter, reset, sequence, validate } from './conv-state.mjs'
+import { refresh, update } from './logic-ledger.mjs'
 import { targetDigest } from './target-digest.mjs'
 
 function slice() {
@@ -342,4 +343,39 @@ test('convert and final-verify of a Spring slice need code that passes the struc
   const good = springSlice()
   passUpTo(good, 'convert')
   assert.doesNotMatch(validate(good).errors.join('\n'), /ItemController/)
+})
+
+test('the logic ledger gates the stages of a backend slice', () => {
+  const dir = springSlice()
+  const root = path.resolve(dir, '../..')
+  put(path.join(root, 'src/app.js'), "const app = express()\napp.get('/items', list)\nfunction list(req, res) { res.json([]) }\n")
+  edit(dir, (run) => {
+    run.source = { repo_root: '.', path: '', mode: 'app', scope: [] }
+  })
+  passUpTo(dir, 'discovery')
+  assert.match(validate(dir).errors.join('\n'), /stage discovery: ledger\.json is missing/)
+  refresh(dir)
+  assert.match(validate(dir).errors.join('\n'), /stage discovery: src\/app\.js has not been read/)
+  update(dir, { reviewed: { 'src/app.js': 'no rules' } })
+  assert.equal(validate(dir).ok, true)
+
+  passUpTo(dir, 'convert')
+  const errors = validate(dir).errors.join('\n')
+  assert.match(errors, /stage convert: endpoint:GET \/items: no controller method maps it/)
+  assert.match(errors, /stage convert: function:src\/app\.js#list: no target/)
+  assert.equal(next(dir).state, 'blocked')
+})
+
+test('a backend slice says whether it is the whole application or a part', () => {
+  const dir = springSlice()
+  passUpTo(dir, 'intake')
+  assert.match(validate(dir).errors.join('\n'), /stage intake: source\.mode must be app or part/)
+  edit(dir, (run) => {
+    run.source.mode = 'part'
+  })
+  assert.match(validate(dir).errors.join('\n'), /stage intake: source\.scope is empty/)
+  edit(dir, (run) => {
+    run.source.scope = ['src/items.js']
+  })
+  assert.equal(validate(dir).ok, true)
 })
