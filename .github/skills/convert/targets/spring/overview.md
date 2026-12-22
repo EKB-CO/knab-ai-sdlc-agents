@@ -27,11 +27,12 @@ Gradle and Spring Boot 3.
 
 ## Conventions
 
+- **How the code must look, with examples: [code-style.md](code-style.md).** Read it before writing any class.
 - Package layout and one-type-per-file rules: [layout.md](layout.md). Every package has a
   `package-info.java` with `@NullMarked`.
 - Constructor injection, records for DTOs, no Lombok, no field injection, `java.time` only, one public top-level type per
-  file. `ddl-auto: validate` with the existing schema; the application never changes the schema. Appian logic and .NET
-  slices that create a new schema use Flyway migrations and still validate.
+  file. `ddl-auto: validate` always. A schema owned by others is never changed. Slices that create a new schema, and
+  applications that create their own tables today, use Flyway migrations and still validate.
 - Jackson 2 (`com.fasterxml.jackson`) with Spring Boot 3. Spring Data JPA, `JdbcClient` for SQL that does not fit JPA.
 - Integration tests extend `IntegrationTest` (MockMvc, real PostgreSQL). When `TEST_JDBC_URL` is set (container with
   scratch services) it is used instead of a Testcontainer.

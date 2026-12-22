@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "note": "Stage contract of a conversion slice. Order is the array order. `gate_after` names a non-blocking evidence checkpoint written after a stage. `rework_to` is the stage a manually edited changes-requested gate returns to. An output that ends with / is a folder that must not be empty; `target/` stands for the folder in run.json `target.path`. `required` stages cannot be skipped. `replay_evidence` names the folder whose *.json results are checked against the current target code and the accepted differences in decisions.md.",
+  "note": "Stage contract of a conversion slice. Order is the array order. `gate_after` names a non-blocking evidence checkpoint written after a stage. `rework_to` is the stage a manually edited changes-requested gate returns to. An output that ends with / is a folder that must not be empty; `target/` stands for the folder in run.json `target.path`. `required` stages cannot be skipped. `replay_evidence` names the folder whose *.json results are checked against the current target code and the accepted differences in decisions.md. `structure_check` stages of a Spring slice need code that passes validate-spring-structure.mjs.",
   "kinds": ["react-angular", "node-spring", "dotnet-spring", "appian-spring", "appian-angular"],
   "statuses": ["pending", "in_progress", "passed", "warned", "failed", "skipped", "blocked"],
   "done_statuses": ["passed", "warned", "skipped"],
@@ -64,6 +64,7 @@
     {
       "id": "convert",
       "required": true,
+      "structure_check": true,
       "agent": "conv-frontend-converter or conv-backend-converter",
       "instructions": "stages/08-convert.md",
       "outputs": ["units.json", "target/"],
@@ -96,6 +97,7 @@
       "id": "final-verify",
       "required": true,
       "replay_evidence": "final",
+      "structure_check": true,
       "agent": "conv-lead",
       "instructions": "stages/12-final-verify.md",
       "outputs": ["final/"],

@@ -3,11 +3,13 @@
 //
 //   node validate-spring-structure.mjs <target-root>
 //
-// Catches monolithic Application.java files and root-package implementation code
-// before quality/review stages can mark a converted backend done.
+// Catches monolithic Application.java files, misplaced classes and code that is not idiomatic Spring
+// (targets/spring/code-style.md) before a converted backend can be marked done.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { styleProblems } from './_spring-style.mjs'
 
 const STEREOTYPES = [
   ['@RestController', 'web'],
@@ -92,6 +94,7 @@ export function validateSpringStructure(root, options = {}) {
   const basePackage = options.basePackage ?? basePackageFrom(files)
   if (!basePackage) problems.push('src/main/java: no *Application.java with a package declaration found to identify the base package')
 
+  const sources = []
   for (const file of files) {
     const text = fs.readFileSync(file, 'utf8')
     const name = path.basename(file)
@@ -99,6 +102,7 @@ export function validateSpringStructure(root, options = {}) {
     const types = topLevelTypes(text)
     const relPkg = relativePackage(basePackage, pkg)
     const layer = packageLayer(relPkg)
+    sources.push({ file, name, layer, text })
 
     if (!pkg) add(file, 'package declaration is missing')
     if (types.length > 1) add(file, `contains multiple top-level types (${types.join(', ')})`)
@@ -143,6 +147,7 @@ export function validateSpringStructure(root, options = {}) {
     }
   }
 
+  styleProblems(sources, add)
   return problems
 }
 

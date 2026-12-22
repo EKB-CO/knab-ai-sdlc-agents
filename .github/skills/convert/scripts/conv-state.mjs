@@ -17,6 +17,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { targetDigest } from './target-digest.mjs'
+import { validateSpringStructure } from './validate-spring-structure.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const skillRoot = path.resolve(here, '..')
@@ -122,8 +123,20 @@ function replayProblems(dir, run, folder) {
   return errors
 }
 
-/** What is missing before a finished stage can be believed. `fresh` also checks replay results against the code. */
-export function evidenceProblems(dir, run, stage, { fresh = false } = {}) {
+/** Structure and style of a Spring target. A long list is cut: the validator prints all of it. */
+function structureProblems(dir, run) {
+  const target = targetDir(dir, run)
+  if (!target || !targetDigest(target)) return []
+  const problems = validateSpringStructure(target)
+  const more = problems.length > 10 ? [`and ${problems.length - 10} more: run validate-spring-structure.mjs`] : []
+  return [...problems.slice(0, 10), ...more]
+}
+
+/**
+ * What is missing before a finished stage can be believed. `current` holds the stages whose evidence is also checked
+ * against the code as it is now (see currentEvidence).
+ */
+export function evidenceProblems(dir, run, stage, { current = new Set() } = {}) {
   const status = run.stages?.[stage.id]?.status
   if (status === 'skipped') return stage.required ? ['this stage cannot be skipped'] : []
   if (status !== 'passed' && status !== 'warned') return []
@@ -141,18 +154,26 @@ export function evidenceProblems(dir, run, stage, { fresh = false } = {}) {
     if (gate === 'missing') errors.push(`checkpoint gates/${name}.md is missing`)
     if (gate === 'invalid') errors.push(`checkpoint gates/${name}.md has no status`)
   }
-  if (fresh && stage.replay_evidence) errors.push(...replayProblems(dir, run, stage.replay_evidence))
+  if (current.has(`replay:${stage.id}`)) errors.push(...replayProblems(dir, run, stage.replay_evidence))
+  if (current.has(`structure:${stage.id}`)) errors.push(...structureProblems(dir, run))
   return errors
 }
 
-/** Later stages change the code on purpose, so only the last finished replay must match the current code. */
-function lastReplay(contract, run) {
-  const done = contract.stages.filter((s) => s.replay_evidence && ['passed', 'warned'].includes(run.stages?.[s.id]?.status))
-  const last = done[done.length - 1]
+/** The last finished stage with this key, unless a later stage has started: it changes the code on purpose. */
+function lastWith(contract, run, key) {
+  const having = contract.stages.filter((s) => s[key])
+  const last = having.filter((s) => ['passed', 'warned'].includes(run.stages?.[s.id]?.status)).pop()
   if (!last) return null
-  if (last.id === contract.stages.filter((s) => s.replay_evidence).pop().id) return last.id
+  if (last === having[having.length - 1]) return last.id
   const later = contract.stages.slice(contract.stages.indexOf(last) + 1)
   return later.every((s) => (run.stages?.[s.id]?.status ?? 'pending') === 'pending') ? last.id : null
+}
+
+/** Which checks of which stages must hold for the current code, as `<check>:<stage>`. */
+function currentEvidence(contract, run) {
+  const current = new Set([`replay:${lastWith(contract, run, 'replay_evidence')}`])
+  if (/-spring$/.test(run.kind)) current.add(`structure:${lastWith(contract, run, 'structure_check')}`)
+  return current
 }
 
 export function validate(dir) {
@@ -227,9 +248,9 @@ export function validate(dir) {
     }
   })
 
-  const replay = lastReplay(contract, run)
+  const current = currentEvidence(contract, run)
   for (const stage of contract.stages) {
-    for (const problem of evidenceProblems(dir, run, stage, { fresh: stage.id === replay })) errors.push(`stage ${stage.id}: ${problem}`)
+    for (const problem of evidenceProblems(dir, run, stage, { current })) errors.push(`stage ${stage.id}: ${problem}`)
   }
 
   for (const name of ['oracle', 'decisions', 'final']) {
@@ -260,7 +281,7 @@ export function validate(dir) {
 export function next(dir) {
   const contract = loadContract()
   const run = readRun(dir)
-  const replay = lastReplay(contract, run)
+  const current = currentEvidence(contract, run)
   for (const stage of contract.stages) {
     const entry = run.stages[stage.id]
     const status = entry?.status ?? 'pending'
@@ -279,7 +300,7 @@ export function next(dir) {
         note: `gate ${name} requested changes: read its reviewer comment, run reset --to ${stage.rework_to}, then repeat from there`,
       }
     }
-    const problems = evidenceProblems(dir, run, stage, { fresh: stage.id === replay })
+    const problems = evidenceProblems(dir, run, stage, { current })
     if (problems.length > 0) {
       return { state: 'blocked', stage: stage.id, reason: `stage ${stage.id} is ${status} without evidence: ${problems.join('; ')}` }
     }
@@ -290,7 +311,7 @@ export function next(dir) {
 export function sequence(dir) {
   const contract = loadContract()
   const run = readRun(dir)
-  const replay = lastReplay(contract, run)
+  const current = currentEvidence(contract, run)
   const stages = []
   for (const stage of contract.stages) {
     const entry = run.stages[stage.id]
@@ -316,7 +337,7 @@ export function sequence(dir) {
         stop: { type: 'gate', gate: name, stage: stage.rework_to, reason: `gate ${name} requested changes; reset to ${stage.rework_to}` },
       }
     }
-    const problems = evidenceProblems(dir, run, stage, { fresh: stage.id === replay })
+    const problems = evidenceProblems(dir, run, stage, { current })
     if (problems.length > 0) {
       return { state: 'blocked', stages, stop: { type: 'evidence', stage: stage.id, reason: problems.join('; ') } }
     }

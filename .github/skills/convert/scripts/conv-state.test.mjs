@@ -309,3 +309,37 @@ test('close writes the status only when the evidence is there', () => {
   assert.equal(close(dir, 'prerequisites', { status: 'blocked', reason: 'missing-input' }).ok, true)
   assert.throws(() => close(dir, 'intake', { status: 'pending' }), /--status must be/)
 })
+
+const JAVA = 'src/main/java/com/example/demo'
+
+/** A Spring slice whose target has the given controller body. */
+function springSlice(controllerBody = '') {
+  const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'conv-spring-')), '.conversion', 'demo')
+  init(dir, { kind: 'node-spring', slice: 'demo' })
+  edit(dir, (run) => {
+    run.target.path = 'apps/demo'
+  })
+  put(path.join(target(dir), JAVA, 'DemoApplication.java'), 'package com.example.demo;\n@SpringBootApplication\npublic class DemoApplication {}\n')
+  put(path.join(target(dir), JAVA, 'web/ItemController.java'), `package com.example.demo.web;\n@RestController\npublic class ItemController {\n${controllerBody}\n}\n`)
+  return dir
+}
+
+test('convert and final-verify of a Spring slice need code that passes the structure check', () => {
+  const bad = '  public void create(HttpServletRequest request) {}'
+  const dir = springSlice(bad)
+  passUpTo(dir, 'convert')
+  assert.match(validate(dir).errors.join('\n'), /stage convert: .*ItemController\.java: .*HttpServletRequest/)
+  // Later stages may be repairing the code, so only the end result is checked again.
+  edit(dir, (run) => {
+    run.stages.verify = { status: 'in_progress', reason: null, updated: null }
+  })
+  assert.doesNotMatch(validate(dir).errors.join('\n'), /HttpServletRequest/)
+
+  const done = springSlice(bad)
+  passUpTo(done, 'report')
+  assert.match(validate(done).errors.join('\n'), /stage final-verify: .*HttpServletRequest/)
+
+  const good = springSlice()
+  passUpTo(good, 'convert')
+  assert.doesNotMatch(validate(good).errors.join('\n'), /ItemController/)
+})

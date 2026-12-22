@@ -89,3 +89,21 @@ test('main returns 3 for validation failures and 0 for valid plans', () => {
     console.error = error
   }
 })
+
+test('rejects a skipped entry that hides many files or has no reason', () => {
+  const plan = {
+    kind: 'node-spring',
+    units: [unit('order-entity', 'entity', 'entity/OrderEntity.java')],
+    skipped: [
+      { path: 'src/routes/*.js', reason: 'Other route modules are explicitly outside the categories slice' },
+      { path: 'src/services/', reason: 'later' },
+      { path: 'test/store.test.js' },
+      { path: 'src/server.js', reason: 'entry point' },
+    ],
+  }
+  const problems = validateBackendPlan(plan)
+  assert.equal(problems.length, 3)
+  assert.match(problems[0], /skipped src\/routes\/\*\.js: name one file per entry/)
+  assert.match(problems[1], /skipped src\/services\/: name one file per entry/)
+  assert.match(problems[2], /skipped test\/store\.test\.js: a reason is required/)
+})

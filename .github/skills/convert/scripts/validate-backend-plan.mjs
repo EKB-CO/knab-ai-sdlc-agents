@@ -89,6 +89,12 @@ export function validateBackendPlan(plan) {
     return problems
   }
 
+  for (const skipped of list(plan.skipped)) {
+    const file = String(skipped?.path ?? '')
+    if (file === '' || /[*?{}]|\/$/.test(file)) add(`skipped ${file || '<no path>'}: name one file per entry; a pattern or folder hides what is left out`)
+    if (typeof skipped?.reason !== 'string' || skipped.reason.trim() === '') add(`skipped ${file || '<no path>'}: a reason is required`)
+  }
+
   const seen = new Set()
   for (const [index, unit] of plan.units.entries()) {
     const prefix = typeof unit?.id === 'string' && unit.id.trim() !== '' ? `unit ${unit.id}` : `unit at index ${index}`

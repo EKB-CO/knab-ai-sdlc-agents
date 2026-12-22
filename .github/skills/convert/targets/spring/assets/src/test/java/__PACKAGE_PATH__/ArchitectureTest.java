@@ -85,6 +85,34 @@ class ArchitectureTest {
                   .resideInAPackage("..entity..")
                   .allowEmptyShould(true));
 
+  /** Spring binds, validates and writes the HTTP messages; see code-style.md of the conversion kit. */
+  @ArchTest
+  static final ArchRule CONTROLLERS_LEAVE_HTTP_TO_SPRING =
+      noClasses()
+          .that()
+          .areAnnotatedWith("org.springframework.web.bind.annotation.RestController")
+          .or()
+          .areAnnotatedWith("org.springframework.stereotype.Controller")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "jakarta.servlet..",
+              "com.fasterxml.jackson.core..",
+              "com.fasterxml.jackson.databind..",
+              "java.util.zip..",
+              "java.nio.charset..")
+          .allowEmptyShould(true);
+
+  @ArchTest
+  static final ArchRule SERVICES_DO_NOT_KNOW_HTTP =
+      noClasses()
+          .that()
+          .resideInAnyPackage("..service..", "..repository..", "..entity..", "..dto..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAPackage("jakarta.servlet..")
+          .allowEmptyShould(true);
+
   @ArchTest
   static final ArchRule CONSTRUCTOR_INJECTION =
       noFields()

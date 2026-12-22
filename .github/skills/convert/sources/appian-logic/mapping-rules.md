@@ -7,13 +7,14 @@ Unit kinds: `entity`, `module` (constants), `client` (integrations), `service` (
 **Target.** Java 21, Spring Boot 3.2 or newer, Spring MVC, Spring Data JPA on a PostgreSQL schema created by Flyway
 (`ddl-auto=validate`: never change the schema), Bean Validation, a BPMN engine for process models (decided at the
 gate), Jackson 2, Gradle wrapper, base package from the profile. Records for DTOs, constructor injection, no Lombok,
-no field injection, one public top-level type per file. Layout: `targets/spring/overview.md`.
+no field injection, one public top-level type per file. Layout: `targets/spring/layout.md`. Form of the code: `targets/spring/code-style.md`, which wins over
+the wording below; the SAIL semantics decide the results.
 
 ## Rules
 
 - **contract** (`kinds: controller`). The HTTP API of the Appian web APIs is frozen: same paths (kept as given,
-  including the `/suite/webapi/` prefix), methods, status codes, JSON field names and value formats, error bodies and
-  headers. The recorded examples are the source of truth. Status codes are chosen by the SAIL expression
+  including the `/suite/webapi/` prefix), methods, status codes, JSON field names and value formats, error bodies and the
+  headers the SAIL sets. Other HTTP details follow Spring. The recorded examples are the source of truth. Status codes are chosen by the SAIL expression
   (`a!httpResponse(statusCode:)`).
 - **general** (always). Keep behaviour identical to the Appian source, including edge cases. Import converted classes only
   from the packages you are given. Write every file you create. An expression rule becomes a public method named like the
@@ -60,8 +61,8 @@ no field injection, one public top-level type per file. Layout: `targets/spring/
   job workers). A step that assigns a process variable from a SAIL expression computes the same value in Java. Send-email
   steps use `JavaMailSender`; writes to a data store use the entity repository and are `@Transactional`.
 - **controller** (`kinds: controller`). Web APIs become `@RestController` methods with the full path as given
-  (`@PostMapping("/suite/webapi/kyc/reviews")`). Inputs: path parameters `@PathVariable`, JSON bodies `@RequestBody` (a
-  record per API, field names as the Appian inputs), query parameters `@RequestParam(required = false)`. Status codes
+  (`@PostMapping("/suite/webapi/kyc/reviews")`). Inputs: path parameters `@PathVariable`, JSON bodies `@Valid @RequestBody` (a
+  record per API, required inputs `@NotNull`, field names as the Appian inputs), query parameters `@RequestParam(required = false)`. Status codes
   exactly as the SAIL expression's `a!httpResponse` calls decide; error bodies as recorded. The business logic is the SAIL
   expression's: call the rule beans, do not re-implement them. Controllers never use repositories (the architecture
   test forbids it): an expression that reads records goes into a small `@Service` in `<root>.service` that the controller

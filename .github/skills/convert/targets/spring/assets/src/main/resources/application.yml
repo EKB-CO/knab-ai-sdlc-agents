@@ -23,6 +23,10 @@ spring:
           time_zone: UTC
   jackson:
     time-zone: UTC
+    mapper:
+      allow-coercion-of-scalars: false   # "5" is not 5; see also StrictJsonConfiguration
+    deserialization:
+      accept-float-as-int: false
   mvc:
     problemdetails:
       enabled: false

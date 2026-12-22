@@ -5,10 +5,10 @@ Base package `<package_root>` (for example `com.knab.orders`). Unit kinds map to
 | Unit kind | Package | Notes |
 |---|---|---|
 | `entity` | `<root>.entity` | JPA entity matching the table exactly |
-| `repository` | `<root>.repository` | `JpaRepository` or a class using `JdbcClient` |
+| `repository` | `<root>.repository` | `JpaRepository`, or a `@Repository` class using `JdbcClient` |
 | `dto` | `<root>.dto` | records with Bean Validation |
 | `service`, `module` | `<root>.service` | `@Service`; constants become `@ConfigurationProperties` in `<root>.config` |
-| `controller`, `middleware`, `global` | `<root>.web` | `@RestController`, interceptors, filters, `@RestControllerAdvice` |
+| `controller`, `middleware`, `global` | `<root>.web` | `@RestController`, interceptors, filters, one `GlobalExceptionHandler` |
 | config, `Application` | `<root>` and `<root>.config` | |
 | `client` (Appian, .NET outbound) | `<root>.client` | `RestClient` components |
 | `process` (Appian) | `<root>.process` | beans called by BPMN |
@@ -17,8 +17,8 @@ Base package `<package_root>` (for example `com.knab.orders`). Unit kinds map to
 
 Run `scripts/validate-spring-structure.mjs <target-root>` before a Spring unit is marked done and again before
 quality/review. It rejects monolithic `Application.java` files, implementation classes in the root package, misplaced
-Spring stereotypes, multiple top-level types in one file and direct layer violations such as controllers importing
-repositories, JDBC, JPA or `DataSource`.
+Spring stereotypes, multiple top-level types in one file, direct layer violations such as controllers importing
+repositories, JDBC, JPA or `DataSource`, and code that breaks [code-style.md](code-style.md).
 
 ## Rules the architecture test enforces
 

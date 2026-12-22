@@ -49,7 +49,7 @@ start with `stages/`, `sources/`, `targets/`, `references/`, `scripts/` or `temp
 | `appian-angular` | [appian-ui](sources/appian-ui/overview.md) | [inventory](sources/appian-ui/inventory.md), [oracle](sources/appian-ui/oracle.md), [capabilities](sources/appian-ui/capabilities.md), [rules](sources/appian-ui/mapping-rules.md), [upstream](sources/appian-ui/upstream.md) | angular |
 | `react-angular` | [react](sources/react/overview.md) | [inventory](sources/react/inventory.md), [oracle](sources/react/oracle.md), [capabilities](sources/react/capabilities.md), [rules](sources/react/mapping-rules.md) | angular |
 
-Targets: [spring](targets/spring/overview.md) with [layout](targets/spring/layout.md) and
+Targets: [spring](targets/spring/overview.md) with [layout](targets/spring/layout.md), [code style](targets/spring/code-style.md) and
 [Gradle baseline](targets/spring/gradle-baseline.md); [angular](targets/angular/overview.md) with
 [scaffold detail](targets/angular/scaffold.md).
 
