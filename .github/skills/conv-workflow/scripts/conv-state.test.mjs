@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 
-import { init, loadContract, main, next, parseFrontmatter, reset, validate } from './conv-state.mjs'
+import { init, loadContract, main, next, parseFrontmatter, reset, sequence, validate } from './conv-state.mjs'
 
 function slice() {
   const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'conv-state-')), 'demo')
@@ -35,8 +35,8 @@ function writeGate(dir, name, status) {
 }
 
 test('parseFrontmatter reads key value lines and ignores trailing comments', () => {
-  const parsed = parseFrontmatter('---\nstatus: approved   # set by a person\nslice: a\ndecided_by:\n---\nbody')
-  assert.deepEqual(parsed, { status: 'approved', slice: 'a', decided_by: '' })
+  const parsed = parseFrontmatter('---\nstatus: recorded   # local checkpoint\nslice: a\ndecided_by:\n---\nbody')
+  assert.deepEqual(parsed, { status: 'recorded', slice: 'a', decided_by: '' })
   assert.deepEqual(parseFrontmatter('no frontmatter'), {})
 })
 
@@ -48,19 +48,17 @@ test('init creates a valid pending run and refuses to overwrite', () => {
   assert.throws(() => init(path.join(dir, 'x'), { kind: 'cobol', slice: 'x' }), /kind must be/)
 })
 
-test('a finished oracle stage needs its gate file, then blocks until a person approves', () => {
+test('a finished oracle stage continues without a gate approval', () => {
   const dir = slice()
   passUpTo(dir, 'oracle')
-  assert.equal(next(dir).state, 'run')
-  assert.match(next(dir).note, /gates\/oracle\.md/)
-  assert.equal(validate(dir).ok, false)
+  assert.deepEqual(next(dir), { state: 'run', stage: 'decide' })
+  assert.equal(validate(dir).ok, true)
 
   writeGate(dir, 'oracle', 'awaiting-approval')
   assert.equal(validate(dir).ok, true)
-  assert.equal(next(dir).state, 'blocked')
-  assert.equal(next(dir).gate, 'oracle')
+  assert.deepEqual(next(dir), { state: 'run', stage: 'decide' })
 
-  writeGate(dir, 'oracle', 'approved')
+  writeGate(dir, 'oracle', 'recorded')
   assert.deepEqual(next(dir), { state: 'run', stage: 'decide' })
 })
 
@@ -76,7 +74,7 @@ test('changes requested sends the run back to the stage named in the contract', 
   assert.equal(validate(dir).ok, true)
 })
 
-test('validate rejects a stage that started before its gate was approved', () => {
+test('validate allows a stage to start after a non-approved checkpoint', () => {
   const dir = slice()
   passUpTo(dir, 'oracle')
   writeGate(dir, 'oracle', 'awaiting-approval')
@@ -84,8 +82,7 @@ test('validate rejects a stage that started before its gate was approved', () =>
     run.stages.decide = { status: 'in_progress', reason: null, updated: null }
   })
   const result = validate(dir)
-  assert.equal(result.ok, false)
-  assert.match(result.errors.join('\n'), /started before gate oracle was approved/)
+  assert.equal(result.ok, true)
 })
 
 test('validate requires a reason for skipped, warned, failed and blocked stages', () => {
@@ -125,18 +122,58 @@ test('validate rejects a stage that follows an unfinished one and two stages in 
 test('the decisions gate is skipped when it is not required', () => {
   const dir = slice()
   passUpTo(dir, 'decide')
-  writeGate(dir, 'oracle', 'approved')
+  writeGate(dir, 'oracle', 'recorded')
   assert.deepEqual(next(dir), { state: 'run', stage: 'plan' })
   edit(dir, (run) => {
     run.gates.decisions.required = true
   })
-  assert.equal(next(dir).state, 'run')
-  assert.match(next(dir).note, /decisions\.md/)
+  assert.deepEqual(next(dir), { state: 'run', stage: 'plan' })
   writeGate(dir, 'decisions', 'awaiting-approval')
-  assert.equal(next(dir).state, 'blocked')
+  assert.deepEqual(next(dir), { state: 'run', stage: 'plan' })
 })
 
-test('a failed stage blocks and the final approval completes the slice', () => {
+test('sequence plans pending stages through non-blocking checkpoints', () => {
+  const dir = slice()
+  assert.deepEqual(sequence(dir), {
+    state: 'run',
+    stages: ['intake', 'prerequisites', 'discovery', 'oracle', 'decide', 'plan', 'scaffold', 'convert', 'verify', 'quality', 'review', 'final-verify', 'report'],
+    stop: { type: 'done', reason: 'sequence reaches the end of the slice' },
+  })
+
+  passUpTo(dir, 'oracle')
+  writeGate(dir, 'oracle', 'recorded')
+  assert.deepEqual(sequence(dir), {
+    state: 'run',
+    stages: ['decide', 'plan', 'scaffold', 'convert', 'verify', 'quality', 'review', 'final-verify', 'report'],
+    stop: { type: 'done', reason: 'sequence reaches the end of the slice' },
+  })
+})
+
+test('sequence ignores pending checkpoints but honors requested rework without mutating state', () => {
+  const dir = slice()
+  passUpTo(dir, 'oracle')
+  writeGate(dir, 'oracle', 'awaiting-approval')
+  assert.deepEqual(sequence(dir), {
+    state: 'run',
+    stages: ['decide', 'plan', 'scaffold', 'convert', 'verify', 'quality', 'review', 'final-verify', 'report'],
+    stop: { type: 'done', reason: 'sequence reaches the end of the slice' },
+  })
+  assert.deepEqual(next(dir), { state: 'run', stage: 'decide' })
+
+  writeGate(dir, 'oracle', 'changes-requested')
+  assert.deepEqual(sequence(dir), {
+    state: 'rework',
+    stages: [],
+    stop: {
+      type: 'gate',
+      gate: 'oracle',
+      stage: 'oracle',
+      reason: 'gate oracle requested changes; reset to oracle',
+    },
+  })
+})
+
+test('a failed stage blocks and the final checkpoint completes the slice', () => {
   const dir = slice()
   edit(dir, (run) => {
     run.stages.intake = { status: 'failed', reason: 'tool-missing', updated: null }
@@ -145,8 +182,8 @@ test('a failed stage blocks and the final approval completes the slice', () => {
 
   const all = loadContract().stages.map((s) => s.id)
   passUpTo(dir, all[all.length - 1])
-  writeGate(dir, 'oracle', 'approved')
-  writeGate(dir, 'final', 'approved')
+  writeGate(dir, 'oracle', 'recorded')
+  writeGate(dir, 'final', 'auto-accepted')
   assert.deepEqual(next(dir), { state: 'done' })
   assert.equal(validate(dir).ok, true)
 })
@@ -159,8 +196,9 @@ test('main returns exit codes: 0 run, 2 blocked, 1 on bad usage', () => {
     assert.equal(main(['next', dir]), 0)
     passUpTo(dir, 'oracle')
     writeGate(dir, 'oracle', 'awaiting-approval')
-    assert.equal(main(['next', dir]), 2)
+    assert.equal(main(['next', dir]), 0)
     assert.equal(main(['validate', dir]), 0)
+    assert.equal(main(['sequence', dir]), 0)
   } finally {
     console.log = log
   }

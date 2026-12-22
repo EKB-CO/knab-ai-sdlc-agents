@@ -15,7 +15,7 @@ Template: `conv-dotnet-to-spring` and `conv-appian-logic-to-spring` `templates/e
 - `allow_writes`: routes (`POST /suite/webapi/kyc/reviews`) that may be called live. Everything else is read-only.
 - `samples`: a real value per path parameter; `bodies`: request body per route; `volatile`: JSON paths per route.
 - `seed_sql`: SQL loaded into the scratch database before the converted app runs.
-- `upstream`: the approved slice this one builds on (see `run.json`).
+- `upstream`: the completed local slice this one builds on (see `run.json`).
 
 ## From a HAR file
 
@@ -36,7 +36,7 @@ Template: `conv-dotnet-to-spring` and `conv-appian-logic-to-spring` `templates/e
 3. Record twice, in the same order; fields that differ between the two recordings are volatile
    (`contract-diff.mjs volatile`). Without a second recording, mark likely volatile fields from the declaration
    (timestamps, generated ids) and say they are unverified.
-4. Stop and ask when a probe would change real data you cannot undo.
+4. Stop and block when a probe would change real data you cannot undo.
 
 ## Limits to state at the gate
 

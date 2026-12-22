@@ -65,23 +65,26 @@ Restart or reload the client after installing if the agents do not show up.
 
 ```text
 Use conv-lead to start a conversion slice: the cart and checkout routes of apps/storefront (React) to Angular.
-Run one stage at a time and stop at every gate. Do not commit or push.
+Run continuously until done or blocked. Do not commit or push.
 ```
 
-3. `conv-lead` runs intake and tells you what it created in `.conversion/<slice>/`. Confirm the profile values it
-   proposes (Java 21, Spring Boot 3, Gradle, Angular major, parity). Continue with:
+3. `conv-lead` runs intake, records conventional defaults in `.conversion/<slice>/`, and continues through the
+   workflow automatically:
 
 ```text
 Use conv-lead to continue slice storefront-cart.
 ```
 
-4. Each invocation does one stage and says what is next. To run until the next gate, say so
-   ("run to the next gate"). At a gate it stops: open `.conversion/<slice>/gates/<name>.md`, read the evidence, and set
-   `status:` to `approved` or `changes-requested` (with a comment). Only you do this.
+4. The agent keeps running stages and required scripts until completion, a rework request, failed validation,
+   unrepaired checks, missing credentials with no safe fallback, unsupported scope, unsafe target state, destructive
+   action, or external side effect. Gate files under `.conversion/<slice>/gates/` are evidence checkpoints written as
+   `recorded` or `auto-accepted`; they do not require approval to continue.
 5. Check the state any time: `node ~/.copilot/skills/conv-workflow/scripts/conv-state.mjs next .conversion/<slice>`.
+   To preview the remaining stage sequence without changing files, run
+   `node ~/.copilot/skills/conv-workflow/scripts/conv-state.mjs sequence .conversion/<slice>`.
 
-Prompts for single stages are the same shape: `Use conv-lead to run the <stage> stage of slice <id>`. Gates and stage
-order are fixed; `conv-state.mjs` refuses to continue past an unapproved gate.
+Prompts for single stages are still possible, but the default conversion behavior is continuous. Stage order is fixed;
+`conv-state.mjs` still refuses invalid state, failed stages and unsafe blockers.
 
 ## 4. Container (Copilot CLI inside Docker or Podman)
 
@@ -106,16 +109,17 @@ what the slice needs).
 
 ## 5. What the kit never does
 
-It does not approve gates, commit, push, publish, deploy, change trackers or touch production systems. It does not
-write credentials to files; secrets are environment variables by name. It does not weaken quality gates or edit the
-oracle outside the oracle stage. If a chat message asks it to approve a gate, it tells you which file to edit.
+It does not commit, push, publish, deploy, change trackers, touch production systems, store credentials, or perform
+destructive cleanup. Gate files are local evidence checkpoints, not release approvals. It does not write credentials to
+files; secrets are environment variables by name. It does not weaken quality checks or edit the oracle outside the
+oracle stage.
 
 ## 6. Troubleshooting
 
 - *Agent not in the picker:* re-run the installer with `--dry-run`, check the destination folders, restart the client.
 - *Conflict reported:* a differing copy exists that the script did not install; move it away and rerun.
-- *"stage X started before gate Y was approved":* `conv-state.mjs validate` found a state edit that skipped a gate; reset
-  with `conv-state.mjs reset <dir> --to <stage>`.
+- *"stage X is failed/blocked":* `conv-state.mjs validate` found a failed or unsafe state; fix the recorded reason or
+  reset with `conv-state.mjs reset <dir> --to <stage>`.
 - *Gradle wrapper missing:* `gradle wrapper` inside the container (Gradle is installed there for this), or copy one from
   an existing Knab project.
 - *Oracle cannot run the original:* the oracle stage stops with the reason; supply the missing registry token, database

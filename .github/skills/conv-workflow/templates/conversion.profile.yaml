@@ -1,7 +1,7 @@
 # conversion.profile.yaml
 # Copy to the root of the consumer repository (or to `.conversion/conversion.profile.yaml`).
 # The profile is the only place stack versions, limits and thresholds are chosen.
-# Intake proposes values, a human confirms them; after that, agents never change this file.
+# Intake records conventional defaults; after that, agents never change this file unless a later stage records why.
 # Defaults: Knab library values for the Java side, AI Factory defaults for limits and decisions.
 name: knab
 
@@ -16,7 +16,7 @@ target:
     persistence: spring-data-jpa # JdbcClient for SQL that does not fit JPA
     database: postgresql
     tests: [junit5, spring-boot-test, testcontainers]
-    package_root: null           # for example com.knab.<app>; asked at intake when null
+    package_root: null           # for example com.knab.<app>; default to com.example.<app> when null
     output_dir_template: "services/{app}-java"
   frontend:
     framework: angular
@@ -74,7 +74,7 @@ gates:                           # mode: blocking | warn | off
     min: 0.90                    # lines and branches judged separately, the worse counts
     reject: 0.85                 # below this the coverage is soft-rejected
   crap:
-    mode: warn                   # blocking only with a project-approved measurement
+    mode: warn                   # blocking only with a project-recorded measurement
     max_per_method: 8
   visual:
     mode: blocking

@@ -28,8 +28,8 @@ Two attempts with the same signature mean the approach is wrong, not the details
 - Two attempts with one approach, then change the approach (different construct, read a dependency's real API,
   look at the recorded example or the source again).
 - The same signature twice in a row: change the approach at once.
-- If the session allows it, ask the user to switch to a stronger model (`/model` in Copilot CLI) for the next two
-  attempts, and say so. Do not pretend to have switched.
+- If the current model repeatedly fails, record the model limitation and continue only with a different repair
+  approach. Do not pretend to have switched models.
 - Still failing after the loop limit: set the unit `needs_human`, keep the last attempt and its errors, and
   continue with the other units. Never delete a failing unit's file to make a build pass.
 
@@ -41,6 +41,7 @@ Two attempts with the same signature mean the approach is wrong, not the details
   only by the oracle stage, with a reason in `oracle/changes.md`.
 - A test draft that never passes after `unit_tests.repair_base_rounds` rounds is moved to `quarantine/` with its last
   errors and is listed in the report. It does not count toward coverage.
-- Stop repairing when a round gains nothing (same failures, same coverage). Move on or ask.
+- Stop repairing when a round gains nothing (same failures, same coverage). Move on when safe, otherwise block with
+  the recorded reason.
 - Compile errors in a caller file the unit may not change: say so in the next attempt and fix the unit's API, or
   record the conflict for the planner instead of editing the caller.

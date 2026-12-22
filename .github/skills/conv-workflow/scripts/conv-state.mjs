@@ -4,6 +4,7 @@
 //   node conv-state.mjs init <slice dir> --kind <kind> --slice <id>
 //   node conv-state.mjs validate <slice dir>
 //   node conv-state.mjs next <slice dir>
+//   node conv-state.mjs sequence <slice dir>
 //   node conv-state.mjs reset <slice dir> --to <stage>
 //
 // Exit codes: 0 ok (validate), run, rework, done (next); 1 problems or bad usage; 2 blocked (next).
@@ -53,13 +54,6 @@ export function gateStatus(dir, run, name) {
   if (!fs.existsSync(file)) return 'missing'
   const status = parseFrontmatter(fs.readFileSync(file, 'utf8')).status
   return status ? status : 'invalid'
-}
-
-function gateRequired(contract, run, stage) {
-  if (!stage.gate_after) return false
-  const entry = run.gates?.[stage.gate_after]
-  if (entry && typeof entry.required === 'boolean') return entry.required
-  return !stage.gate_optional
 }
 
 export function validate(dir) {
@@ -144,26 +138,15 @@ export function validate(dir) {
     if (typeof gate.file !== 'string' || gate.file === '') errors.push(`gate ${name}: file must be a path`)
   }
 
-  contract.stages.forEach((stage, index) => {
+  contract.stages.forEach((stage) => {
     if (!stage.gate_after) return
     const name = stage.gate_after
-    const required = gateRequired(contract, run, stage)
     const status = gateStatus(dir, run, name)
     if (status !== 'missing' && status !== 'invalid' && !contract.gate_statuses.includes(status)) {
       errors.push(`gate ${name}: invalid status ${status}`)
     }
-    if (!required) return
-    const entry = run.stages[stage.id]
-    const stageDone = entry && contract.done_statuses.includes(entry.status)
-    if (stageDone && (status === 'missing' || status === 'invalid')) {
-      errors.push(`gate ${name}: stage ${stage.id} is done but gates/${name}.md is ${status}`)
-    }
-    if (stageDone && status === 'changes-requested') {
-      warnings.push(`gate ${name}: stage ${stage.id} was redone; write the gate again as awaiting-approval`)
-    }
-    const later = contract.stages.slice(index + 1).filter((s) => run.stages[s.id]?.status !== 'pending')
-    if (later.length > 0 && status !== 'approved') {
-      errors.push(`stage ${later[0].id} started before gate ${name} was approved (status ${status})`)
+    if (status === 'changes-requested') {
+      warnings.push(`gate ${name}: changes were requested; reset to ${stage.rework_to} if those changes should be applied`)
     }
   })
 
@@ -181,13 +164,9 @@ export function next(dir) {
     if (!contract.done_statuses.includes(status)) {
       return { state: 'blocked', stage: stage.id, reason: `stage ${stage.id} is ${status}: ${entry?.reason ?? 'no reason recorded'}` }
     }
-    if (!gateRequired(contract, run, stage)) continue
     const name = stage.gate_after
+    if (!name) continue
     const gate = gateStatus(dir, run, name)
-    if (gate === 'approved') continue
-    if (gate === 'awaiting-approval') {
-      return { state: 'blocked', gate: name, reason: `gate ${name} awaits a person: set status approved or changes-requested in ${run.gates[name].file}` }
-    }
     if (gate === 'changes-requested') {
       return {
         state: 'rework',
@@ -196,9 +175,41 @@ export function next(dir) {
         note: `gate ${name} requested changes: read its reviewer comment, run reset --to ${stage.rework_to}, then repeat from there`,
       }
     }
-    return { state: 'run', stage: stage.id, note: `write gates/${name}.md from the gate template as awaiting-approval, then stop` }
   }
   return { state: 'done' }
+}
+
+export function sequence(dir) {
+  const contract = loadContract()
+  const run = readRun(dir)
+  const stages = []
+  for (const stage of contract.stages) {
+    const entry = run.stages[stage.id]
+    const status = entry?.status ?? 'pending'
+    if (status === 'in_progress') {
+      stages.push(stage.id)
+      const stop = { type: 'stage', stage: stage.id, reason: 'stage is already in progress; finish and re-run sequence' }
+      return { state: 'run', stages, stop }
+    }
+    if (status === 'pending') {
+      stages.push(stage.id)
+      continue
+    }
+    if (!contract.done_statuses.includes(status)) {
+      return { state: 'blocked', stages, stop: { type: 'stage', stage: stage.id, reason: `stage ${stage.id} is ${status}: ${entry?.reason ?? 'no reason recorded'}` } }
+    }
+    const name = stage.gate_after
+    if (!name) continue
+    const gate = gateStatus(dir, run, name)
+    if (gate === 'changes-requested') {
+      return {
+        state: 'rework',
+        stages,
+        stop: { type: 'gate', gate: name, stage: stage.rework_to, reason: `gate ${name} requested changes; reset to ${stage.rework_to}` },
+      }
+    }
+  }
+  return { state: stages.length > 0 ? 'run' : 'done', stages, stop: stages.length > 0 ? { type: 'done', reason: 'sequence reaches the end of the slice' } : null }
 }
 
 export function reset(dir, toStage) {
@@ -236,7 +247,7 @@ function option(args, name) {
 
 function usage() {
   console.error(
-    'usage: conv-state.mjs init <dir> --kind <kind> --slice <id> | validate <dir> | next <dir> | reset <dir> --to <stage>',
+    'usage: conv-state.mjs init <dir> --kind <kind> --slice <id> | validate <dir> | next <dir> | sequence <dir> | reset <dir> --to <stage>',
   )
   return 1
 }
@@ -257,6 +268,11 @@ export function main(argv) {
     }
     if (command === 'next') {
       const result = next(dir)
+      console.log(JSON.stringify(result, null, 2))
+      return result.state === 'blocked' ? 2 : 0
+    }
+    if (command === 'sequence') {
+      const result = sequence(dir)
       console.log(JSON.stringify(result, null, 2))
       return result.state === 'blocked' ? 2 : 0
     }

@@ -29,7 +29,7 @@ test('extractNumbers skips code spans, links, dates, list markers and identifier
 })
 
 test('numbers that are measured pass, including ratios written as percentages', () => {
-  const result = check(report('- 11 of 12 units converted, 1 needs a person.\n- Line coverage 91%, 31 of 34 criteria proven.\n- 14 repair rounds.\nNeeds attention: 1 unit.'), METRICS)
+  const result = check(report('- 11 of 12 units converted, 1 needs attention.\n- Line coverage 91%, 31 of 34 criteria proven.\n- 14 repair rounds.\nNeeds attention: 1 unit.'), METRICS)
   assert.equal(result.ok, true)
   assert.equal(result.invalid.length, 0)
 })

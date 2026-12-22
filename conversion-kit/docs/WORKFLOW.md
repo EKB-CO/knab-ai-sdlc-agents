@@ -1,8 +1,12 @@
 # Workflow
 
-One workflow for every kind. `conv-lead` runs one stage per invocation, reads and writes `.conversion/<slice>/run.json`,
-and stops at gates. The stage contract is machine-readable in
-[stages.json](../../.github/skills/conv-workflow/references/stages.json); `conv-state.mjs next` tells you the next step.
+One workflow for every kind. By default, `conv-lead` runs continuously, reads and writes
+`.conversion/<slice>/run.json`, and continues through non-blocking evidence checkpoints. It stops only for true
+blockers: unsupported/ambiguous scope with no safe default, missing credentials with no safe fallback, unsafe target
+state, destructive or external side effects, failed validation, rework requests, or unrepaired checks after bounded
+repair. The stage contract is machine-readable in
+[stages.json](../../.github/skills/conv-workflow/references/stages.json); `conv-state.mjs next` tells you the next
+step and `conv-state.mjs sequence` previews the remaining stages.
 
 ## Stages
 
@@ -11,13 +15,11 @@ flowchart TD
   Intake["intake: kind, slice, profile"] --> Pre["prerequisites"]
   Pre --> Disc["discovery: inventory, handoff"]
   Disc --> Oracle["oracle: baseline and capture"]
-  Oracle --> G1{"Gate 1: oracle"}
-  G1 -->|changes requested| Oracle
-  G1 -->|approved| Decide["decide: dependencies"]
-  Decide -->|escalations| G2{"Gate 2: decisions"}
-  G2 -->|changes requested| Decide
-  G2 -->|approved| Plan["plan: units and criteria"]
-  Decide -->|none| Plan
+  Oracle --> O1["oracle checkpoint"]
+  O1 --> Decide["decide: dependencies"]
+  Decide --> D1["decisions checkpoint when needed"]
+  D1 --> Plan["plan: units and criteria"]
+  Decide --> Plan
   Plan --> Scaffold["scaffold: target project"]
   Scaffold --> Convert["convert: unit loop"]
   Convert --> Verify["verify: replay oracle, triage"]
@@ -25,9 +27,8 @@ flowchart TD
   Quality --> Review["review: independent"]
   Review --> Final["final-verify: no repair"]
   Final --> Report["report: metrics only"]
-  Report --> G3{"Gate 3: final"}
-  G3 -->|changes requested| Convert
-  G3 -->|approved| Done["slice done"]
+  Report --> F1["final checkpoint"]
+  F1 --> Done["slice done"]
 ```
 
 | Stage | Owner agent | Skill | Writes |
@@ -73,7 +74,7 @@ flowchart LR
     A3 --> A4
   end
   subgraph appianAngular [appian-angular]
-    U1["upstream slice approved?"] --> U2["manifest from inventory"] --> U3["OpenAPI endpoint set"] --> U4["oracle gate"]
+    U1["upstream slice complete?"] --> U2["manifest from inventory"] --> U3["OpenAPI endpoint set"] --> U4["oracle checkpoint"]
   end
 ```
 
@@ -89,13 +90,13 @@ flowchart TD
 Independent slices can run in separate sessions at the same time. A frontend slice that has a backend slice behind it
 points its API proxy at the converted Spring app and, at the end, runs the combined check.
 
-## Gates in one place
+## Checkpoints in one place
 
-| Gate | File | Written by | Decided by | `changes-requested` returns to |
+| Checkpoint | File | Written by | Default behavior | `changes-requested` returns to |
 |---|---|---|---|---|
-| oracle | `gates/oracle.md` | `conv-oracle-author` | a person | oracle |
-| decisions | `gates/decisions.md` (only if something escalated) | `conv-decision-analyst` | a person | decide |
-| final | `gates/final.md` | `conv-reporter` | a person | convert |
+| oracle | `gates/oracle.md` | `conv-oracle-author` | recorded/auto-accepted, continue | oracle |
+| decisions | `gates/decisions.md` (only if something has local risk) | `conv-decision-analyst` | recorded, continue | decide |
+| final | `gates/final.md` | `conv-reporter` | recorded/auto-accepted, complete | convert |
 
 ## Limits per stage (profile defaults)
 

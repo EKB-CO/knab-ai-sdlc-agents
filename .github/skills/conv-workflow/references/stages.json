@@ -1,24 +1,24 @@
 {
   "schema": 1,
-  "note": "Stage contract of a conversion slice. Order is the array order. `gate_after` names a gate that must be approved before the next stage starts. `rework_to` is the stage a changes-requested gate returns to.",
+  "note": "Stage contract of a conversion slice. Order is the array order. `gate_after` names a non-blocking evidence checkpoint written after a stage. `rework_to` is the stage a manually edited changes-requested gate returns to.",
   "kinds": ["react-angular", "node-spring", "dotnet-spring", "appian-spring", "appian-angular"],
   "statuses": ["pending", "in_progress", "passed", "warned", "failed", "skipped", "blocked"],
   "done_statuses": ["passed", "warned", "skipped"],
-  "gate_statuses": ["awaiting-approval", "approved", "changes-requested"],
+  "gate_statuses": ["recorded", "auto-accepted", "awaiting-approval", "approved", "changes-requested"],
   "stages": [
     {
       "id": "intake",
       "agent": "conv-lead",
       "skill": "conv-intake-router",
       "outputs": ["run.json", "intake.md"],
-      "exit": "Kind, slice scope, target path and profile values are written and confirmed by the user."
+      "exit": "Kind, slice scope, target path and profile values are written with conventional defaults or recorded evidence."
     },
     {
       "id": "prerequisites",
       "agent": "conv-discovery",
       "skill": "conv-prerequisites",
       "outputs": ["prerequisites.md", "source-fingerprint.json"],
-      "exit": "Source path and target state are assessed; source fingerprint is baselined or checked; registries, runtime versions, services, env vars and external hosts are listed with a state each; missing required values are asked from the user, never guessed."
+      "exit": "Source path and target state are assessed; source fingerprint is baselined or checked; registries, runtime versions, services, env vars and external hosts are listed with a state each; missing values are recorded by name and either mocked, skipped with evidence, warned or blocked when no safe local path exists."
     },
     {
       "id": "discovery",
@@ -34,7 +34,7 @@
       "outputs": ["oracle/"],
       "gate_after": "oracle",
       "rework_to": "oracle",
-      "exit": "Original test assessment and baseline exist; the behaviour suite or API contract is captured on the original, stable, and written up for the gate."
+      "exit": "Original test assessment and baseline exist; the behaviour suite or API contract is captured on the original, stable, and written as a non-blocking oracle checkpoint."
     },
     {
       "id": "decide",
@@ -44,7 +44,7 @@
       "gate_after": "decisions",
       "gate_optional": true,
       "rework_to": "decide",
-      "exit": "Every capability has a decision record; escalations are listed in gates/decisions.md."
+      "exit": "Every capability has a decision record; uncertain choices are recorded with automatic local defaults and risk flags in gates/decisions.md."
     },
     {
       "id": "plan",
@@ -102,7 +102,7 @@
       "outputs": ["metrics.json", "report.md"],
       "gate_after": "final",
       "rework_to": "convert",
-      "exit": "report.md only states numbers that are in metrics.json; unmeasured values say so. The final gate is awaiting-approval."
+      "exit": "report.md only states numbers that are in metrics.json; unmeasured values say so. The final checkpoint records local automated completion evidence."
     }
   ]
 }

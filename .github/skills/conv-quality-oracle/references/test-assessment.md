@@ -18,7 +18,7 @@ Assess each existing test of the slice's subject files. Flag, do not copy blindl
 
 - `port`: describes behaviour a rewrite must keep. The unit-test author translates it later.
 - `drop`: implementation-specific. A reason is required.
-- `flag`: needs a person.
+- `flag`: record as a local risk with the default action used.
 
 Translate intent, not syntax. Examples: Jest or Vitest with React Testing Library becomes an Angular TestBed
 spec; Jest with supertest becomes a JUnit 5 MockMvc test on Testcontainers Postgres; xUnit becomes JUnit 5.

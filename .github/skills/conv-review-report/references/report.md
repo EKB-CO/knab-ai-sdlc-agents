@@ -35,7 +35,7 @@ Lighthouse scores. Do not add a section for something you did not measure.
 2. **Before and after table**: baseline of the original versus the converted target, per section, with `n/a` for
    unmeasured.
 3. **Needs human**: units, quarantined tests, open high findings, exemptions, floor gaps, unresolved questions.
-4. **Quirks and deviations**: behaviour reproduced on purpose, approved deviations.
+4. **Quirks and deviations**: behaviour reproduced on purpose, recorded deviations.
 5. **Source integrity**: baseline file, last check status (`clean`, `drift`, `missing` or `skipped`) and any
    changed/added/removed paths. A drifted source cannot support an unqualified equivalence claim.
 6. **Limits**: what the oracle does not cover.

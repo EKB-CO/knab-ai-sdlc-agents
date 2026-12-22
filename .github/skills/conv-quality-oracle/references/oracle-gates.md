@@ -42,5 +42,5 @@ ignores order, compares JSON bodies by content, and reports calls missing or add
 ## Changes
 
 - `changes-requested`: read the reviewer comment, revise (add a flow, remove a flaky test, fix a probe), rerun the
-  stability runs, log the change in `oracle/changes.md`, write the gate again as `awaiting-approval`.
+  stability runs, log the change in `oracle/changes.md`, write the checkpoint again as `recorded`.
 - A reviewer may edit tests directly and then approve; log that edit in `oracle/changes.md` when you next see it.

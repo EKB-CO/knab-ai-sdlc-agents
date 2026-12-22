@@ -45,4 +45,5 @@ works from those keys.
 
 `discovery` is `passed` when every in-scope file is classified as a unit candidate or skipped with a reason, the
 dependency graph has no unexplained gaps, and the handoff file exists (even if empty). Record unanswered questions
-in `inventory.md`; ask the user the ones that change the plan.
+in `inventory.md`; choose conventional local defaults for the ones that change the plan, or block only when no safe
+default exists.

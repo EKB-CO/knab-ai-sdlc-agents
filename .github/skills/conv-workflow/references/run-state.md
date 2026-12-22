@@ -6,7 +6,7 @@
 run.json            kind, scope, target, per-stage status, gate list (template: templates/run.json)
 source-fingerprint.json
                     SHA-256 source baseline from scripts/source-integrity.mjs; no file contents
-intake.md           what the user asked, profile values proposed and confirmed, open questions
+intake.md           requested scope, profile values/defaults used, open risks
 prerequisites.md    registries, runtimes, services, env vars, external hosts, each with a state
 inventory.md|json   stack, unit candidates, dependency graph, routes or endpoints, data access, risks
 handoff.json        files of the other side (server files in a frontend slice and the reverse)
@@ -17,7 +17,7 @@ units.json          per unit: status, attempts, target files, last errors
 verify/ quality/ review/ final/   evidence per stage, raw logs trimmed to the failing part
 metrics.json        measured values only; report.md is written from it
 lessons.md          slice lessons (see conv-lessons)
-gates/              oracle.md, decisions.md, final.md
+gates/              oracle.md, decisions.md, final.md (non-blocking evidence checkpoints by default)
 ```
 
 Raw logs are large: keep the failing part and the command that produced it, not the whole output.
@@ -47,7 +47,7 @@ node <conv-workflow>/scripts/source-integrity.mjs check .conversion/<slice> --so
 
 `run.json.source_integrity.status` is `unknown`, `clean`, `drift`, `missing` or `skipped`; update
 `last_checked` and `reason` whenever a check is made. Drift before discovery means refresh discovery. Drift after the
-oracle gate means stop and return to discovery/oracle unless a person accepts a reduced-confidence path in the gate.
+oracle checkpoint means return to discovery/oracle when safe, or block when no safe refresh path exists.
 
 ## Units (`units.json`)
 
@@ -62,21 +62,22 @@ oracle gate means stop and return to discovery/oracle unless a person accepts a 
 Unit status: `pending`, `in_progress`, `done`, `needs_human`, `skipped` (with reason). `attempts` is the repair
 history; keep at most the last three change/error pairs in full, older ones by signature only.
 
-## Gates
+## Gates and checkpoints
 
-- Gate names: `oracle` (after the oracle stage), `decisions` (after decide, only when something was escalated: set
-  `required: true` in `run.json` then), `final` (after report).
-- Write `gates/<name>.md` from `templates/gate.md` with `status: awaiting-approval`, list the evidence to read and
-  the open questions, tell the user, stop.
-- `approved`: continue. `changes-requested`: read the reviewer comment, go back to the stage named in
-  `stages.json` (`rework_to`), set it and every later stage to `pending`, and carry the comment into that stage.
-  Oracle changes after approval are logged in `oracle/changes.md` with the reason and re-approved.
-- Never approve on the user's behalf, even when asked in chat. Say what to edit and where.
+- Checkpoint names: `oracle` (after the oracle stage), `decisions` (after decide, only when something was escalated:
+  set `required: true` in `run.json` then), `final` (after report).
+- Write `gates/<name>.md` from `templates/gate.md` with `status: recorded` or `auto-accepted`, list the evidence and
+  open risks, then continue. These files are evidence checkpoints, not human-approval blockers.
+- `approved` and `awaiting-approval` are accepted for compatibility with older runs and do not block continuous local
+  conversion. `changes-requested` is still meaningful when a person manually edits a gate file: read the reviewer
+  comment, go back to the stage named in `stages.json` (`rework_to`), set it and every later stage to `pending`, and
+  carry the comment into that stage.
+- Oracle changes after a checkpoint are logged in `oracle/changes.md` with the reason.
 
 ## Git and files
 
-- Target code goes to the folder in `run.json` `target.path` on branch `conv/<slice>`. Create the branch or a
-  worktree at intake if the user agrees; otherwise work in the target folder and say so.
+- Target code goes to the folder in `run.json` `target.path` on branch name `conv/<slice>` when a branch is already
+  available or explicitly authorized. Otherwise record the branch name and work in the target folder without switching.
 - Commit only when the profile has `git.commit_units: true`, one commit per converted unit, message
   `convert(<unit>): <approach>`, on the conv branch only. Never push.
 - Do not touch files outside the target folder, `.conversion/<slice>/` and, for test ids and oracle test files, the

@@ -17,14 +17,16 @@ Use manifests and entry points; do not read every file. Record the evidence (fil
 - Dependency on `express`, `fastify`, `@nestjs/core`, `routing-controllers`, `koa` (Koa: flag, not in the factory's
   supported list). Entry: a file calling `listen`, `NestFactory.create`, or a `start` script pointing at `server/`.
 - Database: `pg`, `prisma`, `typeorm`, `sequelize`, SQL files, `docker-entrypoint-initdb.d` mounts. The supported
-  target database is PostgreSQL. A different database is a question for the user.
+  target database is PostgreSQL. A different database is recorded as unsupported for this slice unless a safe
+  PostgreSQL-compatible path is evident.
 
 ## One package with both sides
 
 `package.json` with `react` and `express`, folders `client/` and `server/`, one manifest. Emit two slices:
 `frontend` with app path `client`, `backend` with app path `server`, repo root the repository root. If a client
-file imports a server-only package, or a server file renders React, ask which paths belong where. Server-looking
-files in a frontend tree are: files that import or `require` a server package, files used only by server files,
+file imports a server-only package, or a server file renders React, choose the smallest evidenced backend slice first
+and record the ambiguous files in `handoff.json`. Server-looking files in a frontend tree are: files that import or
+`require` a server package, files used only by server files,
 files starting with `'use server'`, route handlers (`app/**/route.ts`, `pages/api/**`).
 
 ## ASP.NET Core (`dotnet-spring`)
@@ -33,7 +35,8 @@ files starting with `'use server'`, route handlers (`app/**/route.ts`, `pages/ap
   `WebApplication.CreateBuilder`; controllers deriving from `ControllerBase`, or Minimal API `MapGet` calls.
 - Data: MongoDB (`MongoDB.Driver`), EF Core, Dapper. Outbound HTTP clients are listed; calls to Appian web
   APIs (`/suite/webapi/`) are tagged for repointing.
-- Class libraries and worker services without HTTP endpoints are out of the factory's scope: ask.
+- Class libraries and worker services without HTTP endpoints are out of the factory's scope: record as unsupported and
+  stop that slice.
 
 ## Appian (`appian-spring`, `appian-angular`)
 
@@ -44,9 +47,10 @@ files starting with `'use server'`, route handlers (`app/**/route.ts`, `pages/ap
   MCP configuration and environment, never in files.
 - Logic objects (rules, constants, data types and stores, integrations, process models, web APIs, groups) belong to
   `appian-spring`. Interfaces, sites, record views and task forms belong to `appian-angular`, which depends on the
-  OpenAPI of the approved `appian-spring` slice.
+  OpenAPI of the completed local `appian-spring` slice.
 
 ## Confidence
 
 State confidence per slice: `high` (manifest and entry point agree), `medium` (one signal missing),
-`low` (guesswork: ask). Below `high`, the user confirms the kind before intake passes.
+`low` (guesswork). For `medium`, choose the best-evidenced kind and record the missing signal. For `low`, block the
+slice as unsupported/ambiguous instead of asking for confirmation.

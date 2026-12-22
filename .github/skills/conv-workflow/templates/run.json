@@ -21,7 +21,7 @@
   "profile": "conversion.profile.yaml",
   "upstream": {
     "slice": null,
-    "note": "appian-angular: the approved appian-spring slice; dotnet-spring: the appian-spring slice whose endpoint map is used"
+    "note": "appian-angular: the completed local appian-spring slice; dotnet-spring: the appian-spring slice whose endpoint map is used"
   },
   "versions": {},
   "stages": {

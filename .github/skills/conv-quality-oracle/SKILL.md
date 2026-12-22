@@ -1,6 +1,6 @@
 ---
 name: conv-quality-oracle
-description: Build the oracle of a conversion slice - assess and run the original's tests, record a coverage baseline, capture the behaviour (browser suite) or contract (HTTP exchanges) of the original, prove it stable, and package it for the human oracle gate. Use for the oracle stage and whenever the gate requests changes.
+description: Build the oracle of a conversion slice - assess and run the original's tests, record a coverage baseline, capture the behaviour (browser suite) or contract (HTTP exchanges) of the original, prove it stable, and package it as a non-blocking oracle checkpoint. Use for the oracle stage and whenever checkpoint changes request rework.
 ---
 
 # Quality oracle
@@ -26,16 +26,16 @@ first converter runs. You own it; converters may not change it.
    test, every API call the source makes is exercised, at least one error answer is covered, and each form or writing
    endpoint has an accepting and a rejecting case. List gaps as `suite_floor_gaps`; they are a warning that the gate
    reviewer sees.
-6. **Write the gate.** Create `gates/oracle.md` from the gate template with the evidence in reading order and the
-   open questions. Set `oracle` `passed` (or `warned` with gaps), the gate `awaiting-approval`, tell the user how to
-   run the suite themselves, and stop.
+6. **Write the checkpoint.** Create `gates/oracle.md` from the gate template with the evidence in reading order,
+   skipped/mocked inputs and open risks. Set `status: auto-accepted` when the oracle is stable, or `status: recorded`
+   when the oracle is usable with warnings. Set `oracle` `passed` (or `warned` with gaps) and continue.
 
 ## Separation of duties
 
-- Converters and test authors may not edit oracle files. Only this stage does, and each change after approval goes to
-  `oracle/changes.md` with a reason and needs the gate again.
+- Converters and test authors may not edit oracle files. Only this stage does, and each change after the checkpoint
+  goes to `oracle/changes.md` with a reason.
 - Never weaken the oracle to make a conversion pass: no deleted assertions, widened tolerances or skipped tests
-  without a logged reason that a person approved.
+  without a logged reason and evidence.
 - Add `data-testid` attributes only in the oracle's working copy of the original, never in the source tree, and
   record each in `oracle/testids.md`. The converter must keep them.
 - Never record secrets: mask tokens, cookies, authorization headers and personal data in captured traffic and

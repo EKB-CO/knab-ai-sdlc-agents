@@ -1,24 +1,25 @@
 ---
 gate: <oracle | decisions | final>
-status: awaiting-approval
+status: recorded
 slice: <slice-id>
 requested: <ISO date>
 decided_by:
 decided_on:
 ---
 
-# Gate: <name> for slice <slice-id>
+# Checkpoint: <name> for slice <slice-id>
 
-Only a person changes `status` above, to `approved` or `changes-requested`. Agents write this file
-as `awaiting-approval` and stop. An agent that finds `approved` may continue; it never sets it.
+Agents write this file as `recorded` or `auto-accepted` and continue when validation passes. A person may later change
+`status` to `changes-requested`; the next run treats that as rework. `approved` and `awaiting-approval` are accepted
+only for compatibility with older runs and do not block continuous local conversion.
 
 ## What to review
 
 <Where the evidence is, in the order a reviewer should read it. Link files under `.conversion/<slice>/`.>
 
-## Open questions
+## Open risks and defaults
 
-<Questions the agent could not settle from evidence. One per line, each with a proposed default.>
+<Risks or values the agent settled with a local default. One per line, each with evidence and the default used.>
 
 ## Reviewer comment
 
