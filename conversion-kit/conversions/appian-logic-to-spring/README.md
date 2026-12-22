@@ -2,8 +2,8 @@
 
 Converts the logic of an Appian application (expression rules, constants, data types and stores, integrations, process
 models, web APIs, groups) to Spring Boot 3 on Java 21: Flyway schema, rule beans, BPMN plus delegates, REST controllers
-with the Appian paths, Azure AD security. Kind `appian-spring`, skill `conv-appian-logic-to-spring`, target
-`conv-target-spring-gradle`.
+with the Appian paths, Azure AD security. Kind `appian-spring`, source `sources/appian-logic/`, target
+`targets/spring/`.
 
 ## Prerequisites
 
@@ -18,7 +18,7 @@ with the Appian paths, Azure AD security. Kind `appian-spring`, skill `conv-appi
 
 ```text
 Use conv-lead to start a conversion slice: the KYC periodic review objects of export/ (Appian logic) to Spring Boot.
-Contract from recordings/webapi.har. Run one stage at a time and stop at every gate. Do not commit or push.
+Contract from recordings/webapi.har. Run continuously until done or blocked. Do not commit or push.
 ```
 
 Expect the decisions gate to open almost always: the workflow engine, security group mapping and service split are

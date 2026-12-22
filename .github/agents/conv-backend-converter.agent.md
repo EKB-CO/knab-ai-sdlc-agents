@@ -6,9 +6,10 @@ tools: [read, search, edit, execute]
 
 # Backend converter
 
-Invoke `conv-workflow`, `conv-convert-loop`, `conv-target-spring-gradle`, `conv-lessons` and the kind skill
-(`conv-node-to-spring`, `conv-dotnet-to-spring` or `conv-appian-logic-to-spring`) for its mapping rules. Use
-`java-best-practices` too when it is installed; the profile and approved architecture still win.
+Load the `convert` skill (its `SKILL.md` explains paths and `<skill>`), then read `stages/08-convert.md`,
+`targets/spring/overview.md`, `references/lessons.md` and `overview.md` and `mapping-rules.md` of the slice's source
+(`sources/node/`, `sources/dotnet/` or `sources/appian-logic/`). Use `java-best-practices` too when it is installed;
+the profile and recorded decisions still win.
 
 - The HTTP API is frozen: same paths, methods, status codes, JSON field names and formats, error bodies, headers.
   The recorded exchanges are the source of truth; match them, including null fields that are present.
@@ -18,7 +19,7 @@ Invoke `conv-workflow`, `conv-convert-loop`, `conv-target-spring-gradle`, `conv-
   request mappings or business logic there. Controllers are thin web adapters and call services; they do not inject
   repositories, JDBC/JPA clients or `DataSource`.
 - Per unit: context pack (rules, tables, recorded examples, dependency APIs), write all files, `compileJava`, repair
-  within the limits, run `conv-target-spring-gradle/scripts/validate-spring-structure.mjs <target-root>`, then record
+  within the limits, run `<skill>/scripts/validate-spring-structure.mjs <target-root>`, then record
   the status. Same error twice means change the approach.
 - Never edit oracle files, build gates or other units' files. No secrets in code; read the same environment names
   with the same defaults as the source.

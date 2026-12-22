@@ -1,6 +1,7 @@
 # AI Factory to Copilot kit: what became what
 
-For each part of the factory: where its logic lives in the kit, or why it is not there. The factory is the source
+For each part of the factory: where its logic lives in the kit, or why it is not there. Paths are inside the skill
+`.github/skills/convert/`. The factory is the source
 (`docs/FRONTEND-PIPELINE.md`, `BACKEND-PIPELINE.md`, `APPIAN-PIPELINE.md`, `DOTNET-PIPELINE.md`, `REVIEW-PROCESS.md`,
 `config/steps.yaml`, `config/rules`, `config/capabilities`, `config/lessons.yaml` in the AI Factory repository).
 
@@ -8,34 +9,34 @@ For each part of the factory: where its logic lives in the kit, or why it is not
 
 | Factory step | Kit |
 |---|---|
-| Run record, workspace copy, initial commit | `run.json`, branch `conv/<slice>`, read-only source (`conv-workflow`, `conv-intake-router`) |
-| Prerequisites scan and missing-value handling | `conv-prerequisites`: names only, values from the environment, mock/skip/warn/block without asking |
-| Discovery (monorepo, stack, inventory, capabilities) | `conv-workflow` `references/discovery.md` plus the kind skill's `references/inventory.md`; read by the agent instead of ts-morph or Roslyn |
-| Run the original | kind skill `references/oracle.md` (React serve and proxy, Node and .NET scratch services) |
-| Quality Agent: test assessment, baseline, mutation | `conv-quality-oracle` (`test-assessment.md`) |
-| Capture behaviour or contract, stability, floor, oracle checkpoint | kind `oracle.md`, `conv-quality-oracle` `oracle-gates.md`, `gates/oracle.md` |
-| Decide (catalog, scoring, precedent, replacements) and decisions checkpoint | `conv-decisions`, kind `capabilities.md`, `gates/decisions.md` |
-| Plan (units, order, rules) | `conv-planning`, `unit-order.mjs` |
-| Test plan (acceptance criteria) | `conv-planning` `references/test-plan.md` |
-| Scaffold (Angular and Spring templates) | `conv-target-angular`, `conv-target-spring-gradle` |
-| Convert (context pack, per-unit check, fix loop, arena) | `conv-convert-loop`, `repair-discipline.md`; arena dropped |
-| Incremental route e2e, Verify, triage, contract replay | `conv-verify-triage`, `contract-diff.mjs` |
-| Code quality, unit tests, coverage bands | `conv-quality-tests`, `coverage-summary.mjs` |
-| Project-context review | `conv-review-report` `context-review.md`, `conv-reviewer` |
-| API and security review | `conv-review-report` `api-security-review.md` |
-| Final verify, combined check | `conv-verify-triage` |
-| Report (metrics, summary, numbers rule) | `conv-review-report` `report.md`, `check-report-numbers.mjs` |
+| Run record, workspace copy, initial commit | `run.json`, branch `conv/<slice>`, read-only source (`stages/01-intake.md`) |
+| Prerequisites scan and missing-value handling | `stages/02-prerequisites.md`: names only, values from the environment, mock/skip/warn/block without asking |
+| Discovery (monorepo, stack, inventory, capabilities) | `stages/03-discovery.md` plus `sources/<source>/inventory.md`; read by the agent instead of ts-morph or Roslyn |
+| Run the original | `sources/<source>/oracle.md` (React serve and proxy, Node and .NET scratch services) |
+| Quality Agent: test assessment, baseline, mutation | `stages/04-oracle.md` (`test-assessment.md`) |
+| Capture behaviour or contract, stability, floor, oracle checkpoint | `sources/<source>/oracle.md`, `references/oracle-gates.md`, `gates/oracle.md` |
+| Decide (catalog, scoring, precedent, replacements) and decisions checkpoint | `stages/05-decide.md`, `sources/<source>/capabilities.md`, `gates/decisions.md` |
+| Plan (units, order, rules) | `stages/06-plan.md`, `unit-order.mjs` |
+| Test plan (acceptance criteria) | `references/test-plan.md` |
+| Scaffold (Angular and Spring templates) | `targets/angular/overview.md`, `targets/spring/overview.md` |
+| Convert (context pack, per-unit check, fix loop, arena) | `stages/08-convert.md`, `repair-discipline.md`; arena dropped |
+| Incremental route e2e, Verify, triage, contract replay | `stages/09-verify.md`, `contract-diff.mjs` |
+| Code quality, unit tests, coverage bands | `stages/10-quality.md`, `coverage-summary.mjs` |
+| Project-context review | `stages/11-review.md`, `references/context-review.md`, `conv-reviewer` |
+| API and security review | `stages/11-review.md`, `references/api-security-review.md` |
+| Final verify, combined check | `stages/12-final-verify.md` |
+| Report (metrics, summary, numbers rule) | `stages/13-report.md`, `references/report-format.md`, `check-report-numbers.mjs` |
 | Final checkpoint, redo | `gates/final.md`, `conv-state.mjs reset` |
-| Appian: export reader, SAIL, BPMN generation, schema, rule cases | `conv-appian-logic-to-spring` references (procedures by hand) |
-| Appian UI: manifest from inventory, upstream OpenAPI | `conv-appian-ui-to-angular` |
-| .NET: Roslyn inventory, facade, Mongo to Postgres | `conv-dotnet-to-spring` |
+| Appian: export reader, SAIL, BPMN generation, schema, rule cases | `sources/appian-logic/` (procedures by hand) |
+| Appian UI: manifest from inventory, upstream OpenAPI | `sources/appian-ui/overview.md` |
+| .NET: Roslyn inventory, facade, Mongo to Postgres | `sources/dotnet/overview.md` |
 
 ## LLM roles
 
 | Factory role | Kit |
 |---|---|
 | `frontend_converter`, `backend_converter` (and arena contestants) | `conv-frontend-converter`, `conv-backend-converter` |
-| `e2e_test_author` | `conv-oracle-author` with `conv-react-to-angular` `references/oracle.md` |
+| `e2e_test_author` | `conv-oracle-author` with `sources/react/oracle.md` |
 | `test_strategist` | `conv-planner` with `test-plan.md` |
 | `unit_test_author`, `backend_test_author`, `test_author` | `conv-test-author` |
 | `context_reviewer`, `api_security_reviewer` | `conv-reviewer` |
@@ -51,8 +52,8 @@ For each part of the factory: where its logic lives in the kit, or why it is not
 |---|---|
 | react-analyzer, dotnet-analyzer, Appian export reader | the agent reads the slice; recorded in `inventory.json` with file evidence |
 | Planner order (Kahn with phase tie-break) | `unit-order.mjs` |
-| Probe builder, contract recorder and comparer | probe procedure in `oracle.md`, `contract-diff.mjs` (compare, volatile, openapi-subset) |
-| Decision scoring and registry facts | rubric in `conv-decisions`, facts looked up live |
+| Probe builder, contract recorder and comparer | `replay.py`, `deep_test.py`, probe procedure in `oracle.md`, `contract-diff.mjs` (compare, volatile, openapi-subset) |
+| Decision scoring and registry facts | rubric in `stages/05-decide.md`, facts looked up live |
 | Coverage parsing, bands | `coverage-summary.mjs` |
 | Report number validation | `check-report-numbers.mjs` |
 | Step results and run state in Postgres | `run.json` statuses, `conv-state.mjs` |
@@ -71,9 +72,9 @@ measurement exists; the `behaviour`, `contract` and `visual` gates stay blocking
 - Factory database, CMS, event log, usage statistics, MCP server and access control, model registry and routing, mesh,
   spend guard, gateway-outage handling. Copilot sessions have none of these; state is files.
 - Embedding and semantic search of logs, rule promotion across runs, judge calibration. Lessons are a file
-  (`conv-lessons`) and only become precedent when deliberately added later.
+  (`references/lessons.md`) and only become precedent when deliberately added later.
 - Workflow orchestration of several pipelines, merge-frontend, merge-backend and the CI/CD builder. Ordering guidance
-  only (`conv-intake-router`); merges and pipelines are the team's own.
+  only (`stages/01-intake.md`); merges and pipelines are the team's own.
 - Headless runners and dmtools. The kit is for interactive use or one continuous `copilot -p` call inside a container.
 
 ## Fidelity gaps to know about
@@ -84,6 +85,6 @@ measurement exists; the `behaviour`, `contract` and `visual` gates stay blocking
    is written by procedure, not generated by code. There is no recorded oracle for running process instances.
 3. **No automatic model ladder.** Escalation records the limitation; the kit records attempts but cannot change Copilot
    models itself.
-4. **No isolation by construction.** The read-only source is a convention backed by a read-only mount in the container
+4. **No isolation by construction.** The read-only source is a convention backed by an optional Copilot hook, a read-only mount in the container
    and a separate workspace clone; outside the container it relies on the agent following the rules.
 5. **Numbers are checked after the fact** by a script, not produced by one.

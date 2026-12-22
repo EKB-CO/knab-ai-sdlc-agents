@@ -1,21 +1,21 @@
 # ASP.NET Core to Spring Boot
 
 Converts a chunk of an ASP.NET Core service (controllers or Minimal APIs, workflow engine, applications API, mobile
-facade) to Spring Boot 3 on Java 21 with the Gradle wrapper. Kind `dotnet-spring`, skill `conv-dotnet-to-spring`, target
-`conv-target-spring-gradle`.
+facade) to Spring Boot 3 on Java 21 with the Gradle wrapper. Kind `dotnet-spring`, source `sources/dotnet/`, target
+`targets/spring/`.
 
 ## Prerequisites
 
 - .NET SDK in the container (to run the original) or a HAR recording or a non-production service to record from.
 - Scratch MongoDB and PostgreSQL from `conversion-kit/docker/compose.scratch.yaml`.
-- For calls to Appian web APIs: the approved `appian-spring` slice (endpoint map), or accept an open dependency.
+- For calls to Appian web APIs: the completed `appian-spring` slice (endpoint map), or accept an open dependency.
 - NuGet tokens as environment variables if the project needs a private feed.
 
 ## Example
 
 ```text
 Use conv-lead to start a conversion slice: the Applications API (src/Applications.Api, ASP.NET Core) to Spring Boot.
-The contract comes from recordings/applications.har. Run one stage at a time and stop at every gate. Do not commit or push.
+The contract comes from recordings/applications.har. Run continuously until done or blocked. Do not commit or push.
 ```
 
 At the oracle gate read the contract source and its limits, the facade routes (must stay identical) and the data notes.

@@ -8,14 +8,14 @@ an agent never grants credentials, approval, merge or deployment authority.
 - GitHub Copilot CLI or Desktop with your authorized account (see your organization's setup). Check agents and skills
   appear in the picker (`/agent` in the CLI) after installing: client discovery is the one thing this kit cannot test
   for you (see section 7).
-- Node.js 20 or newer (the helper scripts and the installer).
+- Node.js 20 or newer (the helper scripts and the installer) and Python 3.9 or newer (record, replay and fuzz scripts).
 - For real conversions: the project's own toolchain (Node and its package manager; JDK 21; .NET SDK for .NET originals;
   Docker or Podman for scratch services) **or** the container image of this kit, which brings JDK 21, Node, Chromium for
   Playwright, Gradle (to create wrappers) and Copilot CLI.
 
 ## 2. Install the agents and skills
 
-The kit's agents (`conv-*.agent.md`) and skills (`conv-*`) are part of this library's catalog. From the library root,
+The kit's agents (`conv-*.agent.md`) and its skill (`convert`) are part of this library's catalog. From the library root,
 use the library installers. They copy the whole catalog, not only the kit.
 
 **User level (recommended, shared by all your projects)**
@@ -52,9 +52,26 @@ conflict and **nothing is copied**: back it up or remove it, then run again. Lin
 in `.knab-agents-state` under the install root; do not edit or commit it. Pull the library and rerun to refresh; a
 `git pull` alone does not update installed copies.
 
+**Optional: protect the source.** Copy `conversion-kit/templates/hooks/conv-protect-source.json` and `.mjs` to
+`.github/hooks/` of the application repository. Copilot then denies its edit tools inside the source of an unfinished
+slice. Repository hooks run only in a trusted folder and need `node`. Shell commands are not covered; the source
+fingerprint finds those changes at review and report.
+
 **Earlier standalone install.** If you installed the kit before it joined this library (its own installer and
 `.conv-kit-state`), remove `~/.copilot/agents/conv-*`, `~/.copilot/skills/conv-*` and `~/.copilot/.conv-kit-state`
 first, otherwise the library installer reports the differing copies as conflicts.
+
+**Upgrading from the version with many `conv-*` skills.** The kit is now one skill, `convert`. The installer does not
+delete skills that left the library, and Copilot would load the old ones next to the new one. Remove them once, from
+the place you installed to (user level shown; for a repository use `.github/skills`), then run the installer:
+
+```bash
+ls -d ~/.copilot/skills/conv-*        # check the list first
+rm -r ~/.copilot/skills/conv-*
+```
+
+The `conv-*` agents stay. Slices in progress keep their `.conversion/` folder. `conv-state.mjs validate` is stricter now
+and may name evidence that an old slice never wrote.
 
 Restart or reload the client after installing if the agents do not show up.
 
@@ -79,9 +96,9 @@ Use conv-lead to continue slice storefront-cart.
    unrepaired checks, missing credentials with no safe fallback, unsupported scope, unsafe target state, destructive
    action, or external side effect. Gate files under `.conversion/<slice>/gates/` are evidence checkpoints written as
    `recorded` or `auto-accepted`; they do not require approval to continue.
-5. Check the state any time: `node ~/.copilot/skills/conv-workflow/scripts/conv-state.mjs next .conversion/<slice>`.
+5. Check the state any time: `node ~/.copilot/skills/convert/scripts/conv-state.mjs next .conversion/<slice>`.
    To preview the remaining stage sequence without changing files, run
-   `node ~/.copilot/skills/conv-workflow/scripts/conv-state.mjs sequence .conversion/<slice>`.
+   `node ~/.copilot/skills/convert/scripts/conv-state.mjs sequence .conversion/<slice>`.
 
 Prompts for single stages are still possible, but the default conversion behavior is continuous. Stage order is fixed;
 `conv-state.mjs` still refuses invalid state, failed stages and unsafe blockers.
@@ -129,12 +146,13 @@ oracle stage.
 
 | Item | Status |
 |---|---|
-| Kit structure, names, links, size budgets | checked by `node conversion-kit/scripts/verify-conv-kit.mjs` from the library root |
-| Helper scripts (state, order, contract diff, coverage, report numbers, verify) | `node --test .github/skills/conv-*/scripts/*.test.mjs conversion-kit/scripts/*.test.mjs` from the library root. The library installer is `scripts/install-local-assets.sh`, not a kit script |
+| Kit structure, Copilot format limits, names, links, size budgets | checked by `node conversion-kit/scripts/verify-conv-kit.mjs` from the library root |
+| Helper scripts (state, order, contract diff, coverage, report numbers, verify) | `node --test .github/skills/convert/scripts/*.test.mjs conversion-kit/scripts/*.test.mjs conversion-kit/templates/hooks/*.test.mjs` and `python3 -m unittest discover -s .github/skills/convert/scripts -p "test_*.py"` from the library root. The library installer is `scripts/install-local-assets.sh`, not a kit script |
 | Agent and skill discovery paths (`~/.copilot/...`, `.github/...`) | **unverified here**: copied from the Knab library guide; confirm in your client |
 | Delegation from `conv-lead` to role agents | **unverified**: agent text says to read the role agent file and act as it when the client cannot delegate |
 | `.github/instructions/*.instructions.md` `applyTo`, `AGENTS.md` loading in the CLI | **unverified** |
 | Slash commands (`/agent`, `/model`, `/add-dir`) and `copilot -p` flags | **unverified**: check the installed version |
+| Source protection hook | script tested; **unverified in a client**: the GitHub reference does not document the argument names of edit tools, so the script accepts any path-like argument. Try one denied edit before you rely on it |
 | Token variable names for the container (`COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN`) | **unverified**: check the CLI documentation |
 | `npm install -g @github/copilot` in the Dockerfile | **unverified**: check the package name for your CLI version |
 | Container image build, compose file, Gradle scaffold with real plugin versions | **not run** |

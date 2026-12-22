@@ -8,7 +8,7 @@ not days; stop and write down what failed.
 
 - Copy the example app into a throwaway repository (git initialised) so the original and the workspace are disposable.
 - Start with continuous `conv-lead` execution; use a single-stage prompt only to isolate a pilot failure.
-- Record for each stage: did the agent follow the skill, what did it skip or invent, how many repair rounds, how long.
+- Record for each stage: did the agent follow the stage file, what did it skip or invent, how many repair rounds, how long.
   Put it in `PILOT-NOTES.md` in the throwaway repository.
 - Treat every gap as a skill fix: change the reference, not the prompt.
 
@@ -32,14 +32,15 @@ should record the variable **name** and block only when no safe mock/skip path e
 
 Small KYC periodic review export, with a HAR recording and BA requirements.
 
-1. `appian-spring`: expect a decisions checkpoint if workflow engine or security group risks exist. Check that rule cases are generated
+1. `appian-spring`: set `architecture.bpm_engine` and `architecture.group_mapping` in the profile first; without them expect
+   `decide` to be `blocked`. Check that rule cases are generated
    from the export (`KYC_calculateRisk`, `KYC_isHighRisk`, `KYC_nextReviewDate`), that the BPMN for `KYC_periodicReview`
    passes the structure checks and that the web API contract comes from the HAR.
 2. `appian-angular` with the completed first slice as upstream: manifest from the inventory, typed client from the
    upstream OpenAPI, `openapi-subset` check.
 3. Success: rule cases pass; contract replay matches; no Angular call outside the OpenAPI; limits are stated in the
    report (no process-instance oracle, assumed UI stability).
-4. Compare the real export layout of your customer with the layout in `conv-appian-logic-to-spring` and record every difference.
+4. Compare the real export layout of your customer with the layout in `sources/appian-logic/overview.md` and record every difference.
 
 ## Pilot 3: .NET (`06-dotnet`)
 
@@ -50,11 +51,11 @@ Small KYC periodic review export, with a HAR recording and BA requirements.
 2. `Facade`: check the byte-identical rule for `/mobile` routes and the repointing of Appian calls (needs pilot 2's
    endpoint map, or an open dependency recorded in the report).
 3. Mongo to Postgres: review `data-migration.md` and the reconciliation script (scratch databases only).
-4. Success: contract replay matches; facade routes identical; MongoDB decision escalated and recorded.
+4. Success: contract replay matches; facade routes identical; the MongoDB target comes from the profile and is recorded.
 
 ## What to decide after the pilots
 
-- Which agents and skills need to be shorter or split (a skill the model ignored is too long or too vague).
+- Which agents and stage files need to be shorter or split (a file the model ignored is too long or too vague).
 - Whether Copilot delegation works, or `conv-lead` must always act as the role.
 - Which scripts earned their place and which checks should become scripts (for example a unit-test-to-criteria mapping).
 - Whether vendoring the factory's analyzers for large slices is worth it (the main open question of the tooling depth).

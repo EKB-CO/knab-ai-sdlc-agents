@@ -5,7 +5,7 @@ One workflow for every kind. By default, `conv-lead` runs continuously, reads an
 blockers: unsupported/ambiguous scope with no safe default, missing credentials with no safe fallback, unsafe target
 state, destructive or external side effects, failed validation, rework requests, or unrepaired checks after bounded
 repair. The stage contract is machine-readable in
-[stages.json](../../.github/skills/conv-workflow/references/stages.json); `conv-state.mjs next` tells you the next
+[stages.json](../../.github/skills/convert/references/stages.json); `conv-state.mjs next` tells you the next
 step and `conv-state.mjs sequence` previews the remaining stages.
 
 ## Stages
@@ -31,21 +31,23 @@ flowchart TD
   F1 --> Done["slice done"]
 ```
 
-| Stage | Owner agent | Skill | Writes |
+All paths are inside the one skill `.github/skills/convert/`; each stage also reads the `overview.md` of its source.
+
+| Stage | Owner agent | Instructions | Writes |
 |---|---|---|---|
-| intake | `conv-lead` | `conv-intake-router` | `run.json`, `intake.md` |
-| prerequisites | `conv-discovery` | `conv-prerequisites` | `prerequisites.md` |
-| discovery | `conv-discovery` | `conv-workflow` (discovery) + kind skill | `inventory.*`, `handoff.json` |
-| oracle | `conv-oracle-author` | `conv-quality-oracle` + kind skill | `oracle/`, `gates/oracle.md` |
-| decide | `conv-decision-analyst` | `conv-decisions` | `decisions.md`, maybe `gates/decisions.md` |
-| plan | `conv-planner` | `conv-planning` | `plan.json`, `test-plans/`, `units.json` |
-| scaffold | `conv-lead` | `conv-target-angular` or `conv-target-spring-gradle` | target project |
-| convert | converter agents | `conv-convert-loop` | target sources, `units.json` |
-| verify | `conv-lead` | `conv-verify-triage` | `verify/` |
-| quality | `conv-test-author` | `conv-quality-tests` | `quality/`, tests |
-| review | `conv-reviewer` | `conv-review-report` | `review/` |
-| final-verify | `conv-lead` | `conv-verify-triage` | `final/` |
-| report | `conv-reporter` | `conv-review-report` | `metrics.json`, `report.md`, `gates/final.md` |
+| intake | `conv-lead` | `stages/01-intake.md` | `run.json`, `intake.md` |
+| prerequisites | `conv-discovery` | `stages/02-prerequisites.md` | `prerequisites.md` |
+| discovery | `conv-discovery` | `stages/03-discovery.md` | `inventory.*`, `handoff.json` |
+| oracle | `conv-oracle-author` | `stages/04-oracle.md` | `oracle/`, `gates/oracle.md` |
+| decide | `conv-decision-analyst` | `stages/05-decide.md` | `decisions.md`, maybe `gates/decisions.md` |
+| plan | `conv-planner` | `stages/06-plan.md` | `plan.json`, `test-plans/`, `units.json` |
+| scaffold | `conv-lead` | `stages/07-scaffold.md` | target project |
+| convert | converter agents | `stages/08-convert.md` | target sources, `units.json` |
+| verify | `conv-lead` | `stages/09-verify.md` | `verify/` |
+| quality | `conv-test-author` | `stages/10-quality.md` | `quality/`, tests |
+| review | `conv-reviewer` | `stages/11-review.md` | `review/` |
+| final-verify | `conv-lead` | `stages/12-final-verify.md` | `final/` |
+| report | `conv-reporter` | `stages/13-report.md` | `metrics.json`, `report.md`, `gates/final.md` |
 
 ## What differs per kind (the oracle)
 
@@ -103,4 +105,4 @@ points its API proxy at the converted Spring app and, at the end, runs the combi
 Convert fix rounds 5; verify contract rounds 3, compile rounds 2, behaviour routing rounds 2; test authoring rounds 3
 with 4 units per round; code quality repair rounds 3; review redo rounds 3; repair attempts per approach 2. Coverage
 minimum 0.90, reject below 0.85, lines and branches judged separately. Visual bands 1%, 5%, 10% differing pixels.
-All in [conversion.profile.yaml](../../.github/skills/conv-workflow/templates/conversion.profile.yaml).
+All in [conversion.profile.yaml](../../.github/skills/convert/templates/conversion.profile.yaml).

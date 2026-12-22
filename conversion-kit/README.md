@@ -4,10 +4,11 @@ The AI Factory conversion workflow, distilled into GitHub Copilot instructions, 
 converts small slices of an application on a laptop, or in a container with Copilot CLI, with no custom
 pipeline, database, dashboard or orchestrator. The workflow is the same one the AI Factory runs: capture the
 behaviour of the original first, decide dependencies, plan units, convert unit by unit, verify against the
-captured behaviour, test, review independently, report, and stop at human gates.
+captured behaviour, test, review independently, report. It runs without
+asking for approval; missing evidence or a missing setting stops it.
 
-It lives in the `knab-ai-sdlc-agents` library. Agents, skills and instructions are under the library's
-`.github/` with names prefixed `conv-`. This folder holds the guides, the container and the verifier.
+It lives in the `knab-ai-sdlc-agents` library. Under the library's `.github/` it is one
+skill, `convert`, and ten agents and two instructions prefixed `conv-`. This folder holds the guides, the container and the verifier.
 
 ## Conversions
 
@@ -30,8 +31,10 @@ committed Gradle Wrapper (never Maven), PostgreSQL, Angular. Choices live in `co
   decisions, plan, unit status, report and gate files. A new Copilot session resumes from it.
 - **Stages.** intake, prerequisites, discovery, oracle, decide, plan, scaffold, convert, verify, quality, review,
   final-verify, report. See [docs/WORKFLOW.md](docs/WORKFLOW.md).
-- **Gates.** The agent writes `gates/<name>.md` as `awaiting-approval` and stops. Only a person sets `approved` or
-  `changes-requested`. Gates: the oracle (browser suite or HTTP contract), escalated decisions, final review.
+- **Checkpoints.** The agent writes `gates/<name>.md` (oracle, decisions with risks, final) and continues. A person may
+  set `changes-requested` to send the run back. `conv-state.mjs` refuses to go on when a stage has no evidence.
+- **Set expensive choices first.** Process engine, MongoDB target and group mapping are in the `architecture` block of
+  `conversion.profile.yaml`. A slice that needs one and finds it empty is `blocked`.
 - **Read-only source.** The original is evidence. Converted code goes to a separate target folder on a
   `conv/<slice>` branch. Converters never edit oracle tests.
 - **No invented numbers.** A report only states numbers found in `metrics.json`.
@@ -43,20 +46,21 @@ the agent with `/agent`, and give an ordinary task:
 
 ```text
 Use conv-lead to start a conversion slice: convert the cart and checkout pages of apps/storefront
-(React) to Angular. Run one stage at a time and stop at every gate. Do not commit or push.
+(React) to Angular. Run continuously until done or blocked. Do not commit or push.
 ```
 
 Continue with `Use conv-lead to continue slice storefront-cart`. It reads `.conversion/storefront-cart/run.json`,
-tells you the next stage or the gate you must decide, and runs only that.
+and continues until the slice is done or blocked.
 
 ## What is inside
 
 ```text
 .github/agents/conv-*        conv-lead and nine role agents
-.github/skills/conv-*        shared workflow skills, two target stacks, five conversion kinds
+.github/skills/convert/      the one skill: SKILL.md, stages/ (13), sources/ (node, dotnet, appian-logic, appian-ui,
+                             react), targets/ (spring, angular), references/, scripts/, templates/
 .github/instructions/conv-*  state rules and a read-only rule for source files
 conversion-kit/conversions/  one usage guide per kind
-conversion-kit/templates/    snippet for the consumer's .github/copilot-instructions.md
+conversion-kit/templates/    snippet for the consumer's .github/copilot-instructions.md; optional source protection hook
 conversion-kit/scripts/      verify-conv-kit, conv-container.sh and .ps1
 conversion-kit/docker/       image with JDK 21, Node, Chromium and Copilot CLI, plus scratch services
 conversion-kit/docs/         WORKFLOW, FACTORY-MAPPING, TEAM_GUIDE, PILOT

@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "note": "Stage contract of a conversion slice. Order is the array order. `gate_after` names a non-blocking evidence checkpoint written after a stage. `rework_to` is the stage a manually edited changes-requested gate returns to. An output that ends with / is a folder that must not be empty; `target/` stands for the folder in run.json `target.path`. `required` stages cannot be skipped. `replay_evidence` names the folder whose *.json results are checked against the current target code and the accepted differences in decisions.md.",
+  "kinds": ["react-angular", "node-spring", "dotnet-spring", "appian-spring", "appian-angular"],
+  "statuses": ["pending", "in_progress", "passed", "warned", "failed", "skipped", "blocked"],
+  "done_statuses": ["passed", "warned", "skipped"],
+  "gate_statuses": ["recorded", "auto-accepted", "awaiting-approval", "approved", "changes-requested"],
+  "stages": [
+    {
+      "id": "intake",
+      "agent": "conv-lead",
+      "instructions": "stages/01-intake.md",
+      "outputs": ["run.json", "intake.md"],
+      "exit": "Kind, slice scope, target path and profile values are written with conventional defaults or recorded evidence."
+    },
+    {
+      "id": "prerequisites",
+      "agent": "conv-discovery",
+      "instructions": "stages/02-prerequisites.md",
+      "outputs": ["prerequisites.md", "source-fingerprint.json"],
+      "exit": "Source path and target state are assessed; source fingerprint is baselined or checked; registries, runtime versions, services, env vars and external hosts are listed with a state each; missing values are recorded by name and either mocked, skipped with evidence, warned or blocked when no safe local path exists."
+    },
+    {
+      "id": "discovery",
+      "agent": "conv-discovery",
+      "instructions": "stages/03-discovery.md",
+      "outputs": ["inventory.md", "inventory.json", "handoff.json"],
+      "exit": "Stack, units candidates, dependency graph, routes or endpoints, data access and risk flags are recorded from the code. Out-of-side files are listed in handoff.json, never converted."
+    },
+    {
+      "id": "oracle",
+      "required": true,
+      "agent": "conv-oracle-author",
+      "instructions": "stages/04-oracle.md",
+      "outputs": ["oracle/"],
+      "gate_after": "oracle",
+      "rework_to": "oracle",
+      "exit": "Original test assessment and baseline exist; the behaviour suite or API contract is captured on the original, stable, and written as a non-blocking oracle checkpoint."
+    },
+    {
+      "id": "decide",
+      "agent": "conv-decision-analyst",
+      "instructions": "stages/05-decide.md",
+      "outputs": ["decisions.md"],
+      "gate_after": "decisions",
+      "gate_optional": true,
+      "rework_to": "decide",
+      "exit": "Every capability has a decision record; uncertain choices are recorded with automatic local defaults and risk flags in gates/decisions.md."
+    },
+    {
+      "id": "plan",
+      "agent": "conv-planner",
+      "instructions": "stages/06-plan.md",
+      "outputs": ["plan.json", "test-plans/", "units.json"],
+      "exit": "Units are ordered, carry their mapping rules and decisions; each unit has 3 to 8 valid acceptance criteria."
+    },
+    {
+      "id": "scaffold",
+      "agent": "conv-lead",
+      "instructions": "stages/07-scaffold.md",
+      "outputs": ["target/", "units.json"],
+      "exit": "The target project builds empty with all quality gates wired; versions are recorded in run.json."
+    },
+    {
+      "id": "convert",
+      "required": true,
+      "agent": "conv-frontend-converter or conv-backend-converter",
+      "instructions": "stages/08-convert.md",
+      "outputs": ["units.json", "target/"],
+      "exit": "Every unit is done or needs_human with its last errors; nothing is silently skipped."
+    },
+    {
+      "id": "verify",
+      "required": true,
+      "replay_evidence": "verify",
+      "agent": "conv-lead",
+      "instructions": "stages/09-verify.md",
+      "outputs": ["verify/"],
+      "exit": "The oracle is replayed on the target; failures are triaged and routed to units within the round limits; leftovers are listed as needs_human."
+    },
+    {
+      "id": "quality",
+      "agent": "conv-test-author",
+      "instructions": "stages/10-quality.md",
+      "outputs": ["quality/"],
+      "exit": "Code quality checks are clean or listed; unit tests prove the acceptance criteria and meet the coverage target, or each shortfall has a reason."
+    },
+    {
+      "id": "review",
+      "agent": "conv-reviewer",
+      "instructions": "stages/11-review.md",
+      "outputs": ["review/"],
+      "exit": "Evidence-backed findings exist; fixable ones are repaired with a passing check; high findings left open are reported."
+    },
+    {
+      "id": "final-verify",
+      "required": true,
+      "replay_evidence": "final",
+      "agent": "conv-lead",
+      "instructions": "stages/12-final-verify.md",
+      "outputs": ["final/"],
+      "exit": "The last state of the target is built and the oracle is replayed on it without any repair. Its result is what the report claims."
+    },
+    {
+      "id": "report",
+      "required": true,
+      "agent": "conv-reporter",
+      "instructions": "stages/13-report.md",
+      "outputs": ["metrics.json", "report.md"],
+      "gate_after": "final",
+      "rework_to": "convert",
+      "exit": "report.md only states numbers that are in metrics.json; unmeasured values say so. The final checkpoint records local automated completion evidence."
+    }
+  ]
+}
