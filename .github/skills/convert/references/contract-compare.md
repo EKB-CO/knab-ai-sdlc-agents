@@ -41,7 +41,8 @@ Exit code 1 when differences exist. Rules: same status; same content type (media
 response headers present and equal (transport headers ignored, cookies by name and attributes, extra headers noted); same JSON:
 field names, values, array order, missing and extra fields are differences; volatile paths compare their JSON type
 only; ISO timestamps that denote the same instant in another notation are noted, not failed; non-JSON bodies compare
-as text. A differing interaction goes to the unit that owns the route; 401s without credentials to the middleware
+as text. Only what a scenario records is compared: do not write scenarios about compression, charsets, header limits or
+path case unless the source configures them. A differing interaction goes to the unit that owns the route; 401s without credentials to the middleware
 unit; error shapes to the global unit.
 
 ## Limits to state in the report

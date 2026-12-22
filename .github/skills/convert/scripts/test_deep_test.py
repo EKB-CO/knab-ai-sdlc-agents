@@ -62,6 +62,25 @@ class DifferentialTest(unittest.TestCase):
         self.assertEqual(2, code)
         self.assertIn("probe/path /no-such-path", [f["id"] for f in evidence["failures"]])
 
+    def test_probe_lists_transport_differences_without_failing(self):
+        code, evidence = self.compare("probe", "transport", "--get", "/items")
+        self.assertEqual((0, []), (code, evidence["failures"]))
+        self.assertIn("probe/upper case path", [d["id"] for d in evidence["transport"]])
+
+    def test_probe_fails_when_only_the_target_breaks_on_a_transport_case(self):
+        code, evidence = self.compare("probe", "transport500", "--get", "/items")
+        self.assertEqual(2, code)
+        self.assertEqual(["probe/upper case path"], [f["id"] for f in evidence["failures"]])
+
+    def test_probe_kinds(self):
+        def answer(status=200, **headers):
+            return {"status": status, "headers": headers, "body": ""}
+        plain, cors = answer(), answer(**{"access-control-allow-origin": "*"})
+        self.assertTrue(deep_test.is_business("post malformed", plain, plain))
+        self.assertFalse(deep_test.is_business("post false gzip", plain, plain))
+        self.assertFalse(deep_test.is_business("cors get", plain, plain))
+        self.assertTrue(deep_test.is_business("cors get", cors, plain))
+
     def test_fuzz(self):
         generator = self.slice / "oracle" / "fuzz_gen.py"
         generator.write_text(GENERATOR.replace("KNOWN", "None"))

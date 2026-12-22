@@ -161,14 +161,18 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse(message));
       }
     }
-    return ResponseEntity.internalServerError().body(unexpected(exception));
+    return unexpected(exception);
   }
 
   @ExceptionHandler
-  @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-  public ErrorResponse unexpected(Exception exception) {
+  public ResponseEntity<ErrorResponse> unexpected(Exception exception) {
+    // Spring's own 4xx answers, such as an unsupported media type, are not server errors.
+    if (exception instanceof org.springframework.web.ErrorResponse known
+        && known.getStatusCode().is4xxClientError()) {
+      return ResponseEntity.status(known.getStatusCode()).body(new ErrorResponse("Invalid request"));
+    }
     LOG.error("Unexpected error", exception);
-    return new ErrorResponse("Internal server error");
+    return ResponseEntity.internalServerError().body(new ErrorResponse("Internal server error"));
   }
 
   /** A value of the wrong JSON type gets the message of the field's first constraint. */

@@ -25,6 +25,8 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/secret":
             ok = self.headers.get("Authorization") == "Bearer t0ken"
             return self.send(200 if ok else 401, {}, [("Set-Cookie", "sid=s3cret; Path=/")])
+        if self.path == "/ITEMS" and BUG.startswith("transport"):
+            return self.send(500 if BUG == "transport500" else 200, items)
         self.send(500 if BUG == "status" else 404, {"error": "not found"})
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))

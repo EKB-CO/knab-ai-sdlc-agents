@@ -10,7 +10,8 @@ Oracle stage, is the oracle good enough? Both replay all scenarios on the origin
 
 Verify stage, does the converted app behave the same beyond the scenarios? Any original that starts here:
   deep_test.py probe <slice dir> --source-cmd ... --target-cmd ... --get /items --post /items --json '{"name":"a"}'
-      sends what real clients and proxies send: big cookies, odd hosts, raw characters
+      sends what real clients and proxies send. Differences in what the application decides are failures; differences
+      in what the framework decides (compression, charsets, header limits, path case) are listed as "transport"
   deep_test.py fuzz <slice dir> --source-cmd ... --target-cmd ... [--seeds 40] [--steps 1000]
       sends the same random session to both apps, made by oracle/fuzz_gen.py (start from templates/fuzz_gen.py)
 
@@ -179,6 +180,20 @@ def mutants(sl, args):
 
 # --- probe ----------------------------------------------------------------------
 
+# What the application itself decides. Everything else a probe sends is answered by the framework.
+BUSINESS = {"path /", "path /no-such-path", "unsupported method", "post", "post malformed", "post array", "post null", "post empty"}
+
+
+def is_business(name, source, target):
+    """Must this difference be repaired? Transport differences are only listed: Spring's normal behaviour is fine."""
+    if name in BUSINESS:
+        return True
+    if name.startswith("cors") and any(k.startswith("access-control") for k in source["headers"]):
+        return True  # the original configures CORS
+    crashed = target["status"] is None or target["status"] >= 500
+    return crashed and source["status"] is not None and source["status"] < 500
+
+
 def probes(get, post, body):
     """(name, request), where a request is a replay.py step."""
     def h(*pairs):
@@ -227,7 +242,7 @@ def probes(get, post, body):
 
 def probe(sl, args):
     sl.check_jar_is_current(args.target_cmd)
-    found, total = [], 0
+    found, transport, total = [], [], 0
     started = time.time()
     with sl.server(args.source_cmd, args.source_reset) as a, sl.server(args.target_cmd, args.target_reset) as b:
         for name, step in probes(args.get, args.post, args.json):
@@ -240,12 +255,13 @@ def probe(sl, args):
                                 if k in ("content-type", "location") or k.startswith("access-control")}
             diffs = replay.compare_responses.compare(x, y, replay.CONFIG)["differences"]
             if diffs:
-                found.append({"id": f"probe/{name}", "differences": diffs[:5]})
-                print(f"differs  probe/{name}")
+                business = is_business(name, x, y)
+                (found if business else transport).append({"id": f"probe/{name}", "differences": diffs[:5]})
+                print(f"{'differs  ' if business else 'transport'}  probe/{name}")
                 for d in diffs[:5]:
                     print(f"           {d[:200]}")
-    print(f"{total - len(found)} of {total} probes match")
-    return finish(sl, args.into, "probe", {"target_digest": sl.target_digest(), "total": total, "failures": found}, found)
+    print(f"{total - len(found) - len(transport)} of {total} probes match, {len(transport)} differ only in transport (list them in the report, do not repair them)")
+    return finish(sl, args.into, "probe", {"target_digest": sl.target_digest(), "total": total, "failures": found, "transport": transport}, found)
 
 
 # --- fuzz -----------------------------------------------------------------------

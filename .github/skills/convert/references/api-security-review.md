@@ -14,7 +14,8 @@ target, `springdoc` or the running app's OpenAPI can help when available. Mark e
 
 - Mutating endpoint (POST, PUT, PATCH, DELETE) without a guard.
 - A guard of the source that the conversion dropped.
-- Endpoints missing or added in the target.
+- Endpoints missing or added in the target. The source side must equal the `endpoint` items of `ledger.json`.
+- Request bodies without `@Valid`, and handlers that hide an unexpected error without logging it.
 - SQL built from string interpolation or concatenation (injection risk).
 - `UPDATE` or `DELETE` without `WHERE`.
 - `SELECT *` where specific columns are needed; sensitive columns (password, token, secret, ssn, iban) selected or
