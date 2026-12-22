@@ -1,4 +1,5 @@
-// Finds rules, constants, integrations, web APIs, process steps and data types in an unpacked Appian export.
+// Finds rules, constants, integrations, web APIs, process steps, data types and tables in an unpacked Appian export.
+import { tablesIn } from './_logic-node.mjs'
 
 const OTHER = new Set(['rulesFolder', 'folder', 'document', 'communityKnowledgeCenter', 'report', 'site', 'group', 'groupType', 'processModelFolder', 'application', 'recordType', 'dataStore', 'connectedSystem', 'translationSet', 'tempoReport', 'portal', 'feed'])
 const decode = (text) => text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&').trim()
@@ -12,6 +13,9 @@ function value(xml, tag) {
   return decode((english ?? /<value>([\s\S]*?)<\/value>/.exec(inner))[1])
 }
 
+/** An expression that decides something. */
+const DECIDES = /\b(?:if|choose)\s*\(|\ba!match\s*\(/
+
 export function extractAppian(files) {
   const items = []
   const unclear = []
@@ -19,6 +23,10 @@ export function extractAppian(files) {
   for (const { file, text } of files) {
     const push = (type, name, offset = 0) => items.push({ type, name, file, offset })
     const report = (why) => unclear.push({ file, line: 1, why })
+    if (file.endsWith('.sql')) {
+      for (const t of tablesIn(text.replace(/--[^\n]*/g, (c) => ' '.repeat(c.length)))) push('table', t.name, t.offset)
+      continue
+    }
     if (file.endsWith('.xsd')) {
       for (const m of text.matchAll(/<(?:\w+:)?complexType\s[^>]*name="([^"]+)"/g)) push('datatype', m[1], m.index)
       continue
@@ -44,7 +52,8 @@ export function extractAppian(files) {
         if (/<local-id>\s*core\.[01]\s*</.test(m[0])) continue // start and end events
         push('step', `${model}/${value(m[0], 'fname') ?? value(m[0], 'name') ?? 'node'}`, m.index)
       }
-    } else if (OTHER.has(root)) ignored.push({ file, why: `${root}: holds no logic of its own` })
+    } else if (OTHER.has(root) && DECIDES.test(text)) report(`${root} ${name}: holds expressions with conditions`)
+    else if (OTHER.has(root)) ignored.push({ file, why: `${root}: holds no logic of its own` })
     else report(`unknown object ${root ?? '<none>'}`)
   }
   return { items, unclear, ignored, imports: null }

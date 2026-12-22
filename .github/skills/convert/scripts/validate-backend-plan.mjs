@@ -64,15 +64,17 @@ function hasExpectedPackage(unit, target) {
   return expected.some((segment) => segments.includes(segment))
 }
 
+/** The class that starts Spring. A business type in its own layer, such as entity/JobApplication.java, is not one. */
+function isBootstrap(unit, target) {
+  return /Application\.java$/i.test(target) && !hasExpectedPackage(unit, target)
+}
+
 function looksCollapsed(unit) {
   const id = String(unit.id ?? '').toLowerCase()
-  const target = list(unit.target_files)
-    .join(' ')
-    .toLowerCase()
-    .replaceAll('\\', '/')
+  const bootstrap = list(unit.target_files).some((target) => typeof target === 'string' && isBootstrap(unit, target))
   return (
     /api[-_].*services|services[-_].*api|all[-_]?in[-_]?one|monolith/.test(id) ||
-    (/application\.java\b/.test(target) && /(api|service|controller|repository)/.test(id))
+    (bootstrap && /(api|service|controller|repository)/.test(id))
   )
 }
 
@@ -128,7 +130,7 @@ export function validateBackendPlan(plan) {
       const absoluteLike = `/${normalized}`
       if (!normalized.endsWith('.java')) add(`${prefix}: target ${target} must be a .java file`)
       if (!absoluteLike.includes('/src/main/java/')) add(`${prefix}: target ${target} must be under src/main/java`)
-      if (/Application\.java$/.test(normalized)) {
+      if (isBootstrap(unit, normalized)) {
         add(`${prefix}: backend work units must not target Application.java; the scaffold owns the bootstrap class`)
       } else if (UNIT_KINDS.has(unit.kind) && !hasExpectedPackage(unit, normalized)) {
         add(

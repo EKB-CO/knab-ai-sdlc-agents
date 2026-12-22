@@ -4,6 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 
+import { forEachDomain, javaFolder } from './_testing-domains.mjs'
 import { checkLedger, extract, main, measure, refresh, summary, update } from './logic-ledger.mjs'
 
 function repo(files) {
@@ -64,7 +65,7 @@ export const badRequest = (m) => new HttpError(400, m);
 export const notFound = (m = 'Not found') => new HttpError(404, m);
 export const conflict = (m) => new HttpError(409, m);
 `,
-  'src/schema.sql': 'create table if not exists items (id bigint);\nCREATE TABLE "orders" (id bigint);\n',
+  'src/schema.sql': 'create table if not exists items (id bigint);\nCREATE TABLE "owners" (id bigint);\n',
   'test/items.test.js': "test('x', () => { app.get('/only-in-test', () => {}) })",
   'node_modules/x/index.js': "app.get('/library', () => {})",
 }
@@ -94,7 +95,7 @@ test('Node: finds functions, messages, tables and timers', () => {
   ])
   const messages = extract(root, { kind: 'node-spring' }).items.filter((i) => i.type === 'message').map((i) => i.name).sort()
   assert.deepEqual(messages, ['Item already exists', 'Not found', 'Route not found', 'Too many of {}, at most {}', 'name is required'])
-  assert.deepEqual(ids(root, 'node-spring', 'table'), ['table:items', 'table:orders'])
+  assert.deepEqual(ids(root, 'node-spring', 'table'), ['table:items', 'table:owners'])
   assert.equal(ids(root, 'node-spring', 'job').length, 1)
 })
 
@@ -154,14 +155,14 @@ test('a routes file in scope keeps its mount prefix', () => {
 
 test('.NET: Minimal APIs, controllers, methods, messages, sets and hosted services', () => {
   const root = repo({
-    'src/Api/Program.cs': 'var app = builder.Build();\nvar api = app.MapGroup("/api");\napi.MapOrders();\napp.MapGet("/health", () => "ok");\napp.Run();\n',
-    'src/Api/OrdersEndpoints.cs': `namespace Api;
-public static class OrdersEndpoints
+    'src/Api/Program.cs': 'var app = builder.Build();\nvar api = app.MapGroup("/api");\napi.MapRecords();\napp.MapGet("/health", () => "ok");\napp.Run();\n',
+    'src/Api/RecordsEndpoints.cs': `namespace Api;
+public static class RecordsEndpoints
 {
-    public static void MapOrders(this IEndpointRouteBuilder app)
+    public static void MapRecords(this IEndpointRouteBuilder app)
     {
-        var r = app.MapGroup("/orders");
-        r.MapGet("/{id:long}", async (long id, Db db) => Ok(await Orders.Get(db, id)));
+        var r = app.MapGroup("/records");
+        r.MapGet("/{id:long}", async (long id, Db db) => Ok(await Records.Get(db, id)));
         r.MapPost("/", async (HttpContext ctx) => Created(1)); // "/" }
     }
 }
@@ -177,46 +178,167 @@ public class UsersController : ControllerBase
     public IActionResult Revoke(int id) { return BadRequest("Token is not active"); }
 }
 `,
-    'src/Api/Orders.cs': `public record Order(long Id);
-public static class Orders
+    'src/Api/Records.cs': `public record Record(long Id);
+public static class Records
 {
     // throw new Exception("comment");
     public static long Net(long a, long b) => a - b;
-    private static async Task<Order?> Get(Db db, long id)
+    private static async Task<Record?> Get(Db db, long id)
     {
-        if (id < 0) throw Errors.NotFound($"Order {id} not found");
-        throw new DomainException(@"Order has expired");
+        if (id < 0) throw Errors.NotFound($"Record {id} not found");
+        throw new DomainException(@"Record has expired");
     }
 }
-public class StoreContext : DbContext { public DbSet<Order> Orders => Set<Order>(); }
+public class AppDbContext : DbContext { public DbSet<Record> Records => Set<Record>(); }
 public sealed class Expiry : BackgroundService { protected override async Task ExecuteAsync(CancellationToken t) { } }
-public class V : AbstractValidator<Order> { public V() { RuleFor(x => x.Id).NotEmpty().WithMessage("Id is required"); } }
+public class V : AbstractValidator<Record> { public V() { RuleFor(x => x.Id).NotEmpty().WithMessage("Id is required"); } }
 `,
-    'tests/Api.Tests/OrdersTests.cs': 'public class OrdersTests { [Fact] public void Works() { client.MapGet("/never", 1); } }',
+    'tests/Api.Tests/RecordsTests.cs': 'public class RecordsTests { [Fact] public void Works() { client.MapGet("/never", 1); } }',
     'src/Api/obj/Generated.cs': 'public class G { public void Generated() { } }',
   })
   assert.deepEqual(ids(root, 'dotnet-spring', 'endpoint'), [
     'endpoint:DELETE /api/Users/{}/token',
     'endpoint:GET /api/Users/{}',
-    'endpoint:GET /api/orders/{}',
+    'endpoint:GET /api/records/{}',
     'endpoint:GET /health',
-    'endpoint:POST /api/orders',
+    'endpoint:POST /api/records',
   ])
   assert.deepEqual(ids(root, 'dotnet-spring', 'function'), [
-    'function:src/Api/Orders.cs#Expiry.ExecuteAsync',
-    'function:src/Api/Orders.cs#Orders.Get',
-    'function:src/Api/Orders.cs#Orders.Net',
-    'function:src/Api/OrdersEndpoints.cs#OrdersEndpoints.MapOrders',
+    'function:src/Api/Records.cs#Expiry.ExecuteAsync',
+    'function:src/Api/Records.cs#Records.Get',
+    'function:src/Api/Records.cs#Records.Net',
+    'function:src/Api/RecordsEndpoints.cs#RecordsEndpoints.MapRecords',
     'function:src/Api/UsersController.cs#UsersController.Get',
     'function:src/Api/UsersController.cs#UsersController.Revoke',
   ])
   const messages = extract(root, { kind: 'dotnet-spring' }).items.filter((i) => i.type === 'message').map((i) => i.name).sort()
-  assert.deepEqual(messages, ['Id is required', 'Order has expired', 'Order {} not found', 'Token is not active'])
-  assert.deepEqual(ids(root, 'dotnet-spring', 'table'), ['table:Orders'])
-  assert.deepEqual(ids(root, 'dotnet-spring', 'job'), ['job:src/Api/Orders.cs#Expiry'])
+  assert.deepEqual(messages, ['Id is required', 'Record has expired', 'Record {} not found', 'Token is not active'])
+  assert.deepEqual(ids(root, 'dotnet-spring', 'table'), ['table:Records'])
+  assert.deepEqual(ids(root, 'dotnet-spring', 'job'), ['job:src/Api/Records.cs#Expiry'])
+})
+
+const names = (root, kind, type) => extract(root, { kind }).items.filter((i) => i.type === type).map((i) => i.name).sort()
+
+test('.NET: routes from a base class, constants, AcceptVerbs and Route alone', () => {
+  const root = repo({
+    'Base.cs': '[ApiController]\n[Route("api/[controller]")]\npublic abstract class BaseApi : ControllerBase { }\n',
+    'Paths.cs': 'public static class Paths { public const string Things = "v2/things"; public const string Close = "{id}/close"; public static readonly string Late = Load(); }\n',
+    'RecordsController.cs': `public class RecordsController : BaseApi {
+  [HttpGet] public IActionResult List() { return Ok(); }
+  [HttpPost(Paths.Close)] public IActionResult Close(int id) { return Ok(); }
+  [AcceptVerbs("PUT", "PATCH")] [Route("{id}")] public IActionResult Change(int id) { return Ok(); }
+  [Route("legacy")] public IActionResult Legacy() { return Ok(); }
+  [HttpGet(template: "x"), Authorize] public IActionResult X() => Ok();
+  [HttpGet("a")] [HttpGet("b", Name = "second")] public ActionResult<List<O>> Both() => Ok();
+  [HttpDelete(Name = "remove")] public IActionResult Remove() => Ok();
+}`,
+    'ThingsController.cs': '[Route(Paths.Things)]\npublic class ThingsController : ControllerBase { [HttpGet("{id:int}")] public IActionResult Get(int id) { return Ok(); } }',
+  })
+  assert.deepEqual(names(root, 'dotnet-spring', 'endpoint'), [
+    'ANY /api/Records/legacy',
+    'DELETE /api/Records',
+    'GET /api/Records',
+    'GET /api/Records/a',
+    'GET /api/Records/b',
+    'GET /api/Records/x',
+    'GET /v2/things/{}',
+    'PATCH /api/Records/{}',
+    'POST /api/Records/{}/close',
+    'PUT /api/Records/{}',
+  ])
+})
+
+test('.NET: a path that cannot be resolved is unclear, never a wrong endpoint', () => {
+  const root = repo({
+    'A.cs': '[Route(Settings.Base)]\npublic class AController : ControllerBase {\n  [HttpGet("one")] public IActionResult One() => Ok();\n}\n',
+    'B.cs': '[Route("b")]\npublic class BController : ControllerBase {\n  [HttpGet(Settings.Two)] public IActionResult Two() => Ok();\n  [HttpGet("three")] public IActionResult Three() => Ok();\n}\n',
+    'Program.cs': 'app.MapGroup(Prefix).MapThings();\napp.MapGet($"{Prefix}/four", Four);\napp.MapFallback(() => 1);\n',
+    'T.cs': 'public static class T { public static void MapThings(this IEndpointRouteBuilder g) { g.MapGet("/things", L); } }',
+  })
+  const found = extract(root, { kind: 'dotnet-spring' })
+  assert.deepEqual(found.items.filter((i) => i.type === 'endpoint').map((i) => i.name), ['GET /b/three'])
+  assert.deepEqual(found.unclear.map((u) => `${u.file}:${u.line}`).sort(), ['A.cs:3', 'B.cs:3', 'Program.cs:1', 'Program.cs:2', 'Program.cs:3'])
+})
+
+test('.NET: nested groups, and a local function that uses a group of its surroundings', () => {
+  const root = repo({
+    'P.cs': 'var api = app.MapGroup("/api").RequireAuthorization();\napi.MapGroup("/o").MapThings();\nvoid Extra() { api.MapGet("/extra", L); }\nExtra();\n',
+    'O.cs': 'public static class O { public static RouteGroupBuilder MapThings(this RouteGroupBuilder g) { g.MapGet("/", L); g.MapPost("/{id:guid}/close", P); return g; } }',
+  })
+  assert.deepEqual(names(root, 'dotnet-spring', 'endpoint'), ['GET /api/extra', 'GET /api/o', 'POST /api/o/{}/close'])
+})
+
+test('.NET: FastEndpoints classes', () => {
+  const root = repo({
+    'One.cs': 'public class One : Endpoint<Req, Res> { public override void Configure() { Get("/one", "/uno"); AllowAnonymous(); } }',
+    'Two.cs': 'public class Two : EndpointWithoutRequest { public override void Configure() { Verbs(Http.PUT, Http.PATCH); Routes("/two/{id}"); } }',
+    'Three.cs': 'public class Three : Endpoint<Req> { public override void Configure() { Post("/three"); Group<Admin>(); } }',
+  })
+  assert.deepEqual(names(root, 'dotnet-spring', 'endpoint'), ['GET /one', 'GET /uno', 'PATCH /two/{}', 'PUT /two/{}'])
+  assert.deepEqual(extract(root, { kind: 'dotnet-spring' }).unclear.map((u) => u.file), ['Three.cs'])
+})
+
+test('.NET: methods without modifiers, local functions and calculated properties', () => {
+  const root = repo({
+    'Program.cs': 'app.Run();\nIResult Quote(decimal total) { return Results.Ok(Fee(total)); }\ndecimal Fee(decimal t) => t * 0.21m;\n',
+    'S.cs': `public class S(Db db) : IS {
+  public S(int x) { }
+  decimal Vat(decimal t) { return t * 0.21m; }
+  Task<List<int>> Ids(int id) => db.Ids(id);
+  void IS.Go() { }
+  public decimal Total => Lines.Sum(l => l.Price * l.Quantity);
+  public bool Late { get { return Due < Now; } }
+  public decimal Plain { get; set; }
+  public decimal Backed { get => _backed; set => _backed = value; }
+  public DbSet<Line> Lines => Set<Line>();
+  public void Run() {
+    if (Late) { return; } else if (Total > 1) { Go(); }
+    foreach (var x in Lines) { Go(); }
+    await foreach (var x in Lines) { Go(); }
+    var made = new Line(1) { Id = 2 };
+    var f = async (int x) => x;
+    lock (this) { Go(); }
+  }
+}`,
+  })
+  assert.deepEqual(names(root, 'dotnet-spring', 'function'), ['Fee', 'Quote', 'S.Go', 'S.Ids', 'S.Late', 'S.Run', 'S.Total', 'S.Vat'])
+})
+
+test('.NET: the ways to answer with a message', () => {
+  const root = repo({
+    'A.cs': `public class A { public void M() {
+  ModelState.AddModelError("Name", "Name is bad"); Result.Fail("Nothing is left");
+  throw new DomainException(code, "It is closed already"); throw new DomainException(cond ? "one of these" : "two of these");
+  TypedResults.NotFound("Not here sir"); StatusCode(409, "Too late sir"); Results.Json(new { error = "In json here" }); } }`,
+  })
+  assert.deepEqual(names(root, 'dotnet-spring', 'message'), ['In json here', 'It is closed already', 'Name is bad', 'Not here sir', 'Nothing is left', 'Too late sir', 'one of these', 'two of these'])
+})
+
+test('.NET: a file is a test because of its content or folder, not because its name ends in Test', () => {
+  const root = repo({
+    'src/BloodTest.cs': 'public class BloodTest { public int Score() { return 1; } }',
+    'src/ScoreTests.cs': 'using Xunit;\npublic class ScoreTests { [Fact] public void Works() { } }',
+    'src/OldTest.cs': '[TestClass]\npublic class OldTest { [TestMethod] public void Works() { } }',
+    'tests/HelperTest.cs': 'public class HelperTest { public void Help() { } }',
+  })
+  const found = extract(root, { kind: 'dotnet-spring' })
+  assert.deepEqual(found.items.map((i) => i.id), ['function:src/BloodTest.cs#BloodTest.Score'])
+  assert.deepEqual(found.ignored.map((i) => i.file), ['src/OldTest.cs', 'src/ScoreTests.cs', 'tests/HelperTest.cs'])
 })
 
 // --- Appian ---
+
+test('Appian: tables of database scripts count, and expressions in other objects are not called logic-free', () => {
+  const root = repo({
+    'db/tables.sql': 'create table review (id int);',
+    'recordType/r1.xml': '<recordTypeHaul><recordType name="Review"><a:expr>if(ri!x &gt; 5, true, false)</a:expr></recordType></recordTypeHaul>',
+    'recordType/r2.xml': '<recordTypeHaul><recordType name="Plain"></recordType></recordTypeHaul>',
+  })
+  const found = extract(root, { kind: 'appian-spring' })
+  assert.deepEqual(found.items.map((i) => i.id), ['table:review'])
+  assert.deepEqual(found.unclear.map((u) => u.file), ['recordType/r1.xml'])
+  assert.deepEqual(found.ignored.map((i) => i.file), ['recordType/r2.xml'])
+})
 
 test('Appian: rules, constants, integrations, web APIs, process steps and data types; interfaces are the other side', () => {
   const root = repo({
@@ -253,7 +375,7 @@ const JAVA = {
   [`${J}/service/ItemService.java`]: 'package com.example.items.service;\npublic class ItemService {\n  public X create() { throw new ConflictException("Too many of " + name + ", at most 10"); }\n  @Scheduled(fixedRate = 60_000) public void expire() {}\n  long total() {}\n}\n',
   [`${J}/web/GlobalExceptionHandler.java`]: '"Item already exists" "Not found" "Route not found" "name is required"',
   [`${J}/entity/Item.java`]: '@Table(name = "items") class Item {}',
-  [`${J}/entity/Order.java`]: '@Table(name = "orders") class Order {}',
+  [`${J}/entity/Owner.java`]: '@Table(name = "owners") class Owner {}',
   'services/items-java/src/test/java/com/example/items/service/ItemServiceTest.java': 'class ItemServiceTest {\n  @Test void createsItem() {}\n  @Test void expiresItems() {}\n}\n',
 }
 
@@ -397,13 +519,13 @@ test('convert: missing Java mappings, messages, tables and invented targets are 
   add(root, {
     [`${J}/web/ItemController.java`]: JAVA[`${J}/web/ItemController.java`].replace('@PostMapping', ''),
     [`${J}/web/GlobalExceptionHandler.java`]: '"Not found" "Route not found" "name is required"',
-    [`${J}/entity/Order.java`]: 'class Empty {}',
+    [`${J}/entity/Owner.java`]: 'class Empty {}',
   })
   update(dir, { items: { 'function:src/services/items.js#total': { target: ['ItemService.java#gone'] }, 'function:src/services/items.js#createItem': { target: [] } } })
   const found = problems(dir, 'convert')
   assert.match(found, /endpoint:POST \/api\/items: no controller method maps it/)
   assert.match(found, /Item already exists: not in the Java code/)
-  assert.match(found, /table:orders: not in the Java code/)
+  assert.match(found, /table:owners: not in the Java code/)
   assert.match(found, /#total: target ItemService\.java#gone does not exist/)
   assert.match(found, /#createItem: no target/)
 })
@@ -464,6 +586,83 @@ test('main: exit codes', () => {
   } finally {
     ;[console.log, console.error] = [log, error]
   }
+})
+
+// --- any domain ---
+
+forEachDomain('Node: finds everything whatever the application is about, and sees it arrive in Java', (d) => {
+  const service = `src/services/${d.plural}.js`
+  const java = `services/app/${javaFolder(d)}`
+  const root = repo({
+    'src/app.js': `import express from 'express'\nimport ${d.variable} from './routes/${d.plural}.js'\nconst app = express()\napp.use('/api/${d.plural}', ${d.variable})\n`,
+    [`src/routes/${d.plural}.js`]: `import { Router } from 'express'\nimport { register${d.type} } from '../services/${d.plural}.js'\nconst r = Router()\nr.get('/:id', (req, res) => res.json({}))\nr.post('/', (req, res) => res.json(register${d.type}(req.body)))\nexport default r\n`,
+    [service]: `export function register${d.type}(input) {\n  if (input.known) throw new Error('${d.message}')\n  return input\n}\n`,
+    'src/schema.sql': `create table ${d.table} (id bigint);\n`,
+    [`${java}/web/${d.type}Controller.java`]: `package ${d.basePackage}.web;\n@RestController\n@RequestMapping("/api/${d.plural}")\npublic class ${d.type}Controller {\n  @GetMapping("/{id}")\n  public X get() {}\n  @PostMapping\n  public X register() {}\n}\n`,
+    [`${java}/service/${d.type}Service.java`]: `package ${d.basePackage}.service;\npublic class ${d.type}Service {\n  public X register() { throw new ConflictException("${d.message}"); }\n}\n`,
+    [`${java}/entity/${d.type}.java`]: `package ${d.basePackage}.entity;\n@Table(name = "${d.table}")\npublic class ${d.type} {}\n`,
+    '.conversion/demo/run.json': { slice: 'demo', kind: 'node-spring', source: { repo_root: '.', path: '', mode: 'app', scope: [] }, target: { path: 'services/app' } },
+    '.conversion/demo/oracle/contract.json': { exchanges: [
+      exchange('get', 'GET', `/api/${d.plural}/7`, 200, {}),
+      exchange('known', 'POST', `/api/${d.plural}`, 409, { error: d.message }),
+    ] },
+    '.conversion/demo/plan.json': { units: [{ id: 'all', source_files: ['src/app.js', `src/routes/${d.plural}.js`, service, 'src/schema.sql'] }] },
+  })
+  const dir = path.join(root, '.conversion/demo')
+  const { ledger } = refresh(dir)
+  assert.deepEqual(ledger.items.map((i) => i.id).sort(), [
+    `endpoint:GET /api/${d.plural}/{}`,
+    `endpoint:POST /api/${d.plural}`,
+    'file:src/app.js',
+    `function:${service}#register${d.type}`,
+    `message:${service}#${d.message}`,
+    `table:${d.table}`,
+  ])
+  update(dir, {
+    reviewed: Object.fromEntries(ledger.items.map((i) => [i.file, 'read'])),
+    items: {
+      'file:src/app.js': { excluded: { as: 'startup', reason: 'only mounts the routes' } },
+      [`function:${service}#register${d.type}`]: { target: [`${d.type}Service.java#register`], proof: ['known'] },
+    },
+  })
+  assert.equal(problems(dir, 'final-verify'), '')
+  for (const [file, lost] of [
+    [`web/${d.type}Controller.java`, `endpoint:POST /api/${d.plural}: no controller method maps it`],
+    [`service/${d.type}Service.java`, `message:${service}#${d.message}: not in the Java code`],
+    [`entity/${d.type}.java`, `table:${d.table}: not in the Java code`],
+  ]) {
+    add(root, { [`${java}/${file}`]: 'class Empty {}' })
+    assert.ok(checkLedger(dir, 'convert').includes(lost), lost)
+  }
+})
+
+forEachDomain('.NET: finds everything whatever the application is about', (d) => {
+  const root = repo({
+    [`src/Api/${d.type}Controller.cs`]: `[ApiController]\n[Route("api/${d.plural}")]\npublic class ${d.type}Controller : ControllerBase\n{\n    [HttpGet("{id}")]\n    public IActionResult Get(int id) => Ok(id);\n}\n`,
+    [`src/Api/${d.type}Service.cs`]: `public class ${d.type}Service\n{\n    public void Register(bool known) { if (known) throw new DomainException("${d.message}"); }\n}\n`,
+    'src/Api/AppDbContext.cs': `public class AppDbContext : DbContext { public DbSet<${d.type}> ${d.set} => Set<${d.type}>(); }\n`,
+  })
+  assert.deepEqual(extract(root, { kind: 'dotnet-spring' }).items.map((i) => i.id).sort(), [
+    `endpoint:GET /api/${d.plural}/{}`,
+    `function:src/Api/${d.type}Controller.cs#${d.type}Controller.Get`,
+    `function:src/Api/${d.type}Service.cs#${d.type}Service.Register`,
+    `message:src/Api/${d.type}Service.cs#${d.message}`,
+    `table:${d.set}`,
+  ])
+})
+
+test('a coverage folder is a report of a tool, but below src it is part of the application', () => {
+  const route = (url) => `const app = express()\napp.get('${url}', (req, res) => res.end())\n`
+  const root = repo({ 'src/coverage/routes.js': route('/coverage'), 'coverage/report.js': route('/report'), 'apps/api/coverage/report.js': route('/report'), 'src/web/package.json': {}, 'src/web/coverage/report.js': route('/report') })
+  assert.deepEqual(ids(root, 'node-spring', 'endpoint'), ['endpoint:GET /coverage'])
+  assert.deepEqual(ids(path.join(root, 'src'), 'node-spring', 'endpoint'), ['endpoint:GET /coverage'])
+})
+
+test('convert: Java packages named coverage are read', () => {
+  const { dir, root } = slice()
+  const file = `${J}/web/HealthController.java`
+  add(root, { [file]: 'class Empty {}', [`${J}/coverage/web/HealthController.java`]: JAVA[file] })
+  assert.equal(problems(dir, 'convert'), '')
 })
 
 test('messages written next to a status code count, and tool folders do not', () => {

@@ -4,7 +4,10 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 
+import { DOMAINS, forEachDomain, javaFolder } from './_testing-domains.mjs'
 import { main, validateSpringStructure } from './validate-spring-structure.mjs'
+
+const [ANY] = DOMAINS
 
 function write(root, rel, text) {
   const file = path.join(root, rel)
@@ -12,59 +15,75 @@ function write(root, rel, text) {
   fs.writeFileSync(file, text)
 }
 
-function app(root) {
-  write(
-    root,
-    'src/main/java/com/example/store/StoreApplication.java',
-    `package com.example.store;
+/** A target with the bootstrap class and `files`, whose paths start at the base package. */
+function app(d, files = {}) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'spring-structure-'))
+  const all = {
+    [`${d.app}.java`]: `package ${d.basePackage};
 
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class StoreApplication {}
+public class ${d.app} {}
 `,
-  )
+    ...files,
+  }
+  for (const [rel, text] of Object.entries(all)) if (text !== null) write(root, `${javaFolder(d)}/${rel}`, text)
+  return root
 }
 
-test('accepts a layered Spring target', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'spring-structure-'))
-  app(root)
-  write(root, 'src/main/java/com/example/store/web/OrdersController.java', 'package com.example.store.web;\n@org.springframework.web.bind.annotation.RestController\npublic class OrdersController {}\n')
-  write(root, 'src/main/java/com/example/store/service/OrderService.java', 'package com.example.store.service;\n@org.springframework.stereotype.Service\npublic class OrderService {}\n')
-  write(root, 'src/main/java/com/example/store/repository/OrderRepository.java', 'package com.example.store.repository;\npublic interface OrderRepository extends JpaRepository<OrderEntity, Long> {}\n')
-  write(root, 'src/main/java/com/example/store/entity/OrderEntity.java', 'package com.example.store.entity;\n@jakarta.persistence.Entity\npublic class OrderEntity {}\n')
+/** Asserts that a problem of `file` matches `pattern`. */
+function problemIn(problems, file, pattern) {
+  assert.ok(problems.some((p) => p.includes(`/${file}: `) && pattern.test(p)), `no problem of ${file} matches ${pattern}:\n${problems.join('\n')}`)
+}
+
+forEachDomain('accepts a layered Spring target', (d) => {
+  const root = app(d, {
+    [`web/${d.type}Controller.java`]: `package ${d.basePackage}.web;\n@org.springframework.web.bind.annotation.RestController\npublic class ${d.type}Controller {}\n`,
+    [`service/${d.type}Service.java`]: `package ${d.basePackage}.service;\n@org.springframework.stereotype.Service\npublic class ${d.type}Service {}\n`,
+    [`repository/${d.type}Repository.java`]: `package ${d.basePackage}.repository;\npublic interface ${d.type}Repository extends JpaRepository<${d.type}, Long> {}\n`,
+    [`entity/${d.type}.java`]: `package ${d.basePackage}.entity;\n@jakarta.persistence.Entity\npublic class ${d.type} {}\n`,
+  })
   assert.deepEqual(validateSpringStructure(root), [])
 })
 
-test('rejects monolithic Application.java implementation code', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'spring-structure-'))
-  write(
-    root,
-    'src/main/java/com/example/store/StoreApplication.java',
-    `package com.example.store;
+forEachDomain('rejects monolithic Application.java implementation code', (d) => {
+  const root = app(d, {
+    [`${d.app}.java`]: `package ${d.basePackage};
 
 @org.springframework.boot.autoconfigure.SpringBootApplication
-public class StoreApplication {}
+public class ${d.app} {}
 
 @org.springframework.web.bind.annotation.RestController
-class StoreController {}
+class ${d.type}Controller {}
 
 @org.springframework.stereotype.Service
-class OrderService {}
+class ${d.type}Service {}
 `,
-  )
+  })
   const problems = validateSpringStructure(root).join('\n')
   assert.match(problems, /multiple top-level types/)
   assert.match(problems, /Application\.java must not contain @RestController/)
   assert.match(problems, /Application\.java must not contain @Service/)
 })
 
-test('rejects root-package and misplaced Spring stereotypes', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'spring-structure-'))
-  app(root)
-  write(root, 'src/main/java/com/example/store/OrdersController.java', 'package com.example.store;\n@org.springframework.web.bind.annotation.RestController\npublic class OrdersController {}\n')
-  write(root, 'src/main/java/com/example/store/web/OrderService.java', 'package com.example.store.web;\n@org.springframework.stereotype.Service\npublic class OrderService {}\n')
-  write(root, 'src/main/java/com/example/store/service/OrderRepository.java', 'package com.example.store.service;\npublic interface OrderRepository extends JpaRepository<OrderEntity, Long> {}\n')
+test('a bootstrap class without @SpringBootApplication is found, also next to a business type with that suffix', () => {
+  const d = DOMAINS.find((one) => one.type.endsWith('Application'))
+  const root = app(d, {
+    [`${d.app}.java`]: `package ${d.basePackage};\npublic class ${d.app} {}\n`,
+    [`entity/${d.type}.java`]: `package ${d.basePackage}.entity;\n@Entity\npublic class ${d.type} {}\n`,
+  })
+  const problems = validateSpringStructure(root)
+  assert.equal(problems.length, 1, problems.join('\n'))
+  problemIn(problems, `${d.app}.java`, /only the Spring Boot bootstrap class/)
+})
+
+forEachDomain('rejects root-package and misplaced Spring stereotypes', (d) => {
+  const root = app(d, {
+    [`${d.type}Controller.java`]: `package ${d.basePackage};\n@org.springframework.web.bind.annotation.RestController\npublic class ${d.type}Controller {}\n`,
+    [`web/${d.type}Service.java`]: `package ${d.basePackage}.web;\n@org.springframework.stereotype.Service\npublic class ${d.type}Service {}\n`,
+    [`service/${d.type}Repository.java`]: `package ${d.basePackage}.service;\npublic interface ${d.type}Repository extends JpaRepository<${d.type}, Long> {}\n`,
+  })
   const problems = validateSpringStructure(root).join('\n')
   assert.match(problems, /root package/)
   assert.match(problems, /@RestController classes must be under the web package/)
@@ -72,44 +91,39 @@ test('rejects root-package and misplaced Spring stereotypes', () => {
   assert.match(problems, /JpaRepository interfaces must be under the repository package/)
 })
 
-test('rejects controllers with repository or JDBC dependencies', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'spring-structure-'))
-  app(root)
-  write(
-    root,
-    'src/main/java/com/example/store/web/OrdersController.java',
-    `package com.example.store.web;
+forEachDomain('rejects controllers with repository or JDBC dependencies', (d) => {
+  const root = app(d, {
+    [`web/${d.type}Controller.java`]: `package ${d.basePackage}.web;
 
-import com.example.store.repository.OrderRepository;
+import ${d.basePackage}.repository.${d.type}Repository;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 @org.springframework.web.bind.annotation.RestController
-public class OrdersController {
-  private final OrderRepository orders;
+public class ${d.type}Controller {
+  private final ${d.type}Repository ${d.variable};
   private final JdbcTemplate jdbc;
-  public OrdersController(OrderRepository orders, JdbcTemplate jdbc) {
-    this.orders = orders;
+  public ${d.type}Controller(${d.type}Repository ${d.variable}, JdbcTemplate jdbc) {
+    this.${d.variable} = ${d.variable};
     this.jdbc = jdbc;
   }
 }
 `,
-  )
-  write(root, 'src/main/java/com/example/store/repository/OrderRepository.java', 'package com.example.store.repository;\npublic interface OrderRepository {}\n')
+    [`repository/${d.type}Repository.java`]: `package ${d.basePackage}.repository;\npublic interface ${d.type}Repository {}\n`,
+  })
   const problems = validateSpringStructure(root).join('\n')
   assert.match(problems, /web classes must not depend on the repository package/)
   assert.match(problems, /web classes must not use JDBC, JPA or DataSource APIs directly/)
 })
 
 test('main returns 3 for structure failures and 0 for valid targets', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'spring-structure-'))
-  app(root)
+  const root = app(ANY)
   const log = console.log
   const error = console.error
   console.log = () => {}
   console.error = () => {}
   try {
     assert.equal(main([root]), 0)
-    write(root, 'src/main/java/com/example/store/Bad.java', 'package com.example.store;\npublic class Bad {}\n')
+    write(root, `${javaFolder(ANY)}/Bad.java`, `package ${ANY.basePackage};\npublic class Bad {}\n`)
     assert.equal(main([root]), 3)
   } finally {
     console.log = log
@@ -119,35 +133,38 @@ test('main returns 3 for structure failures and 0 for valid targets', () => {
 
 // --- code style (targets/spring/code-style.md) ---
 
-const BASE = 'src/main/java/com/example/store'
-
-/** A small idiomatic target; `changes` replaces or adds files (null removes one). */
-function target(changes = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'spring-style-'))
-  app(root)
-  const files = {
-    'web/CategoryController.java': `package com.example.store.web;
-import com.example.store.dto.CategoryResponse;
-import com.example.store.dto.CreateCategoryRequest;
-import com.example.store.service.CategoryService;
+/** A controller of the domain's resource with the given imports and body. */
+const controller = (d, imports, body) => `package ${d.basePackage}.web;
+${imports}
 @RestController
-@RequestMapping("/categories")
-public class CategoryController {
-  private final CategoryService categories;
-  public CategoryController(CategoryService categories) { this.categories = categories; }
+@RequestMapping("/${d.plural}")
+public class ${d.type}Controller {
+${body}
+}
+`
+
+const dtoImports = (d) => `import ${d.basePackage}.dto.${d.type}Response;\nimport ${d.basePackage}.dto.Create${d.type}Request;`
+
+/** The problems of a small idiomatic target; `changes` replaces or adds files (null removes one). */
+function problemsOf(d, changes = {}) {
+  return validateSpringStructure(app(d, {
+    [`web/${d.type}Controller.java`]: controller(
+      d,
+      `${dtoImports(d)}\nimport ${d.basePackage}.service.${d.type}Service;`,
+      `  private final ${d.type}Service ${d.variable};
+  public ${d.type}Controller(${d.type}Service ${d.variable}) { this.${d.variable} = ${d.variable}; }
   @GetMapping
-  public List<CategoryResponse> list() { return categories.list(); }
+  public List<${d.type}Response> list() { return ${d.variable}.list(); }
   @PostMapping
-  public ResponseEntity<CategoryResponse> create(@Valid @RequestBody CreateCategoryRequest request) {
-    return ResponseEntity.status(HttpStatus.CREATED).body(categories.create(request));
+  public ResponseEntity<${d.type}Response> create(@Valid @RequestBody Create${d.type}Request request) {
+    return ResponseEntity.status(HttpStatus.CREATED).body(${d.variable}.create(request));
   }
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void delete(@PathVariable long id) { categories.delete(id); }
-}
-`,
-    'web/GlobalExceptionHandler.java': `package com.example.store.web;
-import com.example.store.dto.ErrorResponse;
+  public void delete(@PathVariable long id) { ${d.variable}.delete(id); }`,
+    ),
+    'web/GlobalExceptionHandler.java': `package ${d.basePackage}.web;
+import ${d.basePackage}.dto.ErrorResponse;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
   private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
@@ -158,7 +175,7 @@ public class GlobalExceptionHandler {
   }
 }
 `,
-    'web/RequestIdFilter.java': `package com.example.store.web;
+    'web/RequestIdFilter.java': `package ${d.basePackage}.web;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 @Component
@@ -167,107 +184,96 @@ public class RequestIdFilter extends OncePerRequestFilter {
   protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) {}
 }
 `,
-    'service/CategoryService.java': `package com.example.store.service;
-import com.example.store.dto.CategoryResponse;
-import com.example.store.dto.CreateCategoryRequest;
+    [`service/${d.type}Service.java`]: `package ${d.basePackage}.service;
+${dtoImports(d)}
 @Service
-public class CategoryService {
+public class ${d.type}Service {
   @Transactional
-  public CategoryResponse create(CreateCategoryRequest request) { return null; }
+  public ${d.type}Response create(Create${d.type}Request request) { return null; }
 }
 `,
-    'dto/CategoryResponse.java': 'package com.example.store.dto;\npublic record CategoryResponse(long id, String name) {}\n',
-    'dto/CreateCategoryRequest.java': 'package com.example.store.dto;\npublic record CreateCategoryRequest(@NotBlank(message = "name must be a non-empty string") String name) {}\n',
-    'dto/ErrorResponse.java': 'package com.example.store.dto;\npublic record ErrorResponse(String error) {}\n',
+    [`entity/${d.type}.java`]: `package ${d.basePackage}.entity;\n@Entity\n@Table(name = "${d.table}")\npublic class ${d.type} {}\n`,
+    [`dto/${d.type}Response.java`]: `package ${d.basePackage}.dto;\npublic record ${d.type}Response(long id, String name) {}\n`,
+    [`dto/Create${d.type}Request.java`]: `package ${d.basePackage}.dto;\npublic record Create${d.type}Request(@NotBlank(message = "name must be a non-empty string") String name) {}\n`,
+    'dto/ErrorResponse.java': `package ${d.basePackage}.dto;\npublic record ErrorResponse(String error) {}\n`,
     ...changes,
-  }
-  for (const [rel, text] of Object.entries(files)) if (text !== null) write(root, `${BASE}/${rel}`, text)
-  return root
+  }))
 }
 
-const problemsOf = (changes) => validateSpringStructure(target(changes)).join('\n')
-
-const controller = (imports, body) => `package com.example.store.web;
-${imports}
-@RestController
-@RequestMapping("/categories")
-public class CategoryController {
-${body}
-}
-`
-
-test('accepts idiomatic Spring code, with servlet types in a filter', () => {
-  assert.deepEqual(validateSpringStructure(target()), [])
+forEachDomain('accepts idiomatic Spring code, with servlet types in a filter', (d) => {
+  assert.deepEqual(problemsOf(d), [])
 })
 
-// Trimmed from the first real node-spring run: this passed every check.
-const BAD_CONTROLLER = controller(
-  `import com.example.store.dto.CategoryResponse;
+// Such a controller answers every request correctly, so only a style check finds it.
+forEachDomain('rejects a controller that handles HTTP by hand', (d) => {
+  const byHand = controller(
+    d,
+    `import ${d.basePackage}.dto.${d.type}Response;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.InputStream;
 import java.util.zip.GZIPInputStream;`,
-  `  @GetMapping({"", "/"})
-  public List<CategoryResponse> list() { return categoryService.list(); }
+    `  @GetMapping({"", "/"})
+  public List<${d.type}Response> list() { return service.list(); }
   @PostMapping({"", "/"})
   public ResponseEntity<?> create(HttpServletRequest request) {
     byte[] requestBody = request.getInputStream().readNBytes(MAX_WIRE_BODY_BYTES + 1);
     InputStream input = new GZIPInputStream(new ByteArrayInputStream(requestBody));
     JsonNode json = objectMapper.reader().readTree(new String(requestBody, charset));
-    return ResponseEntity.status(HttpStatus.CREATED).body(categoryService.create(json.get("name")));
+    return ResponseEntity.status(HttpStatus.CREATED).body(service.create(json.get("name")));
   }`,
-)
-
-test('rejects the hand-written HTTP controller of the first real run', () => {
-  const problems = problemsOf({ 'web/CategoryController.java': BAD_CONTROLLER, 'service/CategoryService.java': null })
-  assert.match(problems, /CategoryController\.java: .*HttpServletRequest/)
-  assert.match(problems, /CategoryController\.java: .*JsonNode, ObjectMapper/)
-  assert.match(problems, /CategoryController\.java: .*java\.util\.zip/)
-  assert.match(problems, /CategoryController\.java: .*ResponseEntity<\?>/)
-  assert.match(problems, /CategoryController\.java: .*trailing slash/)
-  assert.match(problems, /CreateCategoryRequest\.java: .*not used/)
+  )
+  const file = `${d.type}Controller.java`
+  const problems = problemsOf(d, { [`web/${file}`]: byHand, [`service/${d.type}Service.java`]: null })
+  problemIn(problems, file, /HttpServletRequest/)
+  problemIn(problems, file, /JsonNode, ObjectMapper/)
+  problemIn(problems, file, /java\.util\.zip/)
+  problemIn(problems, file, /ResponseEntity<\?>/)
+  problemIn(problems, file, /trailing slash/)
+  problemIn(problems, `Create${d.type}Request.java`, /not used/)
 })
 
 test('rejects moving the request parsing to a helper class', () => {
-  const problems = problemsOf({
-    'web/BodyReader.java': 'package com.example.store.web;\nimport jakarta.servlet.http.HttpServletRequest;\npublic class BodyReader {}\n',
-    'service/BodyParser.java': 'package com.example.store.service;\nimport jakarta.servlet.http.HttpServletRequest;\npublic class BodyParser {}\n',
+  const problems = problemsOf(ANY, {
+    'web/BodyReader.java': `package ${ANY.basePackage}.web;\nimport jakarta.servlet.http.HttpServletRequest;\npublic class BodyReader {}\n`,
+    'service/BodyParser.java': `package ${ANY.basePackage}.service;\nimport jakarta.servlet.http.HttpServletRequest;\npublic class BodyParser {}\n`,
   })
-  assert.match(problems, /BodyReader\.java: .*HttpServletRequest/)
-  assert.match(problems, /BodyParser\.java: .*HttpServletRequest/)
+  problemIn(problems, 'BodyReader.java', /HttpServletRequest/)
+  problemIn(problems, 'BodyParser.java', /HttpServletRequest/)
 })
 
-test('rejects untyped values in bodies, services and DTOs', () => {
-  const problems = problemsOf({
-    'web/CategoryController.java': controller(
-      'import com.example.store.dto.CategoryResponse;\nimport com.example.store.dto.CreateCategoryRequest;',
-      '  @PostMapping\n  public CategoryResponse create(@Valid @RequestBody Map<String, Object> body) { return null; }',
+forEachDomain('rejects untyped values in bodies, services and DTOs', (d) => {
+  const problems = problemsOf(d, {
+    [`web/${d.type}Controller.java`]: controller(
+      d,
+      dtoImports(d),
+      `  @PostMapping\n  public ${d.type}Response create(@Valid @RequestBody Map<String, Object> body) { return null; }`,
     ),
-    'service/CategoryService.java': 'package com.example.store.service;\n@Service\npublic class CategoryService {\n  public CategoryResponse create(@Nullable Object nameValue) { return null; }\n  @Override\n  public boolean equals(Object other) { return true; }\n}\n',
-    'dto/CreateCategoryRequest.java': 'package com.example.store.dto;\npublic record CreateCategoryRequest(@JsonProperty("name") @Nullable Object name) {}\n',
+    [`service/${d.type}Service.java`]: `package ${d.basePackage}.service;\n@Service\npublic class ${d.type}Service {\n  public ${d.type}Response create(@Nullable Object nameValue) { return null; }\n  @Override\n  public boolean equals(Object other) { return true; }\n}\n`,
+    [`dto/Create${d.type}Request.java`]: `package ${d.basePackage}.dto;\npublic record Create${d.type}Request(@JsonProperty("name") @Nullable Object name) {}\n`,
   })
-  assert.match(problems, /CategoryController\.java: @RequestBody must be a typed DTO/)
-  assert.match(problems, /CategoryService\.java: method create takes an Object/)
-  assert.match(problems, /CreateCategoryRequest\.java: .*Object/)
-  assert.doesNotMatch(problems, /equals/)
+  problemIn(problems, `${d.type}Controller.java`, /@RequestBody must be a typed DTO/)
+  problemIn(problems, `${d.type}Service.java`, /method create takes an Object/)
+  problemIn(problems, `Create${d.type}Request.java`, /Object/)
+  assert.doesNotMatch(problems.join('\n'), /equals/)
 })
 
-test('rejects a request DTO with constraints that nothing validates', () => {
-  const body = (annotations) => controller(
-    'import com.example.store.dto.CategoryResponse;\nimport com.example.store.dto.CreateCategoryRequest;',
-    `  @PostMapping\n  public CategoryResponse create(${annotations} CreateCategoryRequest request) { return null; }`,
-  )
-  assert.match(problemsOf({ 'web/CategoryController.java': body('@RequestBody') }), /CreateCategoryRequest has constraints but no @Valid/)
-  assert.equal(problemsOf({ 'web/CategoryController.java': body('@RequestBody @Valid') }), '')
-  assert.equal(problemsOf({ 'web/CategoryController.java': body('@RequestBody(required = false) @Validated(Create.class)') }), '')
+forEachDomain('rejects a request DTO with constraints that nothing validates', (d) => {
+  const file = `web/${d.type}Controller.java`
+  const body = (annotations) => ({
+    [file]: controller(d, dtoImports(d), `  @PostMapping\n  public ${d.type}Response create(${annotations} Create${d.type}Request request) { return null; }`),
+  })
+  problemIn(problemsOf(d, body('@RequestBody')), `${d.type}Controller.java`, new RegExp(`Create${d.type}Request has constraints but no @Valid`))
+  assert.deepEqual(problemsOf(d, body('@RequestBody @Valid')), [])
+  assert.deepEqual(problemsOf(d, body('@RequestBody(required = false) @Validated(Create.class)')), [])
 })
 
 test('rejects a hand-built data source and an unlogged catch-all handler', () => {
-  const problems = problemsOf({
-    'config/DatabaseConfiguration.java': 'package com.example.store.config;\nimport com.zaxxer.hikari.HikariConfig;\n@Configuration\npublic class DatabaseConfiguration {\n  @Bean\n  public DataSource dataSource() {\n    HikariConfig config = new HikariConfig();\n    return new HikariDataSource(config);\n  }\n}\n',
-    'web/GlobalExceptionHandler.java': `package com.example.store.web;
-import com.example.store.dto.ErrorResponse;
+  const problems = problemsOf(ANY, {
+    'config/DatabaseConfiguration.java': `package ${ANY.basePackage}.config;\nimport com.zaxxer.hikari.HikariConfig;\n@Configuration\npublic class DatabaseConfiguration {\n  @Bean\n  public DataSource dataSource() {\n    HikariConfig config = new HikariConfig();\n    return new HikariDataSource(config);\n  }\n}\n`,
+    'web/GlobalExceptionHandler.java': `package ${ANY.basePackage}.web;
+import ${ANY.basePackage}.dto.ErrorResponse;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
   @ExceptionHandler(NotFoundException.class)
@@ -277,17 +283,17 @@ public class GlobalExceptionHandler {
 }
 `,
   })
-  assert.match(problems, /DatabaseConfiguration\.java: .*application\.yml/)
-  assert.match(problems, /GlobalExceptionHandler\.java: .*does not log/)
+  problemIn(problems, 'DatabaseConfiguration.java', /application\.yml/)
+  problemIn(problems, 'GlobalExceptionHandler.java', /does not log/)
 })
 
-test('rejects a second exception handler class', () => {
-  const problems = problemsOf({ 'web/CategoryExceptionHandler.java': 'package com.example.store.web;\n@RestControllerAdvice\npublic class CategoryExceptionHandler {}\n' })
-  assert.match(problems, /more than one @RestControllerAdvice/)
+forEachDomain('rejects a second exception handler class', (d) => {
+  const problems = problemsOf(d, { [`web/${d.type}ExceptionHandler.java`]: `package ${d.basePackage}.web;\n@RestControllerAdvice\npublic class ${d.type}ExceptionHandler {}\n` })
+  assert.match(problems.join('\n'), /more than one @RestControllerAdvice/)
 })
 
 test('ignores comments and strings', () => {
-  assert.equal(problemsOf({
-    'web/HealthController.java': 'package com.example.store.web;\n// Not HttpServletRequest\n/** ObjectMapper, ResponseEntity<?> */\n@RestController\npublic class HealthController {\n  String text = "JsonNode";\n}\n',
-  }), '')
+  assert.deepEqual(problemsOf(ANY, {
+    'web/HealthController.java': `package ${ANY.basePackage}.web;\n// Not HttpServletRequest\n/** ObjectMapper, ResponseEntity<?> */\n@RestController\npublic class HealthController {\n  String text = "JsonNode";\n}\n`,
+  }), [])
 })

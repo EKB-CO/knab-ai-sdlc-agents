@@ -75,13 +75,14 @@ function annotationPattern(annotation) {
 }
 
 function basePackageFrom(files) {
-  for (const file of files) {
-    if (!file.endsWith('Application.java')) continue
-    const text = fs.readFileSync(file, 'utf8')
-    const pkg = packageName(text)
-    if (pkg) return pkg
-  }
-  return null
+  // A business type can have the same suffix, such as entity/JobApplication.java: the annotation decides, then the depth.
+  const candidates = files
+    .filter((file) => file.endsWith('Application.java'))
+    .map((file) => fs.readFileSync(file, 'utf8'))
+    .map((text) => ({ pkg: packageName(text), boot: annotationPattern('@SpringBootApplication').test(text) }))
+    .filter(({ pkg }) => pkg)
+    .sort((a, b) => b.boot - a.boot || a.pkg.split('.').length - b.pkg.split('.').length)
+  return candidates[0]?.pkg ?? null
 }
 
 export function validateSpringStructure(root, options = {}) {
@@ -123,7 +124,7 @@ export function validateSpringStructure(root, options = {}) {
       add(file, 'web classes must not use JDBC, JPA or DataSource APIs directly; move persistence to repository/service units')
     }
 
-    if (name.endsWith('Application.java')) {
+    if (relPkg === '' && name.endsWith('Application.java')) {
       if (!annotationPattern('@SpringBootApplication').test(text)) add(file, 'Application.java must be only the Spring Boot bootstrap class')
       for (const [annotation] of STEREOTYPES) {
         if (annotation !== '@Controller' && annotationPattern(annotation).test(text)) {

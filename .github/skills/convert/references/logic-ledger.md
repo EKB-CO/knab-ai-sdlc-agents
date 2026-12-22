@@ -6,10 +6,10 @@ A script reads the source, so nothing depends on a model remembering a file. `co
 
 | Type | Node | .NET | Appian |
 |---|---|---|---|
-| `endpoint` | routes with mount prefix | Minimal API and controller routes | web APIs |
-| `function` | functions and methods | methods | expression rules |
+| `endpoint` | routes with mount prefix | Minimal API, controller and FastEndpoints routes | web APIs |
+| `function` | functions and methods | methods, calculated properties | expression rules |
 | `message` | error messages the application writes | the same | |
-| `table` | `create table` | `create table`, `DbSet`, collections | |
+| `table` | `create table` | `create table`, `DbSet`, collections | `create table` |
 | `job` | timers, cron | hosted services | |
 | `constant`, `integration`, `step`, `datatype` | | | constants, integrations, process nodes, CDTs |
 | `file` | a source file in which nothing was recognised | the same | |
@@ -34,17 +34,18 @@ node <skill>/scripts/logic-ledger.mjs check   .conversion/<slice> --stage conver
 node <skill>/scripts/logic-ledger.mjs summary .conversion/<slice>                  # counts and exclusions for the report
 ```
 
-Never edit `ledger.json` by hand and never remove an item. `patch.json`:
+Never edit `ledger.json` by hand and never remove an item. Fill it in with a `patch.json` like this one. Its files, names
+and rules are invented: use the item ids of your `ledger.json` and the rules you read in the source project.
 
 ```json
 {
-  "reviewed": { "src/services/orders.js": "state machine, coupon, stock and points; 9 rules added" },
+  "reviewed": { "src/services/items.js": "state changes, limits and a calculation; 9 rules added" },
   "rules": [
-    { "file": "src/services/orders.js", "line": 81, "name": "an order can be paid for 30 minutes",
-      "target": ["service/OrderService.java#pay"], "proof": ["OrderServiceTest#refusesExpiredOrder"] }
+    { "file": "src/services/items.js", "line": 81, "name": "an item can be confirmed for 30 minutes",
+      "target": ["service/ItemService.java#confirm"], "proof": ["ItemServiceTest#refusesExpiredItem"] }
   ],
   "items": {
-    "function:src/services/orders.js#payOrder": { "target": ["service/OrderService.java#pay"], "proof": ["orders", "OrderServiceTest#paysOrder"] },
+    "function:src/services/items.js#confirmItem": { "target": ["service/ItemService.java#confirm"], "proof": ["items", "ItemServiceTest#confirmsItem"] },
     "function:src/db.js#camelRow": { "excluded": { "as": "framework", "reason": "Hibernate maps the columns" } },
     "message:src/app.js#Invalid request": { "not_recorded": "only for transport errors, which Spring answers itself" }
   }
@@ -52,7 +53,7 @@ Never edit `ledger.json` by hand and never remove an item. `patch.json`:
 ```
 
 - `target`: `File.java#member`. The path may be shortened from the left; the member must occur in the file.
-- `proof`: a scenario name (`orders` or `orders/003`), an exchange id of `contract.json`, or `TestClass#method`.
+- `proof`: a scenario name (`items` or `items/003`), an exchange id of `contract.json`, or `TestClass#method`.
 - `excluded.as`: `framework` (Spring or a library does it: name what), `startup`, `tooling`, `unused` (no caller), and in a
   partial run `out-of-scope`. A whole-app run cannot exclude an endpoint, job or rule.
 
@@ -68,3 +69,6 @@ calculation or write needs no rule. `reviewed` says in a few words what the file
 The script recognises text patterns. Routes with computed paths, reflection, conventional MVC routing and generated code
 are listed under `unclear`: read those files, add what they contain as rules and note it in `reviewed`. A `target` proves that
 a place exists, not that it is right: the scenarios, the tests and the function-by-function review do that.
+
+`ignored` lists the files that were left out and why. Read it once: a business folder called `tests` is taken for tests. A
+C# file whose name ends in `Test` is only ignored when it uses a test framework or is in a test folder.

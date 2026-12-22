@@ -30,21 +30,21 @@ test('backend order is entities, dtos, repositories, services, controllers, glob
     kind: 'node-spring',
     units: [
       unit('global', 'global'),
-      unit('orders-controller', 'controller', ['orders-service']),
-      unit('orders-service', 'service', ['orders-repo']),
-      unit('orders-repo', 'repository', ['orders-entity']),
-      unit('orders-entity', 'entity'),
-      unit('orders-dto', 'dto'),
+      unit('parents-controller', 'controller', ['parents-service']),
+      unit('parents-service', 'service', ['parents-repo']),
+      unit('parents-repo', 'repository', ['parents-entity']),
+      unit('parents-entity', 'entity'),
+      unit('parents-dto', 'dto'),
       unit('auth', 'middleware'),
     ],
   }
   assert.deepEqual(orderUnits(plan).order, [
-    'orders-entity',
-    'orders-dto',
-    'orders-repo',
-    'orders-service',
+    'parents-entity',
+    'parents-dto',
+    'parents-repo',
+    'parents-service',
     'auth',
-    'orders-controller',
+    'parents-controller',
     'global',
   ])
 })
@@ -122,14 +122,14 @@ test('a plan with resources is ordered resource by resource, shared first and de
   const plan = {
     kind: 'node-spring',
     units: [
-      of('carts', unit('carts-dto', 'dto')),
-      of('carts', unit('carts-service', 'service', ['carts-dto', 'products-service'])),
-      of('carts', unit('carts-controller', 'controller', ['carts-service'])),
-      of('products', unit('products-dto', 'dto')),
-      of('products', unit('products-service', 'service', ['products-dto', 'errors'])),
-      of('products', unit('products-controller', 'controller', ['products-service'])),
+      of('children', unit('children-dto', 'dto')),
+      of('children', unit('children-service', 'service', ['children-dto', 'parents-service'])),
+      of('children', unit('children-controller', 'controller', ['children-service'])),
+      of('parents', unit('parents-dto', 'dto')),
+      of('parents', unit('parents-service', 'service', ['parents-dto', 'errors'])),
+      of('parents', unit('parents-controller', 'controller', ['parents-service'])),
       of('shared', unit('errors', 'global')),
     ],
   }
-  assert.deepEqual(orderUnits(plan).order, ['errors', 'products-dto', 'products-service', 'products-controller', 'carts-dto', 'carts-service', 'carts-controller'])
+  assert.deepEqual(orderUnits(plan).order, ['errors', 'parents-dto', 'parents-service', 'parents-controller', 'children-dto', 'children-service', 'children-controller'])
 })

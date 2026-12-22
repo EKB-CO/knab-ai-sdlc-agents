@@ -1,14 +1,15 @@
 """Random sessions for `deep_test.py fuzz`.
 
-Copy to oracle/fuzz_gen.py of the slice and adapt RESOURCES, body() and next() to the endpoints in inventory.json.
-This example is for a shop API with stores, products, buyers and purchases. Cover every endpoint, and keep most
-requests valid: a session that only collects errors never reaches the business rules.
+Copy to oracle/fuzz_gen.py of the slice and adapt RESOURCES, NESTED, body() and next() to the endpoints in
+inventory.json. "parents" and "children" are placeholders: use the resources, fields and references of the source
+project. Cover every endpoint, and keep most requests valid: a session that only collects errors never reaches the
+business rules.
 """
 import json
 import random
 
 # Values that JavaScript, .NET and Java tend to treat differently.
-STRINGS = ["Pen", "Café", "日本", "😀 shop", " padded ", 'a"b\\c', "<b>&'", "x" * 300, "0", "null", "tab\there"]
+STRINGS = ["Pen", "Café", "日本", "😀 pen", " padded ", 'a"b\\c', "<b>&'", "x" * 300, "0", "null", "tab\there"]
 BLANKS = ["", "  ", "\t\n", " ", "　", "﻿", " ", "​", "\u0085", "\x1c"]
 NUMBERS = ["0", "1", "2", "3", "10", "99", "1000", "1.0", "1e2", "-0", "9007199254740991"]
 BAD_NUMBERS = ["-1", "1.5", "1e-1", '"3"', "null", "true", "[]", "{}", '""', '" 4 "', "[3]", "1e400"]
@@ -20,8 +21,8 @@ BAD_IDS = ["999", "0", "-1", "abc", "1.5", "01", "1e0", "+1", "%201", "%31", "0x
 EMAILS = ["u", "Straße", "Éric", "İx", "ΟΣ", "K", "k"]
 TYPES = [None, "text/plain", "application/json; charset=utf-8", "APPLICATION/JSON", "application/vnd.api+json"]
 
-RESOURCES = ["stores", "products", "buyers", "purchases"]
-NESTED = {"stores": "products", "buyers": "purchases"}
+RESOURCES = ["parents", "children"]
+NESTED = {"parents": "children"}  # GET /parents/{id}/children
 
 
 def known_deviation(request, source, target):
@@ -70,12 +71,9 @@ class Generator:
         if self.chance(0.04):
             return self.r.choice(BAD_BODIES)
         fields = {
-            "stores": lambda: [("name", self.string()), ("location", self.string())],
-            "products": lambda: [("storeId", self.ref("stores")), ("name", self.string()),
-                                 ("priceCents", self.number()), ("stock", self.number())],
-            "buyers": lambda: [("name", self.string()), ("email", self.email()), ("balanceCents", self.number())],
-            "purchases": lambda: [("buyerId", self.ref("buyers")), ("productId", self.ref("products")),
-                                  ("quantity", self.r.choice(["1", "2", "3"]) if self.chance(0.8) else self.number())],
+            "parents": lambda: [("name", self.string()), ("email", self.email()), ("limit", self.number())],
+            "children": lambda: [("parentId", self.ref("parents")), ("name", self.string()),
+                                 ("quantity", self.r.choice(["1", "2", "3"]) if self.chance(0.8) else self.number())],
         }[name]()
         fields = [f for f in fields if not self.chance(0.04)]
         if self.chance(0.1):

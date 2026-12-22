@@ -18,6 +18,9 @@ It never stores source contents, environment values or credentials.
 Generated/cache directories are ignored by default: `.git`, `.conversion`, `node_modules`, `dist`, `build`,
 `coverage`, `.next`, `.nuxt`, `.angular`, `.gradle`, `.turbo`, `.venv`, `out`, `target`.
 
+`build`, `coverage`, `out` and `target` can also be business names. Below a `src` folder they are part of the baseline,
+unless a project file (`package.json`, `pom.xml`, `*.csproj`, ...) is next to them: then a tool writes there.
+
 ## Lifecycle use
 
 - **Prerequisites:** write the baseline on a fresh run; check it on resume.

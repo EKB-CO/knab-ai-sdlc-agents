@@ -21,38 +21,39 @@ Never write code to imitate the right column. A client that really depends on su
 
 ## Controller
 
-Binds, delegates, returns. One line per method is normal.
+Binds, delegates, returns. One line per method is normal. `Item` stands for any resource in the examples
+below: real names, fields, rules and messages come from the source project.
 
 ```java
 @RestController
-@RequestMapping("/categories")
-public class CategoryController {
-  private final CategoryService categories;
+@RequestMapping("/items")
+public class ItemController {
+  private final ItemService items;
 
-  public CategoryController(CategoryService categories) {
-    this.categories = categories;
+  public ItemController(ItemService items) {
+    this.items = items;
   }
 
   @GetMapping
-  public List<CategoryResponse> list() {
-    return categories.list();
+  public List<ItemResponse> list() {
+    return items.list();
   }
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public CategoryResponse create(@Valid @RequestBody CreateCategoryRequest request) {
-    return categories.create(request);
+  public ItemResponse create(@Valid @RequestBody CreateItemRequest request) {
+    return items.create(request);
   }
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable long id) {
-    categories.delete(id);
+    items.delete(id);
   }
 }
 ```
 
-Not this (from a real run that passed every test):
+Not this, although it can pass every test:
 
 ```java
 @PostMapping({"", "/"})
@@ -75,7 +76,7 @@ public ResponseEntity<?> create(HttpServletRequest request) {      // untyped in
 Records with the original's types, rules **and messages**:
 
 ```java
-public record CreateCategoryRequest(
+public record CreateItemRequest(
     @NotBlank(message = "name must be a non-empty string") String name) {}
 ```
 
@@ -88,17 +89,17 @@ the service. Every request DTO is used with `@Valid`; a DTO nothing uses is dele
 ```java
 @Service
 @Transactional(readOnly = true)
-public class CategoryService {
+public class ItemService {
   @Transactional
-  public CategoryResponse create(CreateCategoryRequest request) {
-    return toResponse(categories.save(new Category(request.name())));
+  public ItemResponse create(CreateItemRequest request) {
+    return toResponse(items.save(new Item(request.name())));
   }
 }
 ```
 
 - Typed parameters: a request DTO or plain values, never raw JSON and never `Object`.
 - Each business rule of the source is a method or a clearly visible statement with a name from the business
-  (`checkTransition`, `releaseStock`), so that the logic ledger can point to it. Keep the source's order of checks: it
+  (`checkTransition`, `checkLimit`), so that the logic ledger can point to it. Keep the source's order of checks: it
   decides which error a client sees.
 - What one source transaction does is one `@Transactional` method. `select ... for update` becomes
   `@Lock(LockModeType.PESSIMISTIC_WRITE)` on a repository method, or the same SQL, in the same order.
@@ -131,7 +132,7 @@ public class GlobalExceptionHandler {
 
   /** Database constraint to the original's message. */
   private static final Map<String, String> CONSTRAINT_MESSAGES =
-      Map.of("categories_name_key", "Category already exists");
+      Map.of("items_name_key", "Item already exists");
 
   @ExceptionHandler
   @ResponseStatus(HttpStatus.NOT_FOUND)

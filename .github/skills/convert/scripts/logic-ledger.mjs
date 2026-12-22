@@ -17,14 +17,18 @@ import { extractAppian } from './_logic-appian.mjs'
 import { extractDotnet } from './_logic-dotnet.mjs'
 import { extractNode } from './_logic-node.mjs'
 import { canonicalPath, classes, closing, lex, lineAt } from './_logic-text.mjs'
+import { isBusinessFolder } from './_source-folders.mjs'
 
 const SOURCES = {
   'node-spring': { read: extractNode, files: /(?<!\.d)\.(?:[cm]?[jt]s|sql)$/, ignore: /\.config\.[cm]?[jt]s$|(?:^|\/)\.[^/]+$/ },
   'dotnet-spring': { read: extractDotnet, files: /\.(?:cs|sql)$/, ignore: /(?:^|\/)(?:bin|obj)\/|\.(?:g|designer|generated)\.cs$|AssemblyInfo\.cs$/i },
-  'appian-spring': { read: extractAppian, files: /\.(?:xml|xsd)$/, ignore: /^$/ },
+  'appian-spring': { read: extractAppian, files: /\.(?:xml|xsd|sql)$/, ignore: /^$/ },
 }
-const NEVER = new Set(['node_modules', 'dist', 'coverage'])
-const TESTS = /(?:^|\/)(?:tests?|__tests__|__mocks__|e2e|[\w.]+\.Tests?)\/|\.(?:test|spec)\.[cm]?[jt]s$|Tests?\.cs$/
+const NEVER = new Set(['node_modules', 'dist'])
+const TESTS = /(?:^|\/)(?:tests?|__tests__|__mocks__|e2e|[\w.]+\.Tests?)\/|\.(?:test|spec)\.[cm]?[jt]s$/
+// A class can be called BloodTest: only a test framework makes it a test.
+const CS_TEST = /\[(?:[^\]"]*,)?\s*(?:Fact|Theory|Test|TestCase|TestMethod|TestClass|TestFixture|SetUp|SetUpFixture)\b|\busing\s+(?:static\s+)?(?:Xunit|NUnit|TUnit|Microsoft\.VisualStudio\.TestTools)\b/
+const isTest = ({ file, text }) => TESTS.test(file) || (/Tests?\.cs$/.test(file) && CS_TEST.test(text))
 export const LEDGER_STAGES = ['discovery', 'oracle', 'plan', 'convert', 'final-verify']
 const FIELDS = new Set(['unit', 'excluded', 'target', 'proof', 'not_recorded', 'note'])
 const EXCLUSIONS = ['framework', 'startup', 'tooling', 'unused']
@@ -37,10 +41,12 @@ const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
 const words = (name) => name.split(/[./]/).pop()
 
 function walk(root, skip = [], dir = '', found = []) {
-  for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+  const entries = fs.readdirSync(path.join(root, dir), { withFileTypes: true })
+  const reports = !isBusinessFolder(root, dir, entries.map((entry) => entry.name))
+  for (const entry of entries) {
     const rel = dir ? `${dir}/${entry.name}` : entry.name
     if (entry.isDirectory()) {
-      if (!NEVER.has(entry.name) && !entry.name.startsWith('.') && !skip.includes(rel)) walk(root, skip, rel, found)
+      if (!NEVER.has(entry.name) && !(reports && entry.name === 'coverage') && !entry.name.startsWith('.') && !skip.includes(rel)) walk(root, skip, rel, found)
     } else if (entry.isFile()) found.push(rel)
   }
   return found.sort()
@@ -54,8 +60,9 @@ export function extract(root, { kind, scope = [], own = false, ignore = [], hand
   const language = SOURCES[kind]
   if (!language) throw new Error(`the logic ledger supports ${Object.keys(SOURCES).join(', ')}, not ${kind}`)
   const all = walk(root, ignore).filter((file) => language.files.test(file) && !language.ignore.test(file))
-  const ignored = all.filter((file) => TESTS.test(file)).map((file) => ({ file, why: 'test' }))
-  const files = all.filter((file) => !TESTS.test(file)).map((file) => ({ file, text: fs.readFileSync(path.join(root, file), 'utf8') }))
+  const everyFile = all.map((file) => ({ file, text: fs.readFileSync(path.join(root, file), 'utf8') }))
+  const ignored = everyFile.filter(isTest).map(({ file }) => ({ file, why: 'test' }))
+  const files = everyFile.filter((one) => !isTest(one))
   const texts = new Map(files.map((f) => [f.file, f.text]))
   const read = language.read(files, { exists: (file) => texts.has(file) })
   ignored.push(...(read.ignored ?? []))

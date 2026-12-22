@@ -68,6 +68,23 @@ test('ignored generated directories do not affect the fingerprint', () => {
   assert.equal(checkFingerprint(slice, source).clean, true)
 })
 
+test('business folders with the name of a build folder are part of the fingerprint', () => {
+  const { source, slice } = workspace()
+  const add = (rel) => {
+    fs.mkdirSync(path.dirname(path.join(source, rel)), { recursive: true })
+    fs.writeFileSync(path.join(source, rel), 'x\n')
+  }
+  for (const rel of ['src/coverage/rules.ts', 'src/target/goal.ts', 'src/web/package.json']) add(rel)
+  // Real build output: next to a project file, or outside src.
+  for (const rel of ['src/web/coverage/report.js', 'src/web/build/app.js', 'coverage/report.js', 'target/app.jar', 'src/dist/app.js']) add(rel)
+  assert.deepEqual(collectFiles(source).map((f) => f.path), ['package.json', 'src/app.ts', 'src/coverage/rules.ts', 'src/target/goal.ts', 'src/web/package.json'])
+
+  writeFingerprint(slice, source)
+  fs.writeFileSync(path.join(source, 'src/coverage/rules.ts'), 'changed\n')
+  assert.deepEqual(checkFingerprint(slice, source).changed, ['src/coverage/rules.ts'])
+  assert.deepEqual(collectFiles(path.join(source, 'src')).filter((f) => f.path.startsWith('coverage/')).length, 1)
+})
+
 test('main returns 0 for clean checks, 2 for drift and 1 for bad usage', () => {
   const { source, slice } = workspace()
   const log = console.log

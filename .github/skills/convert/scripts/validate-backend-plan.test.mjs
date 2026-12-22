@@ -4,23 +4,26 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 
+import { DOMAINS, forEachDomain, javaFolder } from './_testing-domains.mjs'
 import { main, validateBackendPlan } from './validate-backend-plan.mjs'
 
-const unit = (id, kind, target, extra = {}) => ({
+const [ANY] = DOMAINS
+
+const unit = (d, id, kind, target, extra = {}) => ({
   id,
   kind,
   source_files: [`src/${id}.cs`],
-  target_files: [`converted-spring/src/main/java/com/example/store/${target}`],
+  target_files: [`converted-spring/${javaFolder(d)}/${target}`],
   mapping_rules: ['general', kind],
   depends_on: [],
   ...extra,
 })
 
-test('rejects a store-style collapsed api and services unit targeting Application.java', () => {
+forEachDomain('rejects a collapsed api and services unit targeting Application.java', (d) => {
   const plan = {
     kind: 'dotnet-spring',
     units: [
-      unit('api-and-services', 'controller service repository', 'StoreApplication.java', {
+      unit(d, 'api-and-services', 'controller service repository', `${d.app}.java`, {
         source_files: ['Program.cs'],
         mapping_rules: ['general'],
       }),
@@ -32,35 +35,44 @@ test('rejects a store-style collapsed api and services unit targeting Applicatio
   assert.match(problems, /must not target Application\.java/)
 })
 
-test('accepts a layered backend plan', () => {
+forEachDomain('accepts a layered backend plan', (d) => {
+  const id = d.plural
   const plan = {
     kind: 'dotnet-spring',
     units: [
-      unit('order-entity', 'entity', 'entity/OrderEntity.java'),
-      unit('order-repository', 'repository', 'repository/OrderRepository.java', { depends_on: ['order-entity'] }),
-      unit('order-request', 'dto', 'dto/OrderRequest.java'),
-      unit('order-service', 'service', 'service/OrderService.java', { depends_on: ['order-repository'] }),
-      unit('orders-controller', 'controller', 'web/OrdersController.java', {
-        depends_on: ['order-service', 'order-request'],
+      unit(d, `${id}-entity`, 'entity', `entity/${d.type}.java`),
+      unit(d, `${id}-repository`, 'repository', `repository/${d.type}Repository.java`, { depends_on: [`${id}-entity`] }),
+      unit(d, `${id}-request`, 'dto', `dto/${d.type}Request.java`),
+      unit(d, `${id}-service`, 'service', `service/${d.type}Service.java`, { depends_on: [`${id}-repository`] }),
+      unit(d, `${id}-controller`, 'controller', `web/${d.type}Controller.java`, {
+        depends_on: [`${id}-service`, `${id}-request`],
       }),
-      unit('mobile-facade', 'facade', 'web/MobileFacadeController.java', { mapping_rules: ['general', 'facade'] }),
-      unit('appian-client', 'client', 'client/AppianClient.java', {
-        target_files: ['src/main/java/com/example/store/client/AppianClient.java'],
+      unit(d, 'mobile-facade', 'facade', 'web/MobileFacadeController.java', { mapping_rules: ['general', 'facade'] }),
+      unit(d, 'appian-client', 'client', 'client/AppianClient.java', {
+        target_files: [`${javaFolder(d)}/client/AppianClient.java`],
       }),
     ],
   }
   assert.deepEqual(validateBackendPlan(plan), [])
 })
 
-test('rejects missing evidence, bad kinds and misplaced target packages', () => {
+test('a business type may end in Application, the bootstrap class may not be a target', () => {
+  const d = DOMAINS.find((one) => one.type.endsWith('Application'))
+  const problems = (...args) => validateBackendPlan({ kind: 'node-spring', units: [unit(d, ...args)] }).join('\n')
+  assert.equal(problems('repository-model', 'entity', `entity/${d.type}.java`), '')
+  assert.match(problems('model', 'entity', `${d.app}.java`), /must not target Application\.java/)
+  assert.match(problems('service-model', 'service', `${d.app}.java`), /collapsed all-in-one/)
+})
+
+forEachDomain('rejects missing evidence, bad kinds and misplaced target packages', (d) => {
   const plan = {
     kind: 'dotnet-spring',
     units: [
-      unit('orders-controller', 'controller', 'service/OrdersController.java', {
+      unit(d, `${d.plural}-controller`, 'controller', `service/${d.type}Controller.java`, {
         source_files: [],
         mapping_rules: [],
       }),
-      unit('scaffold', 'spring-scaffold', 'Application.java'),
+      unit(d, 'scaffold', 'spring-scaffold', 'Application.java'),
     ],
   }
   const problems = validateBackendPlan(plan).join('\n')
@@ -73,14 +85,14 @@ test('rejects missing evidence, bad kinds and misplaced target packages', () => 
 test('main returns 3 for validation failures and 0 for valid plans', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'backend-plan-'))
   const file = path.join(dir, 'plan.json')
-  fs.writeFileSync(file, JSON.stringify({ kind: 'dotnet-spring', units: [unit('order-service', 'service', 'service/OrderService.java')] }))
+  fs.writeFileSync(file, JSON.stringify({ kind: 'dotnet-spring', units: [unit(ANY, 'good', 'service', `service/${ANY.type}Service.java`)] }))
   const log = console.log
   const error = console.error
   console.log = () => {}
   console.error = () => {}
   try {
     assert.equal(main([file]), 0)
-    fs.writeFileSync(file, JSON.stringify({ kind: 'dotnet-spring', units: [unit('bad', 'service', 'StoreApplication.java')] }))
+    fs.writeFileSync(file, JSON.stringify({ kind: 'dotnet-spring', units: [unit(ANY, 'bad', 'service', `${ANY.app}.java`)] }))
     assert.equal(main([file]), 3)
     assert.equal(main([]), 1)
     assert.equal(main([path.join(dir, 'missing.json')]), 1)
@@ -93,11 +105,11 @@ test('main returns 3 for validation failures and 0 for valid plans', () => {
 test('rejects a skipped entry that hides many files or has no reason', () => {
   const plan = {
     kind: 'node-spring',
-    units: [unit('order-entity', 'entity', 'entity/OrderEntity.java')],
+    units: [unit(ANY, 'entity', 'entity', `entity/${ANY.type}.java`)],
     skipped: [
-      { path: 'src/routes/*.js', reason: 'Other route modules are explicitly outside the categories slice' },
+      { path: 'src/routes/*.js', reason: 'Other route modules are explicitly outside this slice' },
       { path: 'src/services/', reason: 'later' },
-      { path: 'test/store.test.js' },
+      { path: 'test/app.test.js' },
       { path: 'src/server.js', reason: 'entry point' },
     ],
   }
@@ -105,5 +117,5 @@ test('rejects a skipped entry that hides many files or has no reason', () => {
   assert.equal(problems.length, 3)
   assert.match(problems[0], /skipped src\/routes\/\*\.js: name one file per entry/)
   assert.match(problems[1], /skipped src\/services\/: name one file per entry/)
-  assert.match(problems[2], /skipped test\/store\.test\.js: a reason is required/)
+  assert.match(problems[2], /skipped test\/app\.test\.js: a reason is required/)
 })

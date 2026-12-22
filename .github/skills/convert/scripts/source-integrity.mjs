@@ -11,6 +11,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { isBusinessFolder } from './_source-folders.mjs'
+
 export const DEFAULT_IGNORES = new Set([
   '.angular',
   '.conversion',
@@ -27,6 +29,9 @@ export const DEFAULT_IGNORES = new Set([
   'out',
   'target',
 ])
+
+// These are also ordinary words, so below `src` they can be business folders.
+const AMBIGUOUS = new Set(['build', 'coverage', 'out', 'target'])
 
 const DEFAULT_ARTIFACT = 'source-fingerprint.json'
 
@@ -60,8 +65,9 @@ export function collectFiles(sourcePath, { ignores = DEFAULT_IGNORES } = {}) {
   const files = []
   function walk(dir) {
     const entries = fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))
+    const business = isBusinessFolder(root, path.relative(root, dir), entries.map((entry) => entry.name))
     for (const entry of entries) {
-      if (entry.isDirectory() && ignores.has(entry.name)) continue
+      if (entry.isDirectory() && ignores.has(entry.name) && !(business && AMBIGUOUS.has(entry.name))) continue
       const absolute = path.join(dir, entry.name)
       if (entry.isDirectory()) {
         walk(absolute)
