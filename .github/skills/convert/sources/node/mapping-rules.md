@@ -1,10 +1,10 @@
-# Mapping rules: Node (Express, Fastify, NestJS, routing-controllers) to Spring Boot 3
+# Mapping rules: Node (Express, Fastify, NestJS, routing-controllers) to Spring Boot 4
 
 Unit kinds: `entity`, `dto`, `repository`, `service`, `middleware`, `controller`, `global`, `module`. `when` uses
 `kinds`, `features` (`sql`, `validation`, `env`).
 
-**Target.** Java 21 and Spring Boot 3.2 or newer (Spring Framework 6.1+, Jakarta EE 10, Hibernate 6, Jackson 2 in
-`com.fasterxml.jackson`), Gradle wrapper, base package from the profile. Spring MVC (`spring-boot-starter-web`),
+**Target.** Java 21 and Spring Boot 4 (Spring Framework 7, Jakarta EE 11, Hibernate 7, Jackson 3 in
+`tools.jackson`), Gradle wrapper, base package from the profile. Spring MVC (`spring-boot-starter-webmvc`),
 Spring Data JPA on the **existing** Postgres schema (`ddl-auto=validate`: never change the schema), Bean Validation.
 Records for DTOs, constructor injection, no Lombok, no field injection. One public top-level type per file. Package
 layout: `targets/spring/layout.md`. Form of the code: `targets/spring/code-style.md`, which wins over the wording below.
@@ -82,11 +82,11 @@ layout: `targets/spring/layout.md`. Form of the code: `targets/spring/code-style
   patterns; CORS like the original (`cors()` means allow all origins). A connection pool or
   database module becomes `spring.datasource.*` in `application.yml`, never a `DataSource` bean. A schema that the
   application applies at start becomes a Flyway baseline.
-- **json** (always). Jackson 2. Dates as ISO strings: `date` columns as `yyyy-MM-dd`, timestamps as ISO-8601 instants in
+- **json** (always). Jackson 3. Dates as ISO strings: `date` columns as `yyyy-MM-dd`, timestamps as ISO-8601 instants in
   UTC with milliseconds like Node's `Date.toJSON()` (`2026-01-02T03:04:05.123Z`): format explicitly with
   `DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC)`, never `toString()`. A
-  `java.sql.Timestamp` read with `JdbcClient` is formatted from `toInstant()`. Boot registers `java.time` support;
-  do not add a second `JavaTimeModule`. Include null fields that the original includes.
+  `java.sql.Timestamp` read with `JdbcClient` is formatted from `toInstant()`. `java.time` support is built in;
+  do not add a `JavaTimeModule`. Include null fields that the original includes.
 - **env** (`features: env`). `process.env.X || 'default'` becomes `@Value("${X:default}")` (or `application.yml` with the
   same default).
 - **sql-errors** (`features: sql`). Postgres error codes the original checks (for example `err.code === '23505'`) become a

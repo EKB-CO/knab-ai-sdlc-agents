@@ -145,8 +145,11 @@ oracle stage.
 - *Conflict reported:* a differing copy exists that the script did not install; move it away and rerun.
 - *"stage X is failed/blocked":* `conv-state.mjs validate` found a failed or unsafe state; fix the recorded reason or
   reset with `conv-state.mjs reset <dir> --to <stage>`.
-- *Gradle wrapper missing:* `gradle wrapper` inside the container (Gradle is installed there for this), or copy one from
-  an existing Knab project.
+- *Scaffold cannot reach `start.spring.io`:* ask for access, or download `starter.zip` where it is reachable and pass it to
+  `scaffold-spring.mjs` with `--zip`. The project contains its own Gradle wrapper.
+- *"has no target.backend.spring_boot_version":* the profile is from the Spring Boot 3 version of the kit. For a new
+  conversion replace `spring_boot_major: 3` with `spring_boot_version: "4.2.0"`. A conversion that already has a Boot 3
+  target is not migrated: finish it with the previous version of the kit.
 - *Oracle cannot run the original:* the oracle stage stops with the reason; supply the missing registry token, database
   seed or HAR file and run the stage again.
 
@@ -163,5 +166,7 @@ oracle stage.
 | Source protection hook | script tested; **unverified in a client**: the GitHub reference does not document the argument names of edit tools, so the script accepts any path-like argument. Try one denied edit before you rely on it |
 | Token variable names for the container (`COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN`) | **unverified**: check the CLI documentation |
 | `npm install -g @github/copilot` in the Dockerfile | **unverified**: check the package name for your CLI version |
-| Container image build, compose file, Gradle scaffold with real plugin versions | **not run** |
+| Spring scaffold with real versions | run on 2026-12-23: Spring Boot 4.2.0, JDK 21.0.7, `./gradlew clean check` with PostgreSQL in Docker |
+| Spring scaffold in GitHub Actions | **not run** |
+| Container image build, compose file | **not run** |
 | End-to-end conversion of any kind | **not run**: see [PILOT.md](PILOT.md) |

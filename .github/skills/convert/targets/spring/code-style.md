@@ -65,7 +65,7 @@ public ResponseEntity<?> create(HttpServletRequest request) {      // untyped in
 }
 ```
 
-- No servlet types, streams, `ObjectMapper`, `JsonNode`, `java.util.zip`, `Charset`, `try`/`catch` or business logic.
+- No servlet types, streams, `ObjectMapper`, `JsonMapper`, `JsonNode`, `java.util.zip`, `Charset`, `try`/`catch` or business logic.
 - `@PathVariable long id`, `@RequestParam(defaultValue = "20") @Min(1) int pageSize`: typed, with constraints. A value
   that does not convert is handled once in the exception handler, with the original's status and message.
 - `ResponseEntity<ConcreteType>` only when the status or a header depends on the result.
@@ -116,7 +116,8 @@ public class ItemService {
 - Several related settings are one `@ConfigurationProperties` record; a single one may be `@Value`.
 - **Schema.** An application whose source creates its own tables (a schema file applied at start, migrations) gets that
   schema as a Flyway baseline `src/main/resources/db/migration/V1__baseline.sql` with
-  `spring.flyway.baseline-on-migrate: true`, so that the service also starts on an empty database. A schema owned by
+  `spring.flyway.baseline-on-migrate: true` and the dependencies `spring-boot-starter-flyway` and
+  `org.flywaydb:flyway-database-postgresql`, so that the service also starts on an empty database. A schema owned by
   someone else is only validated. `ddl-auto` is always `validate`.
 
 ## Errors
@@ -202,7 +203,7 @@ public class GlobalExceptionHandler {
 
 ## Checked automatically
 
-`scripts/validate-spring-structure.mjs` (required to close `convert` and `final-verify`) and `ArchitectureTest` reject:
+`scripts/validate-spring-structure.mjs` (required to close `convert` and `final-verify`) and `ArchitectureRules` reject:
 servlet types outside filters and interceptors; hand-parsed JSON, streams, compression and charsets in controllers;
 `ResponseEntity<?>`; untyped bodies, DTO fields and service parameters; constraints without `@Valid`; unused DTOs; double
 mappings for a trailing slash; a second exception handler class; an unlogged catch-all; a hand-built `DataSource`. Repair

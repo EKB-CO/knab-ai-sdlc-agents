@@ -10,8 +10,8 @@ target:
     language: java
     java_version: "21"
     framework: spring-boot
-    # Major 3.x. Pin the latest stable 3.x patch at scaffold time and record it in run.json.
-    spring_boot_major: 3
+    # Exact version. scaffold-spring.mjs asks Spring Initializr for it; Initializr accepts 4.0.0 and newer.
+    spring_boot_version: "4.2.0"
     build: gradle                # committed Gradle Wrapper only. Never Maven.
     persistence: spring-data-jpa # JdbcClient for SQL that does not fit JPA
     database: postgresql

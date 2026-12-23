@@ -15,9 +15,11 @@ is no runtime, no database and no orchestrator. Read [README.md](README.md) firs
 - Follow GitHub Copilot formats only: nothing may depend on another assistant.
 - The skill folder is self-contained: scripts, templates and assets it needs are inside it, and links are relative.
   A user-level install copies only `.github/agents` and `.github/skills`.
-- Stack: Java 21, Spring Boot 3, Gradle wrapper (never Maven), PostgreSQL, Angular with signals. Do not leak
-  Spring Boot 4, Jackson 3 or Maven specifics from the AI Factory into this kit.
-- Helper scripts are dependency-free Node (ES modules, `node:test`). No network access, no secrets.
+- Stack: Java 21, Spring Boot 4, Jackson 3, Gradle wrapper (never Maven), PostgreSQL, Angular with signals. Do not leak
+  Spring Boot 3, Jackson 2 or Maven specifics into this kit. The exact Spring Boot version is only in
+  `templates/conversion.profile.yaml`; the quality tools are a tested set in `targets/spring/versions.json`.
+- Helper scripts are dependency-free Node (ES modules, `node:test`). No secrets, and no network access except
+  `scaffold-spring.mjs`, which calls Spring Initializr.
 - Never put credentials, tokens or customer data in any file.
 - Mark Copilot behaviour you could not check in a real client as unverified in `docs/TEAM_GUIDE.md`.
 

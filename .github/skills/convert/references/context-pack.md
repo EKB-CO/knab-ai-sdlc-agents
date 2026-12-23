@@ -2,7 +2,7 @@
 
 Assemble this before writing a line. It is what the factory gave its converter; give yourself the same.
 
-- **Target stack text**: from the profile (Java 21, Spring Boot 3, Gradle; Angular major, Tailwind, parity).
+- **Target stack text**: from the profile (Java 21, Spring Boot 4, Gradle; Angular major, Tailwind, parity).
 - **Unit**: id, kind, source files (read them), target path(s).
 - **Rules**: the text of every `mapping_rules` id of the unit, from `sources/<source>/mapping-rules.md`, plus the target's conventions
   (`targets/angular/overview.md`, `targets/spring/overview.md` and always `targets/spring/code-style.md`).

@@ -1,4 +1,4 @@
-# Mapping rules: ASP.NET Core to Spring Boot 3
+# Mapping rules: ASP.NET Core to Spring Boot 4
 
 Unit kinds: `controller`, `dto`, `service`, `repository`, `client`, `facade`, `middleware`, `security`.
 Do not combine kinds in one plan unit. A Minimal API or controller source file that also performs validation,
@@ -8,11 +8,11 @@ queries and business rules in `Program.cs` or one controller class.
 No conversion unit may target `Application.java`; the scaffold owns the bootstrap class.
 `when` uses `kinds` and `features` (`mongodb`, `sql`).
 
-**Target.** Java 21 and Spring Boot 3.2 or newer, Spring MVC (`spring-boot-starter-web`), Bean Validation, Spring Data
+**Target.** Java 21 and Spring Boot 4, Spring MVC (`spring-boot-starter-webmvc`), Bean Validation, Spring Data
 (JPA for PostgreSQL, optionally MongoDB during cut-over), `RestClient` for outbound calls. Base package from the profile.
 Keep the paths, payload fields and status codes of the mobile-facing facade routes exactly. Form of the code:
 `targets/spring/code-style.md`, which wins over the wording below. The shared Java rules (constructor injection, records,
-`@NullMarked`, `java.time`, one type per file, Jackson 2) are those of `sources/node/mapping-rules.md`
+`@NullMarked`, `java.time`, one type per file, Jackson 3) are those of `sources/node/mapping-rules.md`
 **general**, **json** and **entity** and of `targets/spring/overview.md`.
 
 ## Rules

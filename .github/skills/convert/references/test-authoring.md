@@ -22,7 +22,8 @@
   `./gradlew integrationTest`. Name test methods after the criterion: `AC2_returns404ForUnknownId`.
 - Write from: the class source (the least-covered classes first), recorded examples of its routes (up to 20), the
   criteria, and the expected side effects of writes (rows created, updated, deleted).
-- Jackson 2 (`com.fasterxml.jackson`); times with `java.time`; no `Thread.sleep`.
+- Jackson 3 (`tools.jackson`). Test annotations moved in Spring Boot 4: `AutoConfigureMockMvc` and `WebMvcTest` are in
+  `org.springframework.boot.webmvc.test.autoconfigure`; use `@MockitoBean`, `@MockBean` is gone. Times with `java.time`; no `Thread.sleep`.
 
 ## Rounds
 

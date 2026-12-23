@@ -1,20 +1,20 @@
-# Capability catalog: Node side to Spring Boot 3
+# Capability catalog: Node side to Spring Boot 4
 
 Same columns and meaning as `sources/react/capabilities.md`. `package` is a Maven coordinate
 `group:artifact` **without a version**: managed by the Spring Boot BOM when it is a Boot starter, otherwise pin the
-newest version compatible with Spring Boot 3.x and Java 21 at decision time and record it. In Gradle it becomes
+newest version compatible with the profile's Spring Boot 4 version and Java 21 at decision time and record it. In Gradle it becomes
 `implementation("group:artifact:version")`. Registry facts are looked up live.
 
 | Capability | Option | kind | package | fit | compat | foot | review |
 |---|---|---|---|---|---|---|---|
 | be.validation | Bean Validation (`spring-boot-starter-validation`) | builtin | | 0.95 | | | |
 | be.validation | Hand-written validation in the controllers | custom | | 0.4 | | | |
-| be.http-client | Spring RestClient | builtin | | 0.95 | | | |
+| be.http-client | Spring RestClient (`spring-boot-starter-restclient`) | builtin | | 0.95 | | | |
 | be.http-client | OpenFeign | package | `org.springframework.cloud:spring-cloud-starter-openfeign` | 0.6 | 0.7 | 0.5 | |
 | be.security-headers | Spring Security headers | package | `org.springframework.boot:spring-boot-starter-security` | 0.9 | 1.0 | 0.6 | |
 | be.security-headers | Servlet filter setting the same headers | custom | | 0.7 | | 0.95 | |
 | be.cors | `WebMvcConfigurer` CORS mapping | builtin | | 0.95 | | | |
-| be.auth-jwt | Spring Security OAuth2 resource server (JWT) | package | `org.springframework.boot:spring-boot-starter-oauth2-resource-server` | 0.9 | 1.0 | 0.5 | |
+| be.auth-jwt | Spring Security OAuth2 resource server (JWT) | package | `org.springframework.boot:spring-boot-starter-security-oauth2-resource-server` | 0.9 | 1.0 | 0.5 | |
 | be.auth-jwt | jjwt | package | `io.jsonwebtoken:jjwt-api` | 0.6 | 0.9 | 0.85 | |
 | be.password-hashing | spring-security-crypto (BCrypt) | package | `org.springframework.security:spring-security-crypto` | 0.95 | 1.0 | 0.9 | |
 | be.logging | SLF4J + Logback (Boot default) | builtin | | 1.0 | | | |
@@ -25,7 +25,7 @@ newest version compatible with Spring Boot 3.x and Java 21 at decision time and 
 | be.cache | Spring Data Redis | package | `org.springframework.boot:spring-boot-starter-data-redis` | 0.9 | 1.0 | 0.6 | |
 | be.rate-limit | `HandlerInterceptor` with a token bucket | custom | | 0.7 | | 0.95 | |
 | be.rate-limit | Bucket4j | package | `com.bucket4j:bucket4j_jdk17-core` | 0.75 | 0.9 | 0.85 | |
-| be.openapi | springdoc-openapi (2.x line for Boot 3) | package | `org.springdoc:springdoc-openapi-starter-webmvc-ui` | 0.9 | 0.95 | 0.6 | |
+| be.openapi | springdoc-openapi (3.x line for Boot 4) | package | `org.springdoc:springdoc-openapi-starter-webmvc-ui` | 0.9 | 0.95 | 0.6 | |
 | be.openapi | No API docs endpoint | custom | | 0.5 | | 1.0 | |
 | be.file-upload | Spring MVC multipart (`MultipartFile`) | builtin | | 1.0 | | | |
 | be.persistence | Spring Data JPA + `JdbcClient` for raw SQL | builtin | | 0.95 | | | |

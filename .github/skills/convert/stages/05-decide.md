@@ -14,7 +14,7 @@ computed by the rubric, not by taste; a model's job here is gathering facts and 
    `handoff.json`) are `delegated`: record them, do not decide them.
 2. **Apply team replacements first.** `conversion.profile.yaml` or the user's instructions may pin a source
    package to a target (`builtin`, `own_code` or `package`, with version and registry). Validate before pinning:
-   the package exists in its registry, the version fits the target (Angular major peer range, Spring Boot 3 and
+   the package exists in its registry, the version fits the target (Angular major peer range, the profile's Spring Boot and
    Java 21), the licence and advisories pass the policy, and no recorded precedent contradicts it. Any failure
    is recorded as a risk with the reasons, and the next valid option becomes the default. A private registry token is read from the
    environment (`NPM_TOKEN_<HOST>`, `MAVEN_TOKEN_<HOST>`), never from a file.

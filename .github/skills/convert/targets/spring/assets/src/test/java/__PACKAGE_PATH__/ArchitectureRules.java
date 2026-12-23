@@ -11,33 +11,42 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.CompositeArchRule;
 import org.springframework.beans.factory.annotation.Autowired;
 
-@AnalyzeClasses(packages = "__PACKAGE__", importOptions = ImportOption.DoNotIncludeTests.class)
-class ArchitectureTest {
+/**
+ * Not named *Test: PMD would look for JUnit test methods, and ArchUnit runs these fields itself.
+ */
+@AnalyzeClasses(
+    packagesOf = Application.class,
+    importOptions = ImportOption.DoNotIncludeTests.class)
+class ArchitectureRules {
+  private static final String WEB = "..web..";
+  private static final String SERVICE = "..service..";
+  private static final String REPOSITORY = "..repository..";
+
   @ArchTest
   static final ArchRule LAYERS =
       CompositeArchRule.of(
               noClasses()
                   .that()
-                  .resideInAPackage("..web..")
+                  .resideInAPackage(WEB)
                   .should()
                   .dependOnClassesThat()
-                  .resideInAPackage("..repository..")
+                  .resideInAPackage(REPOSITORY)
                   .allowEmptyShould(true))
           .and(
               noClasses()
                   .that()
-                  .resideInAPackage("..service..")
+                  .resideInAPackage(SERVICE)
                   .should()
                   .dependOnClassesThat()
-                  .resideInAPackage("..web..")
+                  .resideInAPackage(WEB)
                   .allowEmptyShould(true))
           .and(
               noClasses()
                   .that()
-                  .resideInAPackage("..repository..")
+                  .resideInAPackage(REPOSITORY)
                   .should()
                   .dependOnClassesThat()
-                  .resideInAnyPackage("..web..", "..service..")
+                  .resideInAnyPackage(WEB, SERVICE)
                   .allowEmptyShould(true));
 
   @ArchTest
@@ -47,35 +56,35 @@ class ArchitectureTest {
                   .that()
                   .areAnnotatedWith("org.springframework.web.bind.annotation.RestController")
                   .should()
-                  .resideInAPackage("..web..")
+                  .resideInAPackage(WEB)
                   .allowEmptyShould(true))
           .and(
               classes()
                   .that()
                   .areAnnotatedWith("org.springframework.stereotype.Controller")
                   .should()
-                  .resideInAPackage("..web..")
+                  .resideInAPackage(WEB)
                   .allowEmptyShould(true))
           .and(
               classes()
                   .that()
                   .areAnnotatedWith("org.springframework.web.bind.annotation.RestControllerAdvice")
                   .should()
-                  .resideInAPackage("..web..")
+                  .resideInAPackage(WEB)
                   .allowEmptyShould(true))
           .and(
               classes()
                   .that()
                   .areAnnotatedWith("org.springframework.stereotype.Service")
                   .should()
-                  .resideInAPackage("..service..")
+                  .resideInAPackage(SERVICE)
                   .allowEmptyShould(true))
           .and(
               classes()
                   .that()
                   .areAnnotatedWith("org.springframework.stereotype.Repository")
                   .should()
-                  .resideInAPackage("..repository..")
+                  .resideInAPackage(REPOSITORY)
                   .allowEmptyShould(true))
           .and(
               classes()
@@ -85,7 +94,9 @@ class ArchitectureTest {
                   .resideInAPackage("..entity..")
                   .allowEmptyShould(true));
 
-  /** Spring binds, validates and writes the HTTP messages; see code-style.md of the conversion kit. */
+  /**
+   * Spring binds, validates and writes the HTTP messages; see code-style.md of the conversion kit.
+   */
   @ArchTest
   static final ArchRule CONTROLLERS_LEAVE_HTTP_TO_SPRING =
       noClasses()
@@ -99,6 +110,8 @@ class ArchitectureTest {
               "jakarta.servlet..",
               "com.fasterxml.jackson.core..",
               "com.fasterxml.jackson.databind..",
+              "tools.jackson.core..",
+              "tools.jackson.databind..",
               "java.util.zip..",
               "java.nio.charset..")
           .allowEmptyShould(true);
@@ -107,7 +120,7 @@ class ArchitectureTest {
   static final ArchRule SERVICES_DO_NOT_KNOW_HTTP =
       noClasses()
           .that()
-          .resideInAnyPackage("..service..", "..repository..", "..entity..", "..dto..")
+          .resideInAnyPackage(SERVICE, REPOSITORY, "..entity..", "..dto..")
           .should()
           .dependOnClassesThat()
           .resideInAPackage("jakarta.servlet..")
@@ -121,5 +134,6 @@ class ArchitectureTest {
           .orShould()
           .beAnnotatedWith("jakarta.inject.Inject")
           .orShould()
-          .beAnnotatedWith("jakarta.annotation.Resource");
+          .beAnnotatedWith("jakarta.annotation.Resource")
+          .allowEmptyShould(true);
 }

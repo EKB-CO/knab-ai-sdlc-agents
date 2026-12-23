@@ -2,7 +2,7 @@
 // Used and tested through validate-spring-structure.mjs.
 
 const SERVLET = /\b(?:HttpServletRequest|HttpServletResponse|ServletRequest|ServletResponse|ServletInputStream|ServletOutputStream)\b/g
-const HAND_PARSED = /\b(?:ObjectMapper|JsonNode|JsonParser|ObjectNode)\b/g
+const HAND_PARSED = /\b(?:ObjectMapper|JsonMapper|JsonNode|JsonParser|ObjectNode)\b/g
 // Spring hands the raw request to these on purpose.
 const SERVLET_OWNERS =
   /\b(?:extends|implements)\b[^{]*\b(?:\w*Filter|(?:Async)?HandlerInterceptor|HandlerMethodArgumentResolver|AuthenticationEntryPoint|AccessDeniedHandler|\w*(?:Success|Failure)Handler)\b|@(?:Rest)?ControllerAdvice\b/

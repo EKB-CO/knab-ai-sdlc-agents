@@ -320,6 +320,33 @@ that `appian-inventory` appears in `/agent` and that `/skills get appian-ba-anal
 (the skill folder must contain `tools/`, `docs/` and `agents/`). These agents are interactive
 only and are not copied by headless mode.
 
+### Which agent and files does a Spring Boot conversion use?
+
+Select `conv-lead`; it runs the 13 stages in order and hands them to the other agents. All stages use one skill,
+`convert`: each agent loads its `SKILL.md`, then the files for its stage. The example is Node.js to Spring Boot;
+paths are inside `.github/skills/convert/`.
+
+| Stage | Agent | Main files it reads | Old skill |
+|---|---|---|---|
+| intake | `conv-lead` | `stages/01-intake.md`, `references/detection.md` | `conv-intake-router` |
+| prerequisites | `conv-discovery` | `stages/02-prerequisites.md` | `conv-prerequisites` |
+| discovery | `conv-discovery` | `stages/03-discovery.md`, `sources/node/inventory.md`, `references/logic-ledger.md` | part of `conv-workflow` |
+| oracle | `conv-oracle-author` | `stages/04-oracle.md`, `sources/node/oracle.md`, `references/replay.md` | `conv-quality-oracle` |
+| decide | `conv-decision-analyst` | `stages/05-decide.md`, `sources/node/capabilities.md`, `references/scoring.md` | `conv-decisions` |
+| plan | `conv-planner` | `stages/06-plan.md`, `sources/node/mapping-rules.md`, `references/work-units.md` | `conv-planning` |
+| scaffold | `conv-lead` | `stages/07-scaffold.md`, `targets/spring/overview.md` | `conv-target-spring-gradle` |
+| convert | `conv-backend-converter` | `stages/08-convert.md`, `targets/spring/code-style.md`, `sources/node/mapping-rules.md`, `references/lessons.md` | `conv-convert-loop`, `conv-lessons` |
+| verify | `conv-lead` | `stages/09-verify.md`, `references/replay.md`, `references/contract-compare.md` | `conv-verify-triage` |
+| quality | `conv-test-author` | `stages/10-quality.md`, `references/quality-gates.md`, `references/test-authoring.md` | `conv-quality-tests` |
+| review | `conv-reviewer` | `stages/11-review.md`, `references/context-review.md`, `references/api-security-review.md` | `conv-review-report` |
+| final-verify | `conv-lead` | `stages/12-final-verify.md`, `references/replay.md` | `conv-verify-triage` |
+| report | `conv-reporter` | `stages/13-report.md`, `references/report-format.md` | `conv-review-report` |
+
+Each stage also reads `sources/node/overview.md` (formerly `conv-node-to-spring`). For .NET use `sources/dotnet/`, for
+Appian logic `sources/appian-logic/`. `conv-backend-converter` also uses `java-best-practices` when it is installed.
+Output files per stage: [conversion workflow](../conversion-kit/docs/WORKFLOW.md). If you installed the old `conv-*`
+skills, [remove them first](../conversion-kit/docs/TEAM_GUIDE.md).
+
 **Available factory-agent example:**
 
 ```text

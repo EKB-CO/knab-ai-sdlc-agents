@@ -11,7 +11,7 @@ Load the `convert` skill (its `SKILL.md` explains paths and `<skill>`), then rea
 
 - The score comes from the rubric and facts, not from preference. Show the arithmetic for the top two options.
 - Every package you list must exist in its registry (`npm view`, Maven Central) and fit the target (Angular major,
-  Spring Boot 3, Java 21). Never invent versions, downloads, dates or licences; missing data is a flag and a recorded risk.
+  the profile's Spring Boot, Java 21). Never invent versions, downloads, dates or licences; missing data is a flag and a recorded risk.
 - Respect policy: denied licences and denied packages are excluded; a replacement from the team is validated, not trusted.
 - On a close margin, any flag, `review: always`, no options or an unknown capability: take the safest default, record it
   as a risk in `gates/decisions.md` and continue without asking.

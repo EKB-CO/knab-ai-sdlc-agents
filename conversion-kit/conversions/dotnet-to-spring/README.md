@@ -1,7 +1,7 @@
 # ASP.NET Core to Spring Boot
 
 Converts a chunk of an ASP.NET Core service (controllers or Minimal APIs, workflow engine, applications API, mobile
-facade) to Spring Boot 3 on Java 21 with the Gradle wrapper. Kind `dotnet-spring`, source `sources/dotnet/`, target
+facade) to Spring Boot 4 on Java 21 with the Gradle wrapper. Kind `dotnet-spring`, source `sources/dotnet/`, target
 `targets/spring/`.
 
 ## Prerequisites

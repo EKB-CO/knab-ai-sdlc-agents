@@ -1,7 +1,7 @@
 # Appian logic to Spring Boot
 
 Converts the logic of an Appian application (expression rules, constants, data types and stores, integrations, process
-models, web APIs, groups) to Spring Boot 3 on Java 21: Flyway schema, rule beans, BPMN plus delegates, REST controllers
+models, web APIs, groups) to Spring Boot 4 on Java 21: Flyway schema, rule beans, BPMN plus delegates, REST controllers
 with the Appian paths, Azure AD security. Kind `appian-spring`, source `sources/appian-logic/`, target
 `targets/spring/`.
 

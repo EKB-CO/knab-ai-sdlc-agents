@@ -1,12 +1,12 @@
-# Mapping rules: Appian logic to Spring Boot 3
+# Mapping rules: Appian logic to Spring Boot 4
 
 Unit kinds: `entity`, `module` (constants), `client` (integrations), `service` (expression rules), `process`,
 `controller` (web APIs and the task API), `security`. `when` uses `kinds` and `features` (`sail`, `integration`,
 `security`, `validation`).
 
-**Target.** Java 21, Spring Boot 3.2 or newer, Spring MVC, Spring Data JPA on a PostgreSQL schema created by Flyway
+**Target.** Java 21, Spring Boot 4, Spring MVC, Spring Data JPA on a PostgreSQL schema created by Flyway
 (`ddl-auto=validate`: never change the schema), Bean Validation, a BPMN engine for process models (decided at the
-gate), Jackson 2, Gradle wrapper, base package from the profile. Records for DTOs, constructor injection, no Lombok,
+gate), Jackson 3, Gradle wrapper, base package from the profile. Records for DTOs, constructor injection, no Lombok,
 no field injection, one public top-level type per file. Layout: `targets/spring/layout.md`. Form of the code: `targets/spring/code-style.md`, which wins over
 the wording below; the SAIL semantics decide the results.
 
@@ -75,5 +75,5 @@ the wording below; the SAIL semantics decide the results.
   header and a service account accept either that header (checked by a `OncePerRequestFilter` against
   `app.security.api-key`) or a token with the service account's role. Everything else needs authentication;
   `/actuator/health` is open.
-- **json** (always). Jackson 2. Dates as ISO strings: `Date` as `yyyy-MM-dd`, `Date and Time` as ISO-8601 instants in UTC
+- **json** (always). Jackson 3. Dates as ISO strings: `Date` as `yyyy-MM-dd`, `Date and Time` as ISO-8601 instants in UTC
   with milliseconds. Decimals as JSON numbers. Include null fields that the Appian response includes.

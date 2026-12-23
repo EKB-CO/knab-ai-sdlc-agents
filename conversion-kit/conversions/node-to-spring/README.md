@@ -1,6 +1,6 @@
 # Node API to Spring Boot
 
-Converts a chunk of a Node.js API (Express, Fastify, NestJS, routing-controllers) to Spring Boot 3 on Java 21 with the
+Converts a chunk of a Node.js API (Express, Fastify, NestJS, routing-controllers) to Spring Boot 4 on Java 21 with the
 Gradle wrapper, against the existing PostgreSQL schema. Kind `node-spring`, source `sources/node/`, target
 `targets/spring/`.
 
