@@ -1,0 +1,141 @@
+// Adds the java-lint tasks for one run. The project's own build files stay untouched.
+initscript {
+    repositories { gradlePluginPortal(); mavenCentral() }
+    // Used in modules without Spotless. lint.py sets the property when it must match the version in another module.
+    def spotless = System.getProperty("javaLint.spotless") ?: "8.12.0"
+    dependencies { classpath "com.diffplug.spotless:spotless-plugin-gradle:$spotless" }
+}
+
+def CHECKSTYLE = "14.5.0"
+def ERROR_PRONE = "2.54.0"
+def PALANTIR = "2.103.0"
+
+// All Error Prone checks of severity ERROR stay on. These warnings are added: real bugs and dead code, no style.
+def EXTRA_CHECKS = ["ReferenceEquality", "IntLongMath", "NarrowCalculation", "NarrowingCompoundAssignment",
+    "BigDecimalEquals", "DateFormatConstant", "DoubleCheckedLocking", "SynchronizeOnNonFinalField",
+    "ModifyCollectionInEnhancedForLoop", "CatchAndPrintStackTrace", "Finally", "UnusedVariable", "UnusedMethod"]
+
+def JAVAC_ACCESS = ["exports": ["api", "file", "main", "model", "parser", "processing", "tree", "util"],
+                    "opens"  : ["code", "comp"]].collectMany { kind, names ->
+    names.collect { "--add-${kind}=jdk.compiler/com.sun.tools.javac.${it}=ALL-UNNAMED".toString() }
+}
+
+if (gradle.parent == null) { // not in buildSrc and included builds
+    def outDir = new File(System.getProperty("javaLint.out"))
+    def files = new File(outDir, "files.txt").readLines().collect { new File(it) }
+    def config = new File(System.getProperty("javaLint.config"))
+    // Tools whose project version failed in the first run.
+    def failed = System.getProperty("javaLint.failed", "").split(",")
+    // The version to run and the text for the report.
+    def choose = { String tool, String project, String own ->
+        if (!project) return [own, "$tool $own"]
+        new File(outDir, "own-${tool}.txt").text = project
+        tool in failed ? [own, "$tool $own (the project's $project failed)"] : [project, "$tool $project"]
+    }
+    def versionOf = { String jar, String name -> (jar =~ /^${name}-(\d.*)\.jar$/).with { it ? it[0][1] : null } }
+
+    gradle.allprojects { p ->
+        p.afterEvaluate {
+            def id = p.path == ":" ? "root" : p.path.substring(1).replace(":", "_")
+            def spotlessVersion = {
+                def jar = p.plugins.getPlugin("com.diffplug.spotless").class.protectionDomain.codeSource.location
+                versionOf(new File(jar.path).name, "spotless-plugin-gradle") ?: "unknown"
+            }
+            def hasSpotless = p.plugins.hasPlugin("com.diffplug.spotless")
+            if (hasSpotless) new File(outDir, "spotless-${id}.txt").text = spotlessVersion()
+            if (!p.plugins.hasPlugin("java")) return
+            def nested = p.subprojects.collect { it.projectDir.toPath() }
+            def own = files.findAll { f ->
+                f.toPath().startsWith(p.projectDir.toPath()) && !nested.any { f.toPath().startsWith(it) }
+            }
+            if (own.isEmpty()) return
+            new File(outDir, "covered-${id}.txt").text = own*.path.join("\n")
+
+            // Spotless: the project's own formatter if it has one, otherwise palantir-java-format.
+            def hasFormatter = p.tasks.names.contains("spotlessJava")
+            if (!hasSpotless) p.pluginManager.apply(com.diffplug.gradle.spotless.SpotlessPlugin)
+            p.extensions.getByName("spotless").java {
+                target(p.files(own))
+                if (!hasFormatter) palantirJavaFormat(PALANTIR)
+                // With ratchetFrom Spotless skips the files that did not change since that ref.
+                if (ratchetFrom) new File(outDir, "ratchet-${id}.txt").text = ratchetFrom
+            }
+            // Files the project excludes from Spotless are not in its target.
+            def saveTarget = {
+                new File(outDir, "format-${id}.txt").text = p.tasks.getByName("spotlessJava").target.files*.path.join("\n")
+            }
+            p.tasks.register("javaLintFormat") {
+                dependsOn("spotlessJavaApply")
+                doLast { saveTarget() }
+            }
+            // spotlessJava writes only the files that need formatting; spotlessCheck would print a cut list.
+            p.tasks.register("javaLintFormatCheck") {
+                dependsOn("spotlessJava")
+                doLast {
+                    saveTarget()
+                    def spotless = p.tasks.getByName("spotlessJava")
+                    // Before Spotless 7 the directory had another name, and lints failed the task itself.
+                    def isNew = spotless.hasProperty("cleanDirectory")
+                    def broken = isNew ? p.fileTree(spotless.lintsDirectory).files*.name : []
+                    if (broken) throw new GradleException("Spotless could not format $broken")
+                    def clean = isNew ? spotless.cleanDirectory : spotless.outputDirectory
+                    new File(outDir, "unformatted-${id}.txt").text = p.fileTree(clean).files.collect {
+                        new File(p.projectDir, clean.toPath().relativize(it.toPath()).toString()).path + "\t" + it.path
+                    }.join("\n")
+                }
+            }
+
+            def main = p.sourceSets.main
+            def ownMain = own.findAll { main.java.contains(it) }
+            new File(outDir, "main-${id}.txt").text = ownMain*.path.join("\n")
+            def deps = { String dep -> p.configurations.detachedConfiguration(p.dependencies.create(dep)) }
+            def compile = p.tasks.named("compileJava", JavaCompile).get()
+            def (checkstyle, checkstyleText) =
+                    choose("Checkstyle", p.extensions.findByName("checkstyle")?.toolVersion?.toString(), CHECKSTYLE)
+            def (errorProne, errorProneText) = choose("Error Prone", compile.options.annotationProcessorPath?.files
+                    ?.findResult { versionOf(it.name, "error_prone_core") }, ERROR_PRONE)
+            // Checkstyle and Error Prone have nothing to report when only tests changed.
+            new File(outDir, "tools-${id}.txt").text = (["Spotless ${spotlessVersion()}"] +
+                    (ownMain ? [checkstyleText, errorProneText] : [])).join("\n")
+
+            p.tasks.register("javaLintCheckstyle", JavaExec) {
+                onlyIf { !ownMain.isEmpty() }
+                mustRunAfter("spotlessJavaApply")
+                classpath = deps("com.puppycrawl.tools:checkstyle:$checkstyle")
+                mainClass = "com.puppycrawl.tools.checkstyle.Main"
+                executable = new File(System.getProperty("java.home"), "bin/java").path
+                jvmArgs("-Duser.language=en")
+                args(["-c", config.path, "-f", "xml", "-o", new File(outDir, "checkstyle-${id}.xml").path]
+                        + main.java.srcDirs.findAll { it.exists() }*.path)
+            }
+
+            p.tasks.register("javaLintErrorProne", JavaCompile) {
+                mustRunAfter("spotlessJavaApply")
+                outputs.upToDateWhen { false }
+                source = compile.source
+                classpath = compile.classpath
+                destinationDirectory = new File(outDir, "classes-${id}")
+                javaCompiler = p.javaToolchains.compilerFor {
+                    languageVersion = JavaLanguageVersion.of(JavaVersion.current().majorVersion)
+                }
+                options.release = compile.options.release.orNull ?:
+                        JavaVersion.toVersion(compile.targetCompatibility).majorVersion.toInteger()
+                options.encoding = compile.options.encoding ?: "UTF-8"
+                options.generatedSourceOutputDirectory = new File(outDir, "generated-${id}")
+                options.annotationProcessorPath = deps("com.google.errorprone:error_prone_core:$errorProne") +
+                        compile.options.annotationProcessorPath.filter { !(it.name ==~ /(error_prone|nullaway|error-prone).*/) }
+                options.compilerArgs = compile.options.compilerArgs.findAll {
+                    !(it in ["-Werror", "-nowarn"]) && !it.startsWith("-Xlint") && !it.startsWith("-Xplugin")
+                } + ["-Xmaxwarns", "10000", "-Xmaxerrs", "10000", "-XDcompilePolicy=simple",
+                     "-XDaddTypeAnnotationsToSymbol=true",
+                     "--should-stop=ifError=FLOW",
+                     (["-Xplugin:ErrorProne", "-XepDisableAllWarnings", "-XepAllErrorsAsWarnings",
+                       "-XepDisableWarningsInGeneratedCode"] + EXTRA_CHECKS.collect { "-Xep:${it}:WARN" }).join(" ")]
+                options.fork = true
+                options.forkOptions.jvmArgs = JAVAC_ACCESS + ["-Duser.language=en"]
+                // A project that already uses the Error Prone plugin must not load Error Prone twice.
+                if (p.plugins.hasPlugin("net.ltgt.errorprone")) options.errorprone.enabled = false
+            }
+        }
+    }
+}
