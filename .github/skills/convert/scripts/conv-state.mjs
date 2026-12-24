@@ -15,15 +15,17 @@
 // Exit codes: 0 ok (validate), run, rework, done (next); 1 problems or bad usage; 2 blocked (next).
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { backlogProblems, isApp, nextInApp } from './app-backlog.mjs'
 import { checkLedger } from './logic-ledger.mjs'
 import { targetDigest } from './target-digest.mjs'
-import { validateSpringStructure } from './validate-spring-structure.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const skillRoot = path.resolve(here, '..')
+// The Spring checks belong to the java-spring-conversion skill, installed next to this one. Frontend slices work without it.
+const springCheck = path.resolve(skillRoot, '../java-spring-conversion/scripts/validate-spring-structure.mjs')
+const { validateSpringStructure } = fs.existsSync(springCheck) ? await import(pathToFileURL(springCheck).href) : {}
 const REASON_REQUIRED = new Set(['warned', 'failed', 'skipped', 'blocked'])
 const SOURCE_INTEGRITY_STATUSES = new Set(['unknown', 'clean', 'drift', 'missing', 'skipped'])
 
@@ -130,6 +132,7 @@ const firstOf = (problems, command) => (problems.length > 10 ? [...problems.slic
 
 /** Structure and style of a Spring target. */
 function structureProblems(dir, run) {
+  if (!validateSpringStructure) return ['the Spring structure check is not available: install the java-spring-conversion skill next to convert']
   const target = targetDir(dir, run)
   return target && targetDigest(target) ? firstOf(validateSpringStructure(target), 'validate-spring-structure.mjs') : []
 }

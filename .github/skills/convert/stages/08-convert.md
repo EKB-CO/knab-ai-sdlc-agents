@@ -9,7 +9,7 @@ this loop. Prerequisites: oracle checkpoint written, decisions recorded, target 
    `pending` and whose dependencies are `done`. A dependency that is `needs_human` is replaced by its recorded
    signature and noted in the unit's attempts; do not block the whole slice on it.
 2. Build the **context pack** ([context-pack](../references/context-pack.md)) and read the rule texts the unit lists from
-   `sources/<source>/mapping-rules.md`. Read the real converted files of dependencies, not what you remember.
+   `sources/<source>/mapping-rules.md` (Spring kinds: `<spring>/sources/<source>/mapping-rules.md`). Read the real converted files of dependencies, not what you remember.
 3. Write the target file(s) as whole files, following [unit checks](../references/unit-checks.md) for answer rules.
 4. Run the unit check (compile and lint of just this unit). On failure enter the repair loop of
    [repair-discipline](../references/repair-discipline.md) up to `steps.convert.fix_rounds` (5).
@@ -18,7 +18,7 @@ this loop. Prerequisites: oracle checkpoint written, decisions recorded, target 
 6. When all units of a route are done (frontend), run that route's oracle tests against the target as described in
    [09-verify](09-verify.md) (incremental check, one fix round).
    **When all units of a resource are done (backend)**, check that resource before you start the next one:
-   `./gradlew compileJava`, `validate-spring-structure.mjs <target-root>`, then the resource's recorded scenarios
+   `./gradlew compileJava`, `<spring>/scripts/validate-spring-structure.mjs <target-root>`, then the resource's recorded scenarios
    against the running target ([09-verify](09-verify.md), incremental check). Fill in `target` for the resource's
    ledger items ([logic-ledger](../references/logic-ledger.md)).
 7. Continue until no pending unit remains and, for backends, `logic-ledger.mjs check .conversion/<slice> --stage convert`
@@ -30,7 +30,7 @@ this loop. Prerequisites: oracle checkpoint written, decisions recorded, target 
 - Keep behaviour identical to the source, including texts, order of elements, requests, status codes and edge cases of
   the business logic. Backends: what the framework decides about HTTP (compression, charsets, header limits, path case)
   is Spring's normal behaviour, never code. The form of the Java code is
-  [code-style](../targets/spring/code-style.md): a unit that works but breaks it is not done.
+  [code-style](../../java-spring-conversion/targets/spring/code-style.md): a unit that works but breaks it is not done.
 - Read each source function of the unit line by line and transfer every branch. When you finish, compare it once more
   with the Java method: conditions, constants, rounding, order of checks, messages, writes, locks.
   Where the source looks wrong, reproduce it and list it in `.conversion/<slice>/quirks.md`; never fix silently.

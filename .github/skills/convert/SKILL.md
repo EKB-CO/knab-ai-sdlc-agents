@@ -14,6 +14,8 @@ validation, or unrepaired checks after bounded repair.
 **Paths.** `<skill>` is this skill's base directory: the folder that contains this file (`.github/skills/convert` in a
 repository, `~/.copilot/skills/convert` for a user install). Replace it with the real path in every command. Paths that
 start with `stages/`, `sources/`, `targets/`, `references/`, `scripts/` or `templates/` are relative to it.
+`<spring>` is the `java-spring-conversion` skill in the folder next to this one. For the `*-spring` kinds, everything
+under `sources/<source>/` and `targets/spring/` is there, never in `<skill>`. If it is not installed, a Spring slice is `blocked` (`tool-missing`).
 `<source>` is the folder of the slice's kind in the table below.
 
 ## Run a slice
@@ -44,14 +46,14 @@ start with `stages/`, `sources/`, `targets/`, `references/`, `scripts/` or `temp
 
 | Kind | Source | Source detail | Target |
 |---|---|---|---|
-| `node-spring` | [node](sources/node/overview.md) | [inventory](sources/node/inventory.md), [oracle](sources/node/oracle.md), [capabilities](sources/node/capabilities.md), [rules](sources/node/mapping-rules.md) | spring |
-| `dotnet-spring` | [dotnet](sources/dotnet/overview.md) | [inventory](sources/dotnet/inventory.md), [oracle](sources/dotnet/oracle.md), [capabilities](sources/dotnet/capabilities.md), [rules](sources/dotnet/mapping-rules.md), [MongoDB](sources/dotnet/mongo-to-postgres.md) | spring |
-| `appian-spring` | [appian-logic](sources/appian-logic/overview.md) | [inventory](sources/appian-logic/inventory.md), [oracle](sources/appian-logic/oracle.md), [capabilities](sources/appian-logic/capabilities.md), [rules](sources/appian-logic/mapping-rules.md), [schema](sources/appian-logic/schema-from-datatypes.md), [processes](sources/appian-logic/process-to-bpmn.md), [rule cases](sources/appian-logic/rule-cases.md) | spring |
+| `node-spring` | [node](../java-spring-conversion/sources/node/overview.md) | [inventory](../java-spring-conversion/sources/node/inventory.md), [oracle](../java-spring-conversion/sources/node/oracle.md), [capabilities](../java-spring-conversion/sources/node/capabilities.md), [rules](../java-spring-conversion/sources/node/mapping-rules.md) | spring |
+| `dotnet-spring` | [dotnet](../java-spring-conversion/sources/dotnet/overview.md) | [inventory](../java-spring-conversion/sources/dotnet/inventory.md), [oracle](../java-spring-conversion/sources/dotnet/oracle.md), [capabilities](../java-spring-conversion/sources/dotnet/capabilities.md), [rules](../java-spring-conversion/sources/dotnet/mapping-rules.md), [MongoDB](../java-spring-conversion/sources/dotnet/mongo-to-postgres.md) | spring |
+| `appian-spring` | [appian-logic](../java-spring-conversion/sources/appian-logic/overview.md) | [inventory](../java-spring-conversion/sources/appian-logic/inventory.md), [oracle](../java-spring-conversion/sources/appian-logic/oracle.md), [capabilities](../java-spring-conversion/sources/appian-logic/capabilities.md), [rules](../java-spring-conversion/sources/appian-logic/mapping-rules.md), [schema](../java-spring-conversion/sources/appian-logic/schema-from-datatypes.md), [processes](../java-spring-conversion/sources/appian-logic/process-to-bpmn.md), [rule cases](../java-spring-conversion/sources/appian-logic/rule-cases.md) | spring |
 | `appian-angular` | [appian-ui](sources/appian-ui/overview.md) | [inventory](sources/appian-ui/inventory.md), [oracle](sources/appian-ui/oracle.md), [capabilities](sources/appian-ui/capabilities.md), [rules](sources/appian-ui/mapping-rules.md), [upstream](sources/appian-ui/upstream.md) | angular |
 | `react-angular` | [react](sources/react/overview.md) | [inventory](sources/react/inventory.md), [oracle](sources/react/oracle.md), [capabilities](sources/react/capabilities.md), [rules](sources/react/mapping-rules.md) | angular |
 
-Targets: [spring](targets/spring/overview.md) with [layout](targets/spring/layout.md), [code style](targets/spring/code-style.md) and
-[Gradle baseline](targets/spring/gradle-baseline.md); [angular](targets/angular/overview.md) with
+Targets: [spring](../java-spring-conversion/targets/spring/overview.md) with [layout](../java-spring-conversion/targets/spring/layout.md),
+[code style](../java-spring-conversion/targets/spring/code-style.md) and [Gradle baseline](../java-spring-conversion/targets/spring/gradle-baseline.md); [angular](targets/angular/overview.md) with
 [scaffold detail](targets/angular/scaffold.md).
 
 ## Invariants (every stage, every kind)

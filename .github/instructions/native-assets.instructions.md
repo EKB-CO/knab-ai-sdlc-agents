@@ -1,5 +1,5 @@
 ---
-applyTo: ".github/agents/**,.github/skills/**"
+applyTo: ".github/agents/**,.github/skills/**,java/agents/**,java/skills/**"
 ---
 
 Keep agent definitions lean and skill names unique. Native skills load on demand;

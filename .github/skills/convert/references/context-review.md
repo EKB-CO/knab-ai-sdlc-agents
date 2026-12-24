@@ -26,7 +26,7 @@ Each finding: `unit`, `title`, `detail`, `severity` (`high` | `medium` | `low`),
 - `high`: behaviour differs from the source or an obligation is lost (validation, authorisation, transaction, error
   shape), or a controller handles HTTP by hand (raw request, streams, compression, charsets, JSON trees). `medium`: likely
   divergence in an edge case of the business logic, unmapped dependency behaviour, code that breaks
-  `targets/spring/code-style.md`. `low`: maintainability.
+  `<spring>/targets/spring/code-style.md`. `low`: maintainability.
 - **Not a finding**: a transport difference, meaning compression, charsets, header and body limits, path case, trailing
   slashes, `Accept`, odd `Host`, language trivia such as which Unicode spaces are trimmed. Never ask for code that
   imitates the original's framework. CORS, authentication and limits that the source configures itself do count.

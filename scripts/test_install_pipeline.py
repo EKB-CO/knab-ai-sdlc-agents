@@ -51,6 +51,11 @@ class InstallPipeline(unittest.TestCase):
         self.assertFalse((lib / ".github/agents/ai-sdlc-factory-agent.agent.md").exists())
         self.assertFalse((lib / ".github/skills/client-repo-onboarding").exists())
         self.assertFalse((lib / ".github/workflows").exists())
+        # The Java team's java/ folder is vendored into the same .github/ copy.
+        for f in ("agents/java-developer.agent.md", "skills/java-best-practices/SKILL.md",
+                  "skills/java-spring-conversion/SKILL.md", "instructions/java/review_verdict.md"):
+            self.assertTrue((lib / ".github" / f).is_file(), f)
+        self.assertFalse((lib / "java").exists())
 
     def test_seed_files_are_never_overwritten_and_managed_conflicts_are_reported(self):
         run(self.p, VALUES)

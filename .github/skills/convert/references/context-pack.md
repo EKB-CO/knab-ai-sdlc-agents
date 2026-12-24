@@ -4,8 +4,8 @@ Assemble this before writing a line. It is what the factory gave its converter; 
 
 - **Target stack text**: from the profile (Java 21, Spring Boot 4, Gradle; Angular major, Tailwind, parity).
 - **Unit**: id, kind, source files (read them), target path(s).
-- **Rules**: the text of every `mapping_rules` id of the unit, from `sources/<source>/mapping-rules.md`, plus the target's conventions
-  (`targets/angular/overview.md`, `targets/spring/overview.md` and always `targets/spring/code-style.md`).
+- **Rules**: the text of every `mapping_rules` id of the unit, from `sources/<source>/mapping-rules.md` (Spring kinds: `<spring>/sources/<source>/mapping-rules.md`), plus the target's conventions
+  (`targets/angular/overview.md`, `<spring>/targets/spring/overview.md` and always `<spring>/targets/spring/code-style.md`).
 - **Ledger items** (backend): every endpoint, function, message and rule of the unit's source files from `ledger.json`.
   This is the checklist of the unit.
 - **Decisions**: only for packages the unit imports (pinned package and version, or the builtin or custom choice).

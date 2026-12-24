@@ -7,8 +7,8 @@ behaviour of the original first, decide dependencies, plan units, convert unit b
 captured behaviour, test, review independently, report. It runs without
 asking for approval; missing evidence or a missing setting stops it.
 
-It lives in the `knab-ai-sdlc-agents` library. Under the library's `.github/` it is one
-skill, `convert`, and ten agents and two instructions prefixed `conv-`. This folder holds the guides, the container and the verifier.
+It lives in the `knab-ai-sdlc-agents` library, in `.github/` and, for the Spring side owned by the Java team, in `java/`. It is two
+skills, `convert` and `java-spring-conversion`, and ten agents and two instructions prefixed `conv-`. This folder holds the guides, the container and the verifier.
 
 ## Conversions
 
@@ -32,7 +32,7 @@ committed Gradle Wrapper (never Maven), PostgreSQL, Angular. Choices live in `co
   agent adds the business rules. A stage cannot close while one of them has no recording, no unit, no Java target or no
   proof. The report says "x of y" and lists every exclusion with its reason.
 - **Idiomatic Spring.** Business behaviour is exact, HTTP details are Spring's own.
-  [code-style.md](../.github/skills/convert/targets/spring/code-style.md) defines the code; a script and ArchUnit reject raw
+  [code-style.md](../java/skills/java-spring-conversion/targets/spring/code-style.md) defines the code; a script and ArchUnit reject raw
   requests in controllers, untyped bodies, unused DTOs and similar.
 - **State on disk.** `.conversion/<slice>/` in your repository holds `run.json`, the inventory, the oracle,
   decisions, plan, unit status, report and gate files. A new Copilot session resumes from it.
@@ -62,9 +62,12 @@ and continues until the slice is done or blocked.
 ## What is inside
 
 ```text
-.github/agents/conv-*        conv-lead and nine role agents
-.github/skills/convert/      the one skill: SKILL.md, stages/ (13), sources/ (node, dotnet, appian-logic, appian-ui,
-                             react), targets/ (spring, angular), references/, scripts/, templates/
+.github/agents/conv-*        conv-lead and eight role agents; conv-backend-converter is in java/agents/
+.github/skills/convert/      SKILL.md, stages/ (13), sources/ (appian-ui, react),
+                             targets/angular/, references/, scripts/, templates/
+java/skills/java-spring-conversion/
+                             SKILL.md, targets/spring/, sources/ (node, dotnet, appian-logic: inventory, oracle,
+                             mapping rules, library choices), scripts/ (scaffold, plan and structure checks)
 .github/instructions/conv-*  state rules and a read-only rule for source files
 conversion-kit/conversions/  one usage guide per kind
 conversion-kit/templates/    snippet for the consumer's .github/copilot-instructions.md; optional source protection hook

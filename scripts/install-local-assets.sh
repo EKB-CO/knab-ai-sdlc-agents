@@ -40,6 +40,23 @@ if [ "$scope" != headless ] && [ "$#" -gt 0 ]; then
 fi
 [ "$#" -eq 0 ] || usage
 library="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+# The catalog is .github/ plus the Java team's java/ (absent in a vendored library). Both install to the same places.
+roots=("$library/.github")
+[ ! -d "$library/java" ] || roots+=("$library/java")
+[ "$target" != "$library/.github" ] || die "The library itself cannot be the target project: $library"
+
+# Source path of a catalog unit such as skills/convert. A unit exists in one root only.
+asset_source() {
+    local root
+    for root in "${roots[@]}"; do
+        if [ -e "$root/$1" ]; then printf '%s' "$root/$1"; return 0; fi
+    done
+    die "Missing source asset: $1"
+}
+assert_single_source() {
+    [ "${#roots[@]}" -lt 2 ] || [ ! -e "${roots[0]}/$1" ] || [ ! -e "${roots[1]}/$1" ] ||
+        die "Asset exists in both .github/ and java/: $1. Keep only one."
+}
 
 assert_no_links() {
     local path=$1 ancestor=$1 links
@@ -126,14 +143,16 @@ fingerprint() {
 headless_run() {
     local src="$library/.github" manifest="$target/.knab-headless-manifest"
     local begin='# knab-headless begin' end='# knab-headless end'
-    local excl_file exclude_path line rel e name1 name2 dest unit_kind used=" " i
+    local root from excl_file exclude_path line rel e name1 name2 dest unit_kind used=" " i
     local -a excludes=() units=() prev=() copied=() skipped=() excluded=() removed=() keep=()
     local agents_n=0 skills_n=0 files_n=0
 
     git -C "$project" rev-parse --git-dir >/dev/null 2>&1 || die "Not a git work tree: $project"
-    assert_no_links "$src/agents"
-    assert_no_links "$src/skills"
-    assert_no_links "$src/instructions"
+    for root in "${roots[@]}"; do
+        assert_no_links "$root/agents"
+        assert_no_links "$root/skills"
+        assert_no_links "$root/instructions"
+    done
     [ ! -L "$target" ] || die "Linked paths are not supported: $target"
     [ ! -e "$target" ] || [ -d "$target" ] || die "Parent path is not a directory: $target"
     [ ! -L "$manifest" ] || die "Linked paths are not supported: $manifest"
@@ -153,21 +172,27 @@ headless_run() {
     done
 
     # Catalog units: agent files, skill directories, individual instruction files.
-    for line in "$src"/agents/*.agent.md; do
-        [ -f "$line" ] || die "The source catalog must contain native agents."
-        units+=("agents/$(basename "$line")")
+    for root in "${roots[@]}"; do
+        for line in "$root"/agents/*.agent.md; do
+            if [ ! -f "$line" ]; then
+                [ "$root" != "$src" ] || die "The source catalog must contain native agents."
+                continue
+            fi
+            units+=("agents/$(basename "$line")")
+        done
+        for line in "$root"/skills/*; do
+            [ -d "$line" ] || continue
+            [ -f "$line/SKILL.md" ] || die "Missing SKILL.md: $line"
+            units+=("skills/$(basename "$line")")
+        done
+        [ "$root" != "$src" ] || [ -n "$(ls "$src/skills" 2>/dev/null)" ] || die "The source catalog must contain skills."
+        if [ -d "$root/instructions" ]; then
+            while IFS= read -r -d '' line; do
+                units+=("instructions/${line#"$root/instructions/"}")
+            done < <(find "$root/instructions" -type f -print0 | LC_ALL=C sort -z)
+        fi
     done
-    for line in "$src"/skills/*; do
-        [ -d "$line" ] || continue
-        [ -f "$line/SKILL.md" ] || die "Missing SKILL.md: $line"
-        units+=("skills/$(basename "$line")")
-    done
-    [ "${#units[@]}" -gt 0 ] && [ -n "$(ls "$src/skills" 2>/dev/null)" ] || die "The source catalog must contain skills."
-    if [ -d "$src/instructions" ]; then
-        while IFS= read -r -d '' line; do
-            units+=("instructions/${line#"$src/instructions/"}")
-        done < <(find "$src/instructions" -type f -print0 | LC_ALL=C sort -z)
-    fi
+    for rel in "${units[@]}"; do assert_single_source "$rel"; done
 
     # Previous run's manifest (units it copied).
     if [ -f "$manifest" ]; then
@@ -228,8 +253,9 @@ headless_run() {
         headless_assert_dest "$rel"
         rm -rf "$dest"
         mkdir -p "$(dirname "$dest")"
-        cp -R "$src/$rel" "$dest"
-        [ "$(fingerprint "$dest")" = "$(fingerprint "$src/$rel")" ] || die "Copy verification failed: $dest"
+        from=$(asset_source "$rel") || exit 1
+        cp -R "$from" "$dest"
+        [ "$(fingerprint "$dest")" = "$(fingerprint "$from")" ] || die "Copy verification failed: $dest"
         copied+=("$rel")
         printf 'Copied: %s\n' "$dest"
     done
@@ -314,20 +340,27 @@ expected=()
 actions=()
 agents=0
 skills=0
-assert_no_links "$library/.github/agents"
-assert_no_links "$library/.github/skills"
-for source in "$library"/.github/agents/*.agent.md; do
-    [ -f "$source" ] || die "The source catalog must contain native agents."
-    sources+=("$source")
-    destinations+=("$target/agents/$(basename "$source")")
-    agents=$((agents + 1))
-done
-for source in "$library"/.github/skills/*; do
-    [ -d "$source" ] || continue
-    [ -f "$source/SKILL.md" ] || die "Missing SKILL.md: $source"
-    sources+=("$source")
-    destinations+=("$target/skills/$(basename "$source")")
-    skills=$((skills + 1))
+for root in "${roots[@]}"; do
+    assert_no_links "$root/agents"
+    assert_no_links "$root/skills"
+    for source in "$root"/agents/*.agent.md; do
+        if [ ! -f "$source" ]; then
+            [ "$root" != "$library/.github" ] || die "The source catalog must contain native agents."
+            continue
+        fi
+        assert_single_source "agents/$(basename "$source")"
+        sources+=("$source")
+        destinations+=("$target/agents/$(basename "$source")")
+        agents=$((agents + 1))
+    done
+    for source in "$root"/skills/*; do
+        [ -d "$source" ] || continue
+        [ -f "$source/SKILL.md" ] || die "Missing SKILL.md: $source"
+        assert_single_source "skills/$(basename "$source")"
+        sources+=("$source")
+        destinations+=("$target/skills/$(basename "$source")")
+        skills=$((skills + 1))
+    done
 done
 [ "$skills" -gt 0 ] || die "The source catalog must contain skills."
 state="$target/.knab-agents-state"

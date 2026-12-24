@@ -12,7 +12,7 @@ free port in `$PORT`; `{port}` in a command is replaced too. `<slice>` below is 
 ## Scenarios
 
 `oracle/scenarios/<name>.json` holds `{"steps": [...]}`. Every scenario starts on a fresh server, so its order of
-requests is its state. Turn the probe set of `sources/<source>/oracle.md` into scenarios, one per resource or rule.
+requests is its state. Turn the probe set of `<spring>/sources/<source>/oracle.md` into scenarios, one per resource or rule.
 
 ```json
 { "steps": [

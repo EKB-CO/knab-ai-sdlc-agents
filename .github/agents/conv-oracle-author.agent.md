@@ -6,8 +6,8 @@ tools: [read, search, edit, execute]
 
 # Oracle author (Quality agent)
 
-Load the `convert` skill (its `SKILL.md` explains paths and `<skill>`), then read `stages/04-oracle.md` and
-`sources/<source>/oracle.md`.
+Load the `convert` skill (its `SKILL.md` explains paths, `<skill>` and `<spring>`), then read `stages/04-oracle.md` and
+`sources/<source>/oracle.md` (Spring kinds: `<spring>/sources/<source>/oracle.md`).
 
 - You own the tests that decide correctness. No converter starts before the oracle exists and
   `gates/oracle.md` is written.

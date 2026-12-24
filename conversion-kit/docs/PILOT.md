@@ -41,7 +41,7 @@ Small KYC periodic review export, with a HAR recording and BA requirements.
    upstream OpenAPI, `openapi-subset` check.
 3. Success: rule cases pass; contract replay matches; no Angular call outside the OpenAPI; limits are stated in the
    report (no process-instance oracle, assumed UI stability).
-4. Compare the real export layout of your customer with the layout in `sources/appian-logic/overview.md` and record every difference.
+4. Compare the real export layout of your customer with the layout in `<spring>/sources/appian-logic/overview.md` and record every difference.
 
 ## Pilot 3: .NET (`06-dotnet`)
 

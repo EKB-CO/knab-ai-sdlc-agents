@@ -1,7 +1,7 @@
 # .NET to Java migration capability
 
-The [migration agent](../../.github/agents/net-to-java-migration.agent.md) uses the
-self-contained [net-to-java-migration skill](../../.github/skills/net-to-java-migration/SKILL.md)
+The [migration agent](../../java/agents/net-to-java-migration.agent.md) uses the
+self-contained [net-to-java-migration skill](../../java/skills/net-to-java-migration/SKILL.md)
 for both local Copilot work and separately configured headless migration workers.
 The factory setup specialist remains local-only.
 
@@ -31,7 +31,7 @@ proposals; cloud/infrastructure choices remain consumer-owned.
 ## Headless use
 
 The repository-owned
-[headless adapter](../../.github/skills/net-to-java-migration/references/headless.md)
+[headless adapter](../../java/skills/net-to-java-migration/references/headless.md)
 selects the native migration agent, materializes only its two-skill worker payload,
 invokes one bounded Copilot process and validates stage output. It checks
 sequential prerequisites, exact independent-check/human-approval receipts,
@@ -93,7 +93,7 @@ The generic local installer copies native assets, not those consumer decisions.
 From this library checkout:
 
 ```powershell
-node --test .github\skills\net-to-java-migration\scripts\stage-contract.test.mjs .github\skills\net-to-java-migration\scripts\headless-adapter.test.mjs
+node --test java\skills\net-to-java-migration\scripts\stage-contract.test.mjs java\skills\net-to-java-migration\scripts\headless-adapter.test.mjs
 ```
 
 Checks cover every stage, exact approval statuses, result/artifact boundaries,

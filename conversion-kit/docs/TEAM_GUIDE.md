@@ -15,7 +15,7 @@ an agent never grants credentials, approval, merge or deployment authority.
 
 ## 2. Install the agents and skills
 
-The kit's agents (`conv-*.agent.md`) and its skill (`convert`) are part of this library's catalog. From the library root,
+The kit's agents (`conv-*.agent.md`) and its skills (`convert` and `java-spring-conversion`) are part of this library's catalog. From the library root,
 use the library installers. They copy the whole catalog, not only the kit.
 
 **User level (recommended, shared by all your projects)**
@@ -61,7 +61,11 @@ fingerprint finds those changes at review and report.
 `.conv-kit-state`), remove `~/.copilot/agents/conv-*`, `~/.copilot/skills/conv-*` and `~/.copilot/.conv-kit-state`
 first, otherwise the library installer reports the differing copies as conflicts.
 
-**Upgrading from the version with many `conv-*` skills.** The kit is now one skill, `convert`. The installer does not
+**Upgrading from the version with only `convert`.** Run the installer again. It updates `convert` and adds
+`java-spring-conversion`; without the second skill a Spring slice cannot close its `convert` and `final-verify` stages.
+
+**Upgrading from the version with many `conv-*` skills.** The kit is now two skills, `convert` and
+`java-spring-conversion`. The installer does not
 delete skills that left the library, and Copilot would load the old ones next to the new one. Remove them once, from
 the place you installed to (user level shown; for a repository use `.github/skills`), then run the installer:
 
@@ -157,8 +161,8 @@ oracle stage.
 
 | Item | Status |
 |---|---|
-| Kit structure, Copilot format limits, names, links, size budgets | checked by `node conversion-kit/scripts/verify-conv-kit.mjs` from the library root |
-| Helper scripts (state, order, contract diff, coverage, report numbers, verify) | `node --test .github/skills/convert/scripts/*.test.mjs conversion-kit/scripts/*.test.mjs conversion-kit/templates/hooks/*.test.mjs` and `python3 -m unittest discover -s .github/skills/convert/scripts -p "test_*.py"` from the library root. The library installer is `scripts/install-local-assets.sh`, not a kit script |
+| Kit structure, Copilot format limits, names, links, size budgets | checked by `python3 scripts/check_library.py` from the library root |
+| Helper scripts (state, order, contract diff, coverage, report numbers, verify) | `python3 scripts/check_library.py` and `python3 -m unittest discover -s .github/skills/convert/scripts -p "test_*.py"` from the library root. The library installer is `scripts/install-local-assets.sh`, not a kit script |
 | Agent and skill discovery paths (`~/.copilot/...`, `.github/...`) | **unverified here**: copied from the Knab library guide; confirm in your client |
 | Delegation from `conv-lead` to role agents | **unverified**: agent text says to read the role agent file and act as it when the client cannot delegate |
 | `.github/instructions/*.instructions.md` `applyTo`, `AGENTS.md` loading in the CLI | **unverified** |

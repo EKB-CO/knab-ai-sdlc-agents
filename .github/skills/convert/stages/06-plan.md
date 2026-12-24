@@ -9,7 +9,7 @@ Follow [work-units](../references/work-units.md): one unit per source file (fron
 one backend unit per discovered responsibility (`dto`, `repository`, `service`, `controller`, etc.), not per source
 file. A single Minimal API or `Program.cs` can produce many backend units. Each unit has `id`, `kind`, `source_files`,
 `target_files` in target naming,
-`depends_on`, `mapping_rules` (rule ids from `sources/<source>/mapping-rules.md` whose `when` facts match the unit), `decisions`
+`depends_on`, `mapping_rules` (rule ids from `sources/<source>/mapping-rules.md`, for Spring kinds `<spring>/sources/<source>/mapping-rules.md`, whose `when` facts match the unit), `decisions`
 (capability keys the unit's imports touch) and `skip` with a reason for tests, tooling config, barrels, the entry
 point, connection pools and ORM entity files. `skipped` names one file per entry, never a pattern or folder. A skipped
 file with logic in it still has ledger items: give each one a unit, or an exclusion with its own reason.
@@ -30,7 +30,7 @@ repository, service, middleware, controller, global), then path. Read `cycles` i
 splitting a unit or recording an interface; do not ignore them.
 
 For backend slices (`node-spring`, `dotnet-spring`, `appian-spring`), also run
-`node <skill>/scripts/validate-backend-plan.mjs .conversion/<slice>/plan.json`. A non-zero result is a plan
+`node <spring>/scripts/validate-backend-plan.mjs .conversion/<slice>/plan.json`. A non-zero result is a plan
 failure, not a warning: split combined units, fix target package paths and rerun ordering/validation before exit.
 Then run `node <skill>/scripts/logic-ledger.mjs check .conversion/<slice> --stage plan`: it names every endpoint, function,
 rule and table that no unit converts.

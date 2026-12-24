@@ -54,12 +54,12 @@
   pools (become `application.yml`), ORM entity files (replaced by schema entities).
 - Order: entities, DTOs, repositories, services, middleware, controllers, global.
 - Package layout `<package_root>.<kind>` with one top-level type per file.
-- Run `scripts/validate-backend-plan.mjs` for backend plans; fix every reported error before the plan gate passes.
+- Run `<spring>/scripts/validate-backend-plan.mjs` for backend plans; fix every reported error before the plan gate passes.
 - Appian logic additionally: `module` (constants), `client` (integrations), `service` (expression rules of one
   folder), `process` (the bean for a BPMN file), `security`. .NET additionally `facade` and `client`.
 
 ## Rules attached to a unit
 
-The `sources/<source>/mapping-rules.md` lists rules with `when` conditions (kinds, hooks, imports, features).
+The `sources/<source>/mapping-rules.md` (Spring kinds: `<spring>/sources/<source>/mapping-rules.md`) lists rules with `when` conditions (kinds, hooks, imports, features).
 Attach every rule whose condition matches the unit's facts, plus the rules without `when`. List ids only in
 `plan.json`; the converter reads the text. Decisions: attach the capability keys for packages the unit imports.

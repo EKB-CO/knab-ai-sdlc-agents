@@ -49,7 +49,7 @@ flowchart TD
   F1 --> Done["slice done"]
 ```
 
-All paths are inside the one skill `.github/skills/convert/`; each stage also reads the `overview.md` of its source.
+All paths are inside the skill `.github/skills/convert/`; Spring slices also read `java/skills/java-spring-conversion/`; each stage also reads the `overview.md` of its source.
 
 | Stage | Owner agent | Instructions | Writes |
 |---|---|---|---|

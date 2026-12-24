@@ -12,7 +12,8 @@ description: Migrate an Appian application to Spring Boot (Java, Gradle) plus An
    defaults are proposals until stage 00 is approved. Do not migrate this shared library.
 2. Read [guardrails](references/guardrails.md) first; they bind every role. Then read the
    requested row of [the stage contract](references/stages.json) and the procedure(s) it
-   names under [references/procedures/](references/procedures/). Load only what the
+   names under [references/procedures/](references/procedures/). The procedure `java-generation` is
+   the `java-appian-generation` skill of the Java team; if it is not installed, the Java step is `blocked`. Load only what the
    stage needs; [pipeline](references/pipeline.md) explains the merged flow,
    [workspace](references/workspace.md) the layout/IDs/statuses, [gates](references/gates.md)
    the quality gates and testability requirements, [styling](references/styling.md)

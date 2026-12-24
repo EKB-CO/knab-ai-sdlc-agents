@@ -6,7 +6,7 @@ together.
 
 ## Configuration: `.conversion/<slice>/external.yaml`
 
-Template: `sources/dotnet/external.yaml` and `sources/appian-logic/external.yaml`. Fields:
+Template: `<spring>/sources/dotnet/external.yaml` and `<spring>/sources/appian-logic/external.yaml`. Fields:
 
 - `base_url`: non-production URL (never production).
 - `headers`: values may reference `${NAME}`; expanded from the environment at use time. A missing variable is an

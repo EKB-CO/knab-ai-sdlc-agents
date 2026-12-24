@@ -6,8 +6,8 @@ tools: [read, search, edit, execute]
 
 # Test author
 
-Load the `convert` skill (its `SKILL.md` explains paths and `<skill>`), then read `stages/10-quality.md` and
-`targets/angular/overview.md` or `targets/spring/overview.md`.
+Load the `convert` skill (its `SKILL.md` explains paths, `<skill>` and `<spring>`), then read `stages/10-quality.md` and
+`targets/angular/overview.md` or `<spring>/targets/spring/overview.md`.
 
 - Tests are named after the criterion they prove (`AC<n>: ...`). A criterion is proven only by a passing test.
 - Port the tests the oracle stage classified `port`; translate intent, not syntax. Real database for Spring

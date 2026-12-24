@@ -23,6 +23,8 @@ function miniKit() {
   write(root, '.github/skills/convert/references/a.md', '# A\n')
   write(root, '.github/skills/convert/stages/01-one.md', '# One\n')
   write(root, '.github/skills/convert/references/stages.json', '{"stages":[{"id":"one","instructions":"stages/01-one.md"}]}')
+  write(root, '.github/skills/java-spring-conversion/SKILL.md', '---\nname: java-spring-conversion\ndescription: Spring.\n---\n\nSee [rules](targets/spring/rules.md).\n')
+  write(root, '.github/skills/java-spring-conversion/targets/spring/rules.md', '# Rules\n\n`<skill>/references/a.md`\n')
   write(root, '.github/skills/net-to-java-migration/SKILL.md', '---\nname: net-to-java-migration\ndescription: Existing.\n---\n')
   write(root, '.github/agents/net-to-java-migration.agent.md', '---\nname: net-to-java-migration\ndescription: Existing agent.\n---\n')
   write(root, '.github/instructions/conv-demo.instructions.md', '---\napplyTo: "**"\n---\n\nText.\n')
@@ -36,13 +38,13 @@ test('a minimal kit is clean and existing library names are not checked', () => 
   assert.deepEqual(verifyConvKit(miniKit()), [])
 })
 
-test('the kit is one skill: old conv- skills, nested SKILL.md and unlinked files are reported', () => {
+test('one SKILL.md per skill: old conv- skills, nested SKILL.md and unlinked files are reported', () => {
   const root = miniKit()
   write(root, '.github/skills/conv-old/SKILL.md', '---\nname: conv-old\ndescription: x\n---\n')
   write(root, '.github/skills/convert/sources/node/SKILL.md', '# nested\n')
   write(root, '.github/skills/convert/sources/node/lost.md', '# lost\n')
   const problems = verifyConvKit(root).join('\n')
-  assert.match(problems, /conv-old: the kit is one skill/)
+  assert.match(problems, /conv-old: the kit has no conv- skills/)
   assert.match(problems, /only one SKILL\.md is allowed/)
   assert.match(problems, /lost\.md: is not linked from SKILL\.md/)
 })
@@ -59,6 +61,27 @@ test('Copilot format limits, stage files, skill paths and foreign syntax are che
   assert.match(problems, /agent is longer than 30000 characters/)
   assert.match(problems, /skill path scripts\/gone\.mjs does not exist/)
   assert.match(problems, /works only in another assistant: CLAUDE_SKILL_DIR/)
+})
+
+test('the java-spring-conversion skill is required and checked like the convert skill', () => {
+  const root = miniKit()
+  const spring = '.github/skills/java-spring-conversion'
+  write(root, `${spring}/lost.md`, '# lost\n')
+  write(root, `${spring}/scripts/tool.mjs`, 'export {}\n')
+  write(root, `${spring}/targets/spring/rules.md`, '[gone](missing.md) `<skill>/targets/spring/rules.md` `references/a.md`\n')
+  write(root, '.github/skills/convert/references/a.md', '`<spring>/targets/spring/rules.md` `<spring>/references/a.md` `targets/spring/rules.md`\n')
+  const problems = verifyConvKit(root).map((p) => p.replaceAll('\\', '/'))
+  assert.deepEqual(problems.sort(), [
+    '.github/skills/convert/references/a.md: skill path references/a.md does not exist',
+    '.github/skills/convert/references/a.md: skill path targets/spring/rules.md does not exist',
+    `${spring}/lost.md: is not linked from SKILL.md`,
+    `${spring}/scripts/tool.mjs: script has no test next to it`,
+    `${spring}/targets/spring/rules.md: broken link missing.md`,
+    `${spring}/targets/spring/rules.md: skill path references/a.md does not exist`,
+    `${spring}/targets/spring/rules.md: skill path targets/spring/rules.md does not exist`,
+  ])
+  fs.rmSync(path.join(root, spring), { recursive: true })
+  assert.match(verifyConvKit(root).join('\n'), /java-spring-conversion.SKILL\.md: SKILL\.md is missing/)
 })
 
 test('a missing conversion-kit folder is a problem', () => {

@@ -17,11 +17,13 @@ convert Appian SAIL to Angular (requires the Style library project).
 The [Appian-to-Java+Angular migration pipeline](../migrations/appian-to-java-angular/README.md)
 (agent `appian-to-java-angular-migration`, evidence agents, reviewer, `angular-developer`) and the generic role
 agents `business-analyst`, `solutions-architect`, `technical-lead`, `qa-engineer` and `devops-engineer` are
-available; the Appian set is local/interactive only (not copied by headless mode). Other specialist agents
+available; the Appian set is local/interactive only (not copied by headless mode).
 The Appian BA analysis agents (`appian-inventory`, `appian-inventory-coordinator`, `appian-stories-coordinator`,
 `appian-verification-coordinator` and their subagents; skill `appian-ba-analysis`) cover inventory, user stories and
 verification ([guide](../migrations/appian-ba-analysis/README.md)); local/interactive only.
-remain planned; use only names actually shown in your picker.
+The Java agents (`java-developer`, `java-reviewer`) and the conversion agent `conv-lead` are described in
+[Which Java agent do I use?](#which-java-agent-do-i-use).
+Other specialist agents remain planned; use only names actually shown in your picker.
 Local copy scripts are supplied for Windows and macOS; no dmtools is involved.
 See the [overview](../README.md) and [implementation plan](IMPLEMENTATION_PLAN.md)
 for the catalog, release gates and headless factory design.
@@ -66,6 +68,10 @@ If you already have a checkout, use its actual path and preserve any local edits
 Review the agent/skill contents and bundled scripts before enabling them.
 A library checkout alone does not install its content into other projects.
 
+The shared agents and skills are in `.github/`, those of the Java team in [`java/`](../java/README.md). You do not
+choose between them: the installer combines both folders. Always pull the whole library, because an old installer
+does not know the `java/` folder.
+
 ## 3. Choose where to install agents and complete skill folders
 
 ### Option A: user level, shared across your projects (recommended)
@@ -99,8 +105,8 @@ The scripts use your actual home path and copy into these destinations:
 |---|---|
 | `.github\agents\ai-sdlc-factory-agent.agent.md` | `C:\Users\Alex\.copilot\agents\ai-sdlc-factory-agent.agent.md` |
 | `.github\skills\dmtools-dart\` (whole folder) | `C:\Users\Alex\.copilot\skills\dmtools-dart\` |
-| `.github\skills\java-best-practices\` (whole folder) | `C:\Users\Alex\.copilot\skills\java-best-practices\` |
-| Each other shared skill folder under `.github\skills` | The matching folder under `C:\Users\Alex\.copilot\skills` |
+| `java\skills\java-best-practices\` (whole folder) | `C:\Users\Alex\.copilot\skills\java-best-practices\` |
+| Each other shared skill folder under `.github\skills` or `java\skills` | The matching folder under `C:\Users\Alex\.copilot\skills` |
 
 On macOS, the same examples become
 `~/.copilot/agents/ai-sdlc-factory-agent.agent.md`,
@@ -134,7 +140,7 @@ with the owner so personal work is never swept away.
 Use the [PowerShell script](../scripts/install-local-assets.ps1) on Windows and
 the [Bash script](../scripts/install-local-assets.sh) on macOS. Run them from the
 cloned library as shown, not as standalone downloaded files: they locate its
-`.github` source catalog automatically. If company policy blocks execution,
+`.github` and `java` source catalogs automatically. If company policy blocks execution,
 contact your administrator; do not bypass that policy.
 
 **Windows note:** the Bash script is meant for macOS/Linux. In Git Bash on Windows it works
@@ -145,7 +151,7 @@ subprocesses per asset); use the PowerShell script there. A long pause is not a 
 `references\best-practices.md` plus `engineering-principles.md`, `java-standards.md`, `testing-standards.md` and `iac-standards.md`. Its rules are bundled; no separate user-level
 instructions folder is needed.
 
-Do not globally copy this library's `.github\instructions`: project conventions
+Do not globally copy this library's `.github\instructions` or `java\instructions`: project conventions
 and library-maintenance instructions must not become universal user rules.
 
 ### Option B: repository level, available only in that project
@@ -320,30 +326,97 @@ that `appian-inventory` appears in `/agent` and that `/skills get appian-ba-anal
 (the skill folder must contain `tools/`, `docs/` and `agents/`). These agents are interactive
 only and are not copied by headless mode.
 
+### Which Java agent do I use?
+
+| I want to... | Agent | Stops for approval? |
+|---|---|---|
+| Build a feature or fix a bug in a Java application | `java-developer` | no |
+| Review a Java pull request | `java-reviewer` (locally: see the note below) | no, read-only |
+| Convert a Node or .NET backend, or exported Appian logic, to Spring Boot 4 | `conv-lead` | no, it runs until done or blocked |
+| Migrate .NET to Java step by step | `net-to-java-migration` | yes: intake, architecture, plan |
+| Migrate Appian to Java **and** Angular from live Appian | `appian-to-java-angular-migration` | yes: intake, architecture, plan |
+
+Do not pick `conv-backend-converter` yourself; `conv-lead` starts it. Do not mix routes in one application: they use
+different Spring Boot versions and package layouts ([Appian routes compared](JAVA_MODULE.md#two-routes-from-appian-to-java)).
+
+**`java-reviewer` locally:** it stops without its review guides, and only the headless (CI) installation copies them. To use it
+on your computer, copy the guides into the project once, and again after library updates:
+
+```bash
+mkdir -p "$HOME/repos/payments-service/.github/instructions/java"
+cp -n "$library"/java/instructions/java/*.md "$HOME/repos/payments-service/.github/instructions/java/"
+```
+
+`cp -n` keeps files that already exist, so remove an outdated guide first. Then give the agent the ticket text, the diff and the
+CI result; it cannot run commands.
+
+Open your application repository, not this library, pick the agent with `/agent`, and adapt one of these prompts.
+
+**Java change:**
+
+```text
+Add validation for a negative amount to the refund endpoint. Return the existing error format.
+Write the test first and run the Gradle checks. Do not commit or push.
+```
+
+**Appian logic to Spring Boot** (`conv-lead`; needs an Appian export, and a HAR recording to compare the web APIs):
+
+```text
+Use conv-lead to start a conversion slice: the KYC periodic review objects of export/ (Appian logic) to Spring Boot.
+Contract from recordings/webapi.har. Run continuously until done or blocked. Do not commit or push.
+```
+
+**Node or .NET to Spring Boot** (`conv-lead`):
+
+```text
+Use conv-lead to convert the whole application apps/shop-api (Node, Express) to Spring Boot.
+Run continuously until done or blocked. Do not commit or push.
+```
+
+Continue later with `Use conv-lead to continue slice <name>`; the state is in `.conversion/<name>/`. Choose the process
+engine, MongoDB target and group mapping first, in the `architecture` block of `conversion.profile.yaml` in the root of
+your application repository (copy it from `templates/` of the installed `convert` skill). A slice that needs an empty one is `blocked`. Setup and prerequisites: [conversion kit guide](../conversion-kit/docs/TEAM_GUIDE.md).
+
+**Appian to Java and Angular** (`appian-to-java-angular-migration`; first do the
+[prerequisites](../migrations/appian-to-java-angular/README.md#prerequisites)):
+
+```text
+Run stage 00 intake for the Appian application <name>. Use migration.config.json. Stop at awaiting-approval.
+```
+
+**.NET to Java with approvals** (`net-to-java-migration`; [guide](../migrations/net-to-java/README.md)):
+
+```text
+Use net-to-java-migration for stage 00 intake of this consumer's .NET project.
+Keep dotnet read-only; write artifacts under migration and Java only under java.
+Stop for human review; do not push, publish or deploy.
+```
+
 ### Which agent and files does a Spring Boot conversion use?
 
-Select `conv-lead`; it runs the 13 stages in order and hands them to the other agents. All stages use one skill,
+Select `conv-lead`; it runs the 13 stages in order and hands them to the other agents. All stages use the skill
 `convert`: each agent loads its `SKILL.md`, then the files for its stage. The example is Node.js to Spring Boot;
-paths are inside `.github/skills/convert/`.
+paths are inside `.github/skills/convert/`, and `<spring>` is the Java team's skill `java-spring-conversion` (in this library
+under `java/skills/`, after installation next to `convert`).
 
 | Stage | Agent | Main files it reads | Old skill |
 |---|---|---|---|
 | intake | `conv-lead` | `stages/01-intake.md`, `references/detection.md` | `conv-intake-router` |
 | prerequisites | `conv-discovery` | `stages/02-prerequisites.md` | `conv-prerequisites` |
-| discovery | `conv-discovery` | `stages/03-discovery.md`, `sources/node/inventory.md`, `references/logic-ledger.md` | part of `conv-workflow` |
-| oracle | `conv-oracle-author` | `stages/04-oracle.md`, `sources/node/oracle.md`, `references/replay.md` | `conv-quality-oracle` |
-| decide | `conv-decision-analyst` | `stages/05-decide.md`, `sources/node/capabilities.md`, `references/scoring.md` | `conv-decisions` |
-| plan | `conv-planner` | `stages/06-plan.md`, `sources/node/mapping-rules.md`, `references/work-units.md` | `conv-planning` |
-| scaffold | `conv-lead` | `stages/07-scaffold.md`, `targets/spring/overview.md` | `conv-target-spring-gradle` |
-| convert | `conv-backend-converter` | `stages/08-convert.md`, `targets/spring/code-style.md`, `sources/node/mapping-rules.md`, `references/lessons.md` | `conv-convert-loop`, `conv-lessons` |
+| discovery | `conv-discovery` | `stages/03-discovery.md`, `<spring>/sources/node/inventory.md`, `references/logic-ledger.md` | part of `conv-workflow` |
+| oracle | `conv-oracle-author` | `stages/04-oracle.md`, `<spring>/sources/node/oracle.md`, `references/replay.md` | `conv-quality-oracle` |
+| decide | `conv-decision-analyst` | `stages/05-decide.md`, `<spring>/sources/node/capabilities.md`, `references/scoring.md` | `conv-decisions` |
+| plan | `conv-planner` | `stages/06-plan.md`, `<spring>/sources/node/mapping-rules.md`, `references/work-units.md` | `conv-planning` |
+| scaffold | `conv-lead` | `stages/07-scaffold.md`, `<spring>/targets/spring/overview.md` | `conv-target-spring-gradle` |
+| convert | `conv-backend-converter` | `stages/08-convert.md`, `<spring>/targets/spring/code-style.md`, `<spring>/sources/node/mapping-rules.md`, `references/lessons.md` | `conv-convert-loop`, `conv-lessons` |
 | verify | `conv-lead` | `stages/09-verify.md`, `references/replay.md`, `references/contract-compare.md` | `conv-verify-triage` |
 | quality | `conv-test-author` | `stages/10-quality.md`, `references/quality-gates.md`, `references/test-authoring.md` | `conv-quality-tests` |
 | review | `conv-reviewer` | `stages/11-review.md`, `references/context-review.md`, `references/api-security-review.md` | `conv-review-report` |
 | final-verify | `conv-lead` | `stages/12-final-verify.md`, `references/replay.md` | `conv-verify-triage` |
 | report | `conv-reporter` | `stages/13-report.md`, `references/report-format.md` | `conv-review-report` |
 
-Each stage also reads `sources/node/overview.md` (formerly `conv-node-to-spring`). For .NET use `sources/dotnet/`, for
-Appian logic `sources/appian-logic/`. `conv-backend-converter` also uses `java-best-practices` when it is installed.
+Each stage also reads `<spring>/sources/node/overview.md` (formerly `conv-node-to-spring`). For .NET use `<spring>/sources/dotnet/`, for
+Appian logic `<spring>/sources/appian-logic/`. `conv-backend-converter` also uses `java-best-practices` when it is installed.
 Output files per stage: [conversion workflow](../conversion-kit/docs/WORKFLOW.md). If you installed the old `conv-*`
 skills, [remove them first](../conversion-kit/docs/TEAM_GUIDE.md).
 
@@ -361,8 +434,7 @@ For a deliberate Java DMTools alternative: "Assess switching the headless
 factory to Java DMTools; propose compatibility checks and rollback."
 This uses `dmtools-java` expertise without silently switching the runtime.
 
-**Java application example:** in a regular Copilot session, or the Java developer
-agent once installed:
+**Java application example:** in a regular Copilot session, or with `java-developer`:
 
 ```text
 Use the /java-best-practices skill to implement the approved payment validation
@@ -427,10 +499,19 @@ Reload/restart Copilot and repeat step 5 after every refresh.
 |---|---|
 | Agent/skill missing | Check home/project paths, filename/frontmatter and supported client; reload/restart |
 | Wrong agent selected | Check duplicate IDs; personal agents can win in CLI |
+| Java agents missing while this library itself is open | Copilot does not read `java/`; run the user-level install |
+| `Asset exists in both .github/ and java/` | The library has the same agent or skill twice; remove the copy in the wrong folder |
+| `The library itself cannot be the target project` | Give the path of your application repository, or use the `user` scope |
 | Missing skill reference | Copy the complete bundle from the company library checkout |
 | Conflicting Java/cloud/gate advice | Resolve against approved project constraints; Java builds use Gradle |
 | Missing MCP access | Use approved client authentication; never share tokens or bypass restrictions |
 | Factory needs execution or reproduction | Submit an approved Jenkins request; never run dmtools locally |
+
+### Change a Java agent or skill
+
+Edit it in this library's `java/` folder, never in an installed copy: the next installation refuses locally edited copies.
+Run `python3 scripts/check_library.py`, open a pull request, and after the merge everybody pulls and installs again.
+Rules for names and shared interfaces: [Java module](JAVA_MODULE.md).
 
 ### Headless installation for CI
 
@@ -442,9 +523,9 @@ bash .knab-agents/scripts/install-local-assets.sh headless . [--exclude NAME]...
 ```
 
 On Windows use `install-local-assets.ps1 -Scope Headless -RepositoryPath . [-Exclude NAME]`. Add `--dry-run`/`-DryRun` to preview.
-It copies the shared agents (`java-developer`, `java-reviewer`, `net-to-java-migration`, `appian-component-creator`, `appian-interface-converter`),
+It copies the shared agents (such as `java-developer`, `java-reviewer`, `net-to-java-migration` and `conv-lead`),
 skills and instructions into the project's `.github`, except what
-`.github/headless-excluded.txt` lists (the local-only factory agent and its skills).
+`.github/headless-excluded.txt` lists (the local-only factory agent with its skills, and the interactive Appian assets).
 Anything the project itself commits under the same path wins and is reported, so
 repo-specific agents, skills and instructions live in the project's own `.github`
 and apply both locally and headless. The project's `.dmtools` keeps only runner and
@@ -463,7 +544,7 @@ named artifact and resume only with matching versions/key through the approved
 mechanism. See the [implementation plan](IMPLEMENTATION_PLAN.md) for details.
 
 For .NET-to-Java specifically, the implemented
-[migration adapter](../.github/skills/net-to-java-migration/references/headless.md)
+[migration adapter](../java/skills/net-to-java-migration/references/headless.md)
 provides bounded native worker invocation, a standalone nonpublishing Teammate
 runner, sequential prerequisite/receipt checks and explicit retry archives.
 Its policy records the startup-resolved payload revision/digest; this is not a

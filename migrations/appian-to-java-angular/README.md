@@ -7,7 +7,8 @@ RED/GREEN/BUILD/SWAP, Appian Style Library, SSOT) with the library's migration g
 [merge analysis](../../docs/APPIAN-PIPELINE-MERGE.md) for what came from where and why.
 
 Single skill: [`appian-to-java-angular-migration`](../../.github/skills/appian-to-java-angular-migration/SKILL.md).
-Procedures, contracts, templates and guardrails are inside it.
+Procedures, contracts, templates and guardrails are inside it, except the Java step: that is the Java team's skill
+[`java-appian-generation`](../../java/skills/java-appian-generation/SKILL.md). The installers copy both.
 
 ## Pipeline
 

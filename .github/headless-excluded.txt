@@ -35,6 +35,7 @@ appian-analyser
 appian-interface-capture
 appian-migration-reviewer
 angular-developer
+java-appian-generation
 
 # Appian BA analysis (inventory, user stories, verification): interactive team use, not a headless run
 appian-ba-analysis

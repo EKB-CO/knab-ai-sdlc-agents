@@ -1,0 +1,8 @@
+# Java and Spring module, see docs/JAVA_MODULE.md. Everything else has no owner entry on purpose.
+# TODO before merging: replace @EKB-CO/REPLACE-WITH-JAVA-TEAM with the real team or usernames. They need write access to
+# this repository, otherwise GitHub ignores the entry.
+/java/                                               @EKB-CO/REPLACE-WITH-JAVA-TEAM
+/migrations/net-to-java/                             @EKB-CO/REPLACE-WITH-JAVA-TEAM
+/docs/JAVA_MODULE.md                                 @EKB-CO/REPLACE-WITH-JAVA-TEAM
+/scripts/check_library.py                            @EKB-CO/REPLACE-WITH-JAVA-TEAM
+/.github/workflows/java-module-check.yml             @EKB-CO/REPLACE-WITH-JAVA-TEAM

@@ -13,8 +13,8 @@ first converter runs. You own it; converters may not change it.
 3. **Run them on the original** `gates.original_tests.stability_runs` times (default 3). Record passed, failed, skipped,
    flaky (differing results) and a coverage baseline. An app with no tests has 0% baseline; say so. If tests
    cannot run, record why (`oracle/baseline.md`) and continue with the capture.
-4. **Capture the oracle for the kind.** Follow `sources/<source>/oracle.md` (`react`, `node`, `dotnet`, `appian-logic` or
-   `appian-ui`).
+4. **Capture the oracle for the kind.** Follow `sources/<source>/oracle.md` (`react` or `appian-ui`), for Spring kinds
+   `<spring>/sources/<source>/oracle.md` (`node`, `dotnet` or `appian-logic`).
    Backends that start here use the scripts of [replay](../references/replay.md), which also list source lines and
    planted bugs that no scenario notices.
    Run the captured suite on the original `gates.behaviour.stability_runs` times (default 3) on fresh state. Keep

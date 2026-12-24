@@ -12,6 +12,39 @@ Role selection does not grant approval, merge, deployment, or credential authori
 - [Team onboarding and usage guide](docs/TEAM_GUIDE.md): example-driven user-level
   or repository-only setup, project context, agent usage and troubleshooting.
 
+## Quick start
+
+1. Clone this library and install it, for all your projects (`user`) or for one project (`repository`):
+
+   ```bash
+   library="$HOME/repos/knab-ai-sdlc-agents"
+   git clone https://github.com/Ilyankova-CO/knab-ai-sdlc-agents.git "$library"
+
+   bash "$library/scripts/install-local-assets.sh" user
+   # or, for one project:
+   bash "$library/scripts/install-local-assets.sh" repository "$HOME/repos/payments-service"
+   ```
+
+   On Windows use `scripts\install-local-assets.ps1` ([commands](docs/TEAM_GUIDE.md#3-choose-where-to-install-agents-and-complete-skill-folders)).
+2. Open your **application** repository, start `copilot`, and pick an agent with `/agent`.
+3. Describe the work in plain words.
+
+| I want to... | Agent |
+|---|---|
+| Change or fix Java code | `java-developer` |
+| Review a Java pull request | `java-reviewer` ([needs extra files locally](docs/TEAM_GUIDE.md#which-java-agent-do-i-use)) |
+| Convert Node, .NET or Appian logic to Spring Boot, or React to Angular | `conv-lead` |
+| Migrate .NET to Java with human approval between stages | `net-to-java-migration` |
+| Migrate Appian to Java and Angular with human approval between stages | `appian-to-java-angular-migration` |
+| Analyse an Appian application and write user stories | `appian-inventory-coordinator`, then `appian-stories-coordinator` |
+| Design the headless factory | `ai-sdlc-factory-agent` |
+
+The assets are in two folders, `.github/` (shared) and `java/` (Java team). The installer combines them, so you run one
+command. To update, pull this library and run the same command again. Example prompts for Java work:
+[team guide](docs/TEAM_GUIDE.md#which-java-agent-do-i-use).
+
+## How it runs
+
 Two execution modes: local interactive GitHub Copilot Desktop/CLI, and the
 headless factory on approved CI workers. GitHub hosts source, PRs and reviews;
 the factory specialist supports GitHub Actions and Jenkins integration with
@@ -69,6 +102,13 @@ Headless mode never copies this local-only agent. Use the
 [team guide's copy scripts](docs/TEAM_GUIDE.md) for personal or repository scope;
 client discovery/invocation must still be checked in the chosen client.
 
+## Java and Spring module
+
+The Java team owns the Java and Spring agents and skills, including `java-spring-conversion`, the Spring side of the
+conversion kit. They live in [`java/`](java/README.md); the installers combine that folder with `.github/`.
+See [which Java agent to use](docs/TEAM_GUIDE.md#which-java-agent-do-i-use) and
+[what belongs to the module and how to change it](docs/JAVA_MODULE.md).
+
 ## Appian-to-Angular capability
 
 The `appian-component-creator` and `appian-interface-converter` agents and the
@@ -110,7 +150,7 @@ The native `net-to-java-migration` agent and self-contained skill now provide
 migration stages, bundled contracts/templates, semantic parity guidance and
 offline tooling. See the [migration guide](migrations/net-to-java/README.md).
 Local installers include them automatically. The bundled
-[headless adapter](.github/skills/net-to-java-migration/references/headless.md)
+[headless adapter](java/skills/net-to-java-migration/references/headless.md)
 generates a standalone nonpublishing Teammate job and implements bounded native
 invocation, prerequisite/approval-receipt checks, source safeguards and retry
 archives. Its mock integration is verified; real provider/CI execution, protected
@@ -136,7 +176,7 @@ bash scripts/install-local-assets.sh headless PROJECT_PATH [--exclude NAME]... [
 
 CI runs this after cloning the library, so a headless leg sees the same native
 `.github` layout a developer has locally; no skill body is pasted into prompts.
-It copies the whole catalog (agents, skills, instructions) into `PROJECT/.github`
+It copies the whole catalog (agents, skills, instructions from `.github` and `java`) into `PROJECT/.github`
 except entries in [`.github/headless-excluded.txt`](.github/headless-excluded.txt)
 (the local-only `ai-sdlc-factory-agent`, its 14 factory skills and library-maintenance
 notes) and any `--exclude` names (for example `net-to-java-migration`). It never parses
@@ -165,9 +205,6 @@ skill. See the [client onboarding guide](docs/CLIENT_ONBOARDING.md). Jenkins is 
 ```text
 .github\
   agents\ai-sdlc-factory-agent.agent.md
-  agents\net-to-java-migration.agent.md
-  agents\java-developer.agent.md      headless-capable dev/rework worker
-  agents\java-reviewer.agent.md       headless-capable read-only PR reviewer
   agents\appian-component-creator.agent.md    Appian palette component -> Angular analog
   agents\appian-interface-converter.agent.md  Appian interface -> Angular example
   agents\appian-to-java-angular-migration, appian-discovery, appian-analyser,
@@ -178,6 +215,7 @@ skill. See the [client onboarding guide](docs/CLIENT_ONBOARDING.md). Jenkins is 
          appian-verification-coordinator, plus 12 subagents (appian-inventory-*,
          appian-stories-*, appian-verify-*)   Appian BA analysis (interactive,
                                      independent of the pipeline above)
+  agents\conv-lead, conv-*            conversion kit: Node, .NET, Appian, React sources
   headless-excluded.txt              assets headless mode does not copy
   skills\
     dmtools-dart\SKILL.md
@@ -188,28 +226,29 @@ skill. See the [client onboarding guide](docs/CLIENT_ONBOARDING.md). Jenkins is 
     <11-focused-skills>\references\...
     token-spend-tracking\scripts\...
     token-spend-tracking\fixtures\ledger.json
-    java-best-practices\SKILL.md
-    java-best-practices\references\best-practices.md
-    java-best-practices\references\engineering-principles.md
-    java-best-practices\references\java-standards.md
-    java-best-practices\references\testing-standards.md
-    java-best-practices\references\iac-standards.md
-    net-to-java-migration\SKILL.md
-    net-to-java-migration\references\...
-    net-to-java-migration\templates\...
-    net-to-java-migration\scripts\...
+    convert\SKILL.md, stages\, sources\, targets\, references\, scripts\   conversion kit
     appian-style-library\SKILL.md
     appian-style-library\references\...
     appian-to-java-angular-migration\SKILL.md, references\..., templates\...
     appian-ba-analysis\SKILL.md, agents\, tools\, docs\   inventory, stories, verification
   instructions\
     common.instructions.md
-    java.instructions.md
     native-assets.instructions.md
     common\scope_and_git_hygiene.md
-    java\*.md                    demand-loaded supporting guides
+java\                           Java team module, installed together with .github
+  agents\net-to-java-migration.agent.md
+  agents\conv-backend-converter.agent.md
+  agents\java-developer.agent.md      headless-capable dev/rework worker
+  agents\java-reviewer.agent.md       headless-capable read-only PR reviewer
+  skills\java-best-practices\SKILL.md, references\...
+  skills\java-spring-conversion\SKILL.md, targets\spring\, sources\..., scripts\...
+  skills\java-appian-generation\SKILL.md   Java step of the Appian to Java + Angular migration
+  skills\net-to-java-migration\SKILL.md, references\..., templates\..., scripts\...
+  instructions\java.instructions.md, testing.instructions.md
+  instructions\java\*.md         demand-loaded supporting guides
 docs\                           implementation plan and team guide
 scripts\                        Windows/macOS local copy scripts and offline tests
+conversion-kit\                 conversion guides, container and verifier
 migrations\net-to-java\          migration usage and integration guide
 migrations\appian-to-angular\    Appian SAIL to Angular usage guide
 migrations\appian-to-java-angular\  Appian migration pipeline guide
@@ -227,10 +266,10 @@ integration changes belong in dmtools-dart and its effective wrappers.
 
 ## Current status
 
-All shared agents, skills and instructions now live under `.github`; the old
+All shared agents, skills and instructions now live under `.github`, the Java ones under `java`; the old
 root `skills` and `instructions` trees have been moved. There are 14 factory
 skills plus the native migration capability and
-[java-best-practices](.github/skills/java-best-practices/SKILL.md) stack skill.
+[java-best-practices](java/skills/java-best-practices/SKILL.md) stack skill.
 The Java skill is self-contained for personal or repository installation.
 The short native instruction files are separate from long demand-loaded guides;
 see [instruction layout](.github/instructions/README.md).

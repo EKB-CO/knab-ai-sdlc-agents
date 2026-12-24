@@ -327,7 +327,7 @@ The strategy (`05-test-strategy/test-strategy.json`) and `../gates.md` define th
    - **Conflicts** - as described in "Source of truth for interfaces".
    - Coverage / CRAP result against the gates, and the visual-verify verdict once available.
 
-**Complete when:** all unit + component tests pass with the mock service, line coverage and CRAP gates hold, visual output matches the Appian reference capture, every SAIL component is rendered from the Appian Style Library with no library gaps open, and no backend is required to run the app. Set the object GREEN (frontend) in `progress.json` / `migration-status.md`; Java starts for that feature only after Angular is GREEN (see `java-generation.md`).
+**Complete when:** all unit + component tests pass with the mock service, line coverage and CRAP gates hold, visual output matches the Appian reference capture, every SAIL component is rendered from the Appian Style Library with no library gaps open, and no backend is required to run the app. Set the object GREEN (frontend) in `progress.json` / `migration-status.md`; Java starts for that feature only after Angular is GREEN (see the `java-appian-generation` skill).
 
 ## Integrate task (frontend part)
 

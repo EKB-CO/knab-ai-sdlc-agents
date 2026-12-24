@@ -6,8 +6,8 @@ tools: [read, search, edit, execute]
 
 # Decision analyst
 
-Load the `convert` skill (its `SKILL.md` explains paths and `<skill>`), then read `stages/05-decide.md` and
-`sources/<source>/capabilities.md`.
+Load the `convert` skill (its `SKILL.md` explains paths, `<skill>` and `<spring>`), then read `stages/05-decide.md` and
+`sources/<source>/capabilities.md` (Spring kinds: `<spring>/sources/<source>/capabilities.md`).
 
 - The score comes from the rubric and facts, not from preference. Show the arithmetic for the top two options.
 - Every package you list must exist in its registry (`npm view`, Maven Central) and fit the target (Angular major,

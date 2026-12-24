@@ -17,16 +17,18 @@ def bash_path(path):
     return value
 
 
+def script_runtimes():
+    """Installed script runtimes. KNAB_TEST_RUNTIMES=powershell limits them, for Windows runners where bash may be WSL."""
+    wanted = os.environ.get("KNAB_TEST_RUNTIMES", "powershell,bash").split(",")
+    return [(name, shutil.which(name)) for name in ("powershell", "bash") if name in wanted and shutil.which(name)]
+
+
 class InstallTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="knab-install-test-")
         self.addCleanup(self.temporary.cleanup)
         self.base = Path(self.temporary.name).resolve()
-        self.runtimes = []
-        if shutil.which("powershell"):
-            self.runtimes.append(("powershell", shutil.which("powershell")))
-        if shutil.which("bash"):
-            self.runtimes.append(("bash", shutil.which("bash")))
+        self.runtimes = script_runtimes()
         self.assertTrue(self.runtimes, "Install PowerShell or Bash to run installer checks.")
 
     def fixture(self, runtime):
@@ -43,7 +45,7 @@ class InstallTests(unittest.TestCase):
         (skill / "SKILL.md").write_text("fixture skill\n", encoding="utf-8")
         (skill / "references" / "guide.md").write_text("nested guide\n", encoding="utf-8")
         shutil.copytree(
-            ROOT / ".github" / "skills" / "java-best-practices",
+            ROOT / "java" / "skills" / "java-best-practices",
             library / ".github" / "skills" / "java-best-practices",
         )
         project = library.parent / "project with spaces"
@@ -110,6 +112,58 @@ class InstallTests(unittest.TestCase):
                     self.assertEqual(project_skill.read_text(), "keep project skill\n")
                     self.assertFalse((target / "instructions").exists())
 
+    def add_java_root(self, library):
+        java = library / "java"
+        (java / "agents").mkdir(parents=True)
+        (java / "agents" / "java-dev.agent.md").write_text("java agent\n", encoding="utf-8")
+        (java / "skills" / "java-extra" / "references").mkdir(parents=True)
+        (java / "skills" / "java-extra" / "SKILL.md").write_text("java skill\n", encoding="utf-8")
+        (java / "skills" / "java-extra" / "references" / "r.md").write_text("java ref\n", encoding="utf-8")
+        (java / "README.md").write_text("team notes\n", encoding="utf-8")
+        return java
+
+    def test_java_root_is_installed_together_with_github_and_updated(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project, home = self.fixture(runtime)
+                java = self.add_java_root(library)
+                for scope, target in (("User", home / ".copilot"), ("Repository", project / ".github")):
+                    result = self.run_install(runtime, executable, library, project, home, scope)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("2 agent(s), 3 skill(s)", result.stdout)
+                    self.assertEqual((target / "agents" / "java-dev.agent.md").read_text(), "java agent\n")
+                    self.assertEqual((target / "agents" / "fixture.agent.md").read_text(), "fixture agent\n")
+                    self.assertEqual((target / "skills" / "java-extra" / "references" / "r.md").read_text(), "java ref\n")
+                    self.assertTrue((target / "skills" / "fixture" / "SKILL.md").is_file())
+                    self.assertFalse((target / "README.md").exists())
+                    self.assertFalse((target / "java").exists())
+                (java / "skills" / "java-extra" / "SKILL.md").write_text("new java skill\n", encoding="utf-8")
+                result = self.run_install(runtime, executable, library, project, home, "Repository")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("Update:", result.stdout)
+                self.assertEqual((project / ".github" / "skills" / "java-extra" / "SKILL.md").read_text(), "new java skill\n")
+
+    def test_asset_in_both_roots_is_refused(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project, home = self.fixture(runtime)
+                java = self.add_java_root(library)
+                shutil.copytree(library / ".github" / "skills" / "fixture", java / "skills" / "fixture")
+                result = self.run_install(runtime, executable, library, project, home, "Repository")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("exists in both", result.stderr)
+                self.assertFalse((project / ".github").exists())
+
+    def test_library_itself_is_refused_as_target(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, _, home = self.fixture(runtime)
+                self.add_java_root(library)
+                result = self.run_install(runtime, executable, library, library, home, "Repository")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("cannot be the target", result.stderr)
+                self.assertFalse((library / ".github" / "agents" / "java-dev.agent.md").exists())
+
     def test_conflict_preflight_preserves_all_existing_content(self):
         for runtime, executable in self.runtimes:
             with self.subTest(runtime=runtime):
@@ -131,8 +185,8 @@ class InstallTests(unittest.TestCase):
                 _, project, home = self.fixture(runtime)
                 result = self.run_install(runtime, executable, ROOT, project, home, "Repository", True)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                agent_count = len(list((ROOT / ".github" / "agents").glob("*.agent.md")))
-                skill_count = len(list((ROOT / ".github" / "skills").glob("*/SKILL.md")))
+                agent_count = sum(len(list((ROOT / r / "agents").glob("*.agent.md"))) for r in (".github", "java"))
+                skill_count = sum(len(list((ROOT / r / "skills").glob("*/SKILL.md"))) for r in (".github", "java"))
                 self.assertIn(f"{agent_count} agent(s), {skill_count} skill(s)", result.stdout)
                 self.assertFalse((project / ".github").exists())
 
@@ -202,11 +256,7 @@ class HeadlessTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory(prefix="knab-headless-test-")
         self.addCleanup(self.temporary.cleanup)
         self.base = Path(self.temporary.name).resolve()
-        self.runtimes = []
-        if shutil.which("powershell"):
-            self.runtimes.append(("powershell", shutil.which("powershell")))
-        if shutil.which("bash"):
-            self.runtimes.append(("bash", shutil.which("bash")))
+        self.runtimes = script_runtimes()
         self.assertTrue(self.runtimes)
         if not shutil.which("git"):
             self.skipTest("git is required for headless checks")
@@ -286,6 +336,31 @@ class HeadlessTests(unittest.TestCase):
                 self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
                 exclude = (project / ".git" / "info" / "exclude").read_text()
                 self.assertEqual(exclude.count("# knab-headless begin"), 1)
+
+    def test_java_root_is_copied_excluded_and_checked_for_duplicates(self):
+        for runtime, executable in self.runtimes:
+            with self.subTest(runtime=runtime):
+                library, project = self.fixture("java-" + runtime)
+                java = library / "java"
+                (java / "agents").mkdir(parents=True)
+                (java / "agents" / "java-dev.agent.md").write_text("java\n", encoding="utf-8")
+                for skill in ("java-a", "java-b"):
+                    (java / "skills" / skill).mkdir(parents=True)
+                    (java / "skills" / skill / "SKILL.md").write_text(f"{skill}\n", encoding="utf-8")
+                (java / "instructions" / "java").mkdir(parents=True)
+                (java / "instructions" / "java" / "style.md").write_text("style\n", encoding="utf-8")
+                result = self.run_headless(runtime, executable, library, project, ["java-b"])
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                github = project / ".github"
+                for present in ("agents/dev.agent.md", "agents/java-dev.agent.md", "skills/java-a/SKILL.md",
+                                "instructions/java/rules.md", "instructions/java/style.md"):
+                    self.assertTrue((github / present).is_file(), present)
+                self.assertFalse((github / "skills" / "java-b").exists())
+                self.assertEqual(self.git(project, "status", "--porcelain", "--untracked-files=all"), "")
+                (java / "instructions" / "java" / "rules.md").write_text("second copy\n", encoding="utf-8")
+                result = self.run_headless(runtime, executable, library, project)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("exists in both", result.stderr)
 
     def test_tracked_project_assets_win_and_are_reported(self):
         for runtime, executable in self.runtimes:

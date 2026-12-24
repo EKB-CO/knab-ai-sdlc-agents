@@ -2,8 +2,8 @@
 
 Converts the logic of an Appian application (expression rules, constants, data types and stores, integrations, process
 models, web APIs, groups) to Spring Boot 4 on Java 21: Flyway schema, rule beans, BPMN plus delegates, REST controllers
-with the Appian paths, Azure AD security. Kind `appian-spring`, source `sources/appian-logic/`, target
-`targets/spring/`.
+with the Appian paths, Azure AD security. Kind `appian-spring`, source `sources/appian-logic/` and target
+`targets/spring/`, both in the `java-spring-conversion` skill.
 
 ## Prerequisites
 

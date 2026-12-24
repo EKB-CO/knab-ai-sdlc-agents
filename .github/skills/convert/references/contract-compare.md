@@ -27,7 +27,7 @@
 
 1. Start the original on a **fresh scratch database** (template copy), with every env var it reads at its literal
    default or a probe value. The Java app later gets the same environment.
-2. Run the probe set (`sources/<source>/oracle.md`) in order and write `oracle/recording-1.json`.
+2. Run the probe set (`<spring>/sources/<source>/oracle.md`) in order and write `oracle/recording-1.json`.
 3. Restore the database to the same template state, run the same probes again, write `oracle/recording-2.json`.
 4. `node <skill>/scripts/contract-diff.mjs volatile oracle/recording-1.json oracle/recording-2.json --out oracle/volatile.json`
    lists the body paths whose values differ between the two recordings (timestamps, random ids). Review it: a field

@@ -3,7 +3,7 @@
 Purpose: know exactly what the slice contains, from the code, before anything is decided or converted. Read the files;
 do not guess from names. Prefer the project's own tools (`tsc --listFiles`, `rg`, `dotnet` project files, the build
 tool's dependency report) over reading by eye when the slice is larger than a few files. The inventory
-procedure per source is in `sources/<source>/inventory.md`; this page is what every kind records.
+procedure per source is in `sources/<source>/inventory.md` (Spring kinds: `<spring>/sources/<source>/inventory.md`); this page is what every kind records.
 
 ## Outputs
 
@@ -43,8 +43,8 @@ Package manager and workspace tool; framework and build tool; language (JS or TS
 fetching, forms, styling, i18n, env access, existing tests (framework and count). For servers: routes with full
 paths (mount prefixes included), methods, parameters, body shapes and validation, status codes a handler can send,
 middleware order, SQL strings (table, operation, columns), ORM access, env vars with literal defaults. Map each
-external dependency to a **capability key** using `sources/<source>/capabilities.md`; the decide stage
-works from those keys.
+external dependency to a **capability key** using `sources/<source>/capabilities.md`
+(Spring kinds: `<spring>/sources/<source>/capabilities.md`); the decide stage works from those keys.
 
 ## Exit
 

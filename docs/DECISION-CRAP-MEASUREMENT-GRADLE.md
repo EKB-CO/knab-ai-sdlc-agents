@@ -87,7 +87,7 @@ Cons:
 
 1. Which option is the approved approach (A, B or C)?
 2. Is the stricter coverage metric in Option A (lower of instruction and branch) acceptable, or should the line-coverage gate remain the sole coverage measure?
-3. Should the CRAP and coverage gates be aligned across the pipeline? Migration defaults are CRAP <= 8 and coverage >= 90%, while `.github/instructions/java/review_checklist.md` currently uses CRAP <= 12 and coverage >= 93%.
+3. Should the CRAP and coverage gates be aligned across the pipeline? Migration defaults are CRAP <= 8 and coverage >= 90%, while `java/instructions/java/review_checklist.md` currently uses CRAP <= 12 and coverage >= 93%.
 4. Who owns the spike and the version approval and review (supply-chain check)?
 
 ## 6. Follow-up work once decided

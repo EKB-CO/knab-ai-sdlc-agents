@@ -3,12 +3,12 @@
 One guide per kind. Every kind runs the same stages ([docs/WORKFLOW.md](../docs/WORKFLOW.md)) with the same agent,
 `conv-lead`; only the oracle, the inventory and the mapping rules differ.
 
-| Kind | Guide | Source folder in the `convert` skill |
+| Kind | Guide | Source folder (Spring kinds: in `java-spring-conversion`, others: in `convert`) |
 |---|---|---|
 | `react-angular` | [react-to-angular](react-to-angular/README.md) | [sources/react/](../../.github/skills/convert/sources/react/overview.md) |
-| `node-spring` | [node-to-spring](node-to-spring/README.md) | [sources/node/](../../.github/skills/convert/sources/node/overview.md) |
-| `dotnet-spring` | [dotnet-to-spring](dotnet-to-spring/README.md) | [sources/dotnet/](../../.github/skills/convert/sources/dotnet/overview.md) |
-| `appian-spring` | [appian-logic-to-spring](appian-logic-to-spring/README.md) | [sources/appian-logic/](../../.github/skills/convert/sources/appian-logic/overview.md) |
+| `node-spring` | [node-to-spring](node-to-spring/README.md) | [sources/node/](../../java/skills/java-spring-conversion/sources/node/overview.md) |
+| `dotnet-spring` | [dotnet-to-spring](dotnet-to-spring/README.md) | [sources/dotnet/](../../java/skills/java-spring-conversion/sources/dotnet/overview.md) |
+| `appian-spring` | [appian-logic-to-spring](appian-logic-to-spring/README.md) | [sources/appian-logic/](../../java/skills/java-spring-conversion/sources/appian-logic/overview.md) |
 | `appian-angular` | [appian-ui-to-angular](appian-ui-to-angular/README.md) | [sources/appian-ui/](../../.github/skills/convert/sources/appian-ui/overview.md) |
 
 Order when you convert both sides of one application: backend first (`node-spring`, `dotnet-spring`, or

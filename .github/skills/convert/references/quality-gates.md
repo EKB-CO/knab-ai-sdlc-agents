@@ -1,6 +1,6 @@
 # Quality gates per target
 
-Configured by the scaffold (see `targets/angular/overview.md` and `targets/spring/overview.md`); the stage only runs them.
+Configured by the scaffold (see `targets/angular/overview.md` and `<spring>/targets/spring/overview.md`); the stage only runs them.
 
 ## Angular target
 

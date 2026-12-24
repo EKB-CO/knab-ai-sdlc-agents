@@ -32,8 +32,9 @@ or role of Eduardo's pipeline.
    `java-developer`; and one stage worker `appian-to-java-angular-migration` (the orchestrator, shortened).
    This follows the plan's rule to avoid an agent per role/stack/direction while preserving the Appian read-only
    tool boundary.
-3. **Procedures live in one skill** (`references/procedures/*.md`, 12 files), loaded on demand, with the contract
-   (`stages.json`), guardrails, gates, workspace layout, styling reference and artifact templates beside them.
+3. **Procedures live in one skill** (`references/procedures/*.md`), loaded on demand; the Java step is the Java team's skill
+   `java-appian-generation` in `java/skills/`. The contract (`stages.json`),
+   guardrails, gates, workspace layout, styling reference and artifact templates are beside the procedures.
 4. **Machine artifacts and stage documents coexist.** Alina's JSON (discovery, analysis, plan, ADR, SSOT, progress)
    stays in `<workspace>/appian/` and is the source for tooling; Eduardo-style documents (`architecture.md`, ADRs,
    `plan.md`, task files, test strategy, parity report) are rendered from it and are what humans approve.

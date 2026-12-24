@@ -4,7 +4,7 @@ Create the empty target project with every quality gate wired, before any unit i
 
 | Kind | Procedure |
 |---|---|
-| `node-spring`, `dotnet-spring`, `appian-spring` | [targets/spring/overview.md](../targets/spring/overview.md), section Scaffold: run `scripts/scaffold-spring.mjs` |
+| `node-spring`, `dotnet-spring`, `appian-spring` | [targets/spring/overview.md](../../java-spring-conversion/targets/spring/overview.md), section Scaffold: run `<spring>/scripts/scaffold-spring.mjs` |
 | `react-angular`, `appian-angular` | [targets/angular/overview.md](../targets/angular/overview.md), section Scaffold |
 
 `appian-angular` also needs the typed client from [upstream.md](../sources/appian-ui/upstream.md).

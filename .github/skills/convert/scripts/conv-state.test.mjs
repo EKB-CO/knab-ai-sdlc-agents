@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { close, init, loadContract, main, next, parseFrontmatter, reset, sequence, validate } from './conv-state.mjs'
 import { refresh, update } from './logic-ledger.mjs'
@@ -343,6 +344,27 @@ test('convert and final-verify of a Spring slice need code that passes the struc
   const good = springSlice()
   passUpTo(good, 'convert')
   assert.doesNotMatch(validate(good).errors.join('\n'), /ItemController/)
+})
+
+test('without the java-spring-conversion skill Spring slices fail the structure check and Angular slices still work', async () => {
+  const skills = fs.mkdtempSync(path.join(os.tmpdir(), 'conv-alone-'))
+  fs.cpSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), path.join(skills, 'convert'), { recursive: true })
+  const alone = await import(pathToFileURL(path.join(skills, 'convert', 'scripts', 'conv-state.mjs')).href)
+
+  const spring = springSlice()
+  passUpTo(spring, 'convert')
+  assert.match(alone.validate(spring).errors.join('\n'), /stage convert: .*install the java-spring-conversion skill/)
+  assert.doesNotMatch(validate(spring).errors.join('\n'), /java-spring-conversion/)
+
+  const angular = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'conv-angular-')), '.conversion', 'demo')
+  alone.init(angular, { kind: 'react-angular', slice: 'demo' })
+  edit(angular, (run) => {
+    run.target.path = 'apps/demo'
+  })
+  put(path.join(target(angular), 'src/main.ts'), 'export {}\n')
+  passUpTo(angular, 'convert')
+  assert.deepEqual(alone.validate(angular), validate(angular))
+  assert.doesNotMatch(alone.validate(angular).errors.join('\n'), /java-spring-conversion/)
 })
 
 test('the logic ledger gates the stages of a backend slice', () => {

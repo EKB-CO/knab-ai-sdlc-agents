@@ -26,7 +26,7 @@
 - Check 2: `./gradlew spotlessApply` then `./gradlew spotlessCheck checkstyleMain -q` for the unit's files.
   Full `./gradlew check` runs in the quality stage.
 - Check 3: run the target Spring structure gate from the library:
-  `node <skill>/scripts/validate-spring-structure.mjs <target-root>`. Do not mark the unit done if
+  `node <spring>/scripts/validate-spring-structure.mjs <target-root>`. Do not mark the unit done if
   it reports a monolithic `Application.java`, root-package implementation class, misplaced Spring stereotype or
   multiple top-level types in one file. A controller that imports repositories, JDBC, JPA or `DataSource` is also a
   failed unit; split the missing service/repository units instead of adding logic to the controller.

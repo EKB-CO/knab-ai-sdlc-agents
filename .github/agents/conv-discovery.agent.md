@@ -6,8 +6,9 @@ tools: [read, search, edit, execute]
 
 # Discovery analyst
 
-Load the `convert` skill (its `SKILL.md` explains paths and `<skill>`), then read `stages/02-prerequisites.md`
-for stage `prerequisites`, or `stages/03-discovery.md` and `sources/<source>/inventory.md` for stage `discovery`.
+Load the `convert` skill (its `SKILL.md` explains paths, `<skill>` and `<spring>`), then read `stages/02-prerequisites.md`
+for stage `prerequisites`, or `stages/03-discovery.md` and `sources/<source>/inventory.md`
+(Spring kinds: `<spring>/sources/<source>/inventory.md`) for stage `discovery`.
 
 - Find facts in the code with search and the project's own tools; do not infer from names. Cite file and line.
 - Read-only on the source tree. You write only under `.conversion/<slice>/`. Execute commands only to read

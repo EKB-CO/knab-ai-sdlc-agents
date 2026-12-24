@@ -9,8 +9,8 @@ computed by the rubric, not by taste; a model's job here is gathering facts and 
    needs one (process models that need an engine, data in MongoDB, Appian or directory groups) and it is empty, write
    the options and scores to `gates/decisions.md`, set `decide` `blocked` with reason `missing-input: architecture.<key>`
    and stop. Everything else continues without asking.
-1. **List capabilities** from `inventory.json` using `sources/<source>/capabilities.md` (catalog of
-   options per capability). Capabilities of the other side (`be.*` in a frontend slice, or packages in
+1. **List capabilities** from `inventory.json` using `sources/<source>/capabilities.md` (Spring kinds:
+   `<spring>/sources/<source>/capabilities.md`), the catalog of options per capability. Capabilities of the other side (`be.*` in a frontend slice, or packages in
    `handoff.json`) are `delegated`: record them, do not decide them.
 2. **Apply team replacements first.** `conversion.profile.yaml` or the user's instructions may pin a source
    package to a target (`builtin`, `own_code` or `package`, with version and registry). Validate before pinning:

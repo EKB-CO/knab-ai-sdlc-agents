@@ -1,7 +1,7 @@
 # AI Factory to Copilot kit: what became what
 
 For each part of the factory: where its logic lives in the kit, or why it is not there. Paths are inside the skill
-`.github/skills/convert/`. The factory is the source
+`.github/skills/convert/`; `<spring>` is `java/skills/java-spring-conversion/`. The factory is the source
 (`docs/FRONTEND-PIPELINE.md`, `BACKEND-PIPELINE.md`, `APPIAN-PIPELINE.md`, `DOTNET-PIPELINE.md`, `REVIEW-PROCESS.md`,
 `config/steps.yaml`, `config/rules`, `config/capabilities`, `config/lessons.yaml` in the AI Factory repository).
 
@@ -11,14 +11,14 @@ For each part of the factory: where its logic lives in the kit, or why it is not
 |---|---|
 | Run record, workspace copy, initial commit | `run.json`, branch `conv/<slice>`, read-only source (`stages/01-intake.md`) |
 | Prerequisites scan and missing-value handling | `stages/02-prerequisites.md`: names only, values from the environment, mock/skip/warn/block without asking |
-| Discovery (monorepo, stack, inventory, capabilities) | `stages/03-discovery.md` plus `sources/<source>/inventory.md`; read by the agent instead of ts-morph or Roslyn |
-| Run the original | `sources/<source>/oracle.md` (React serve and proxy, Node and .NET scratch services) |
+| Discovery (monorepo, stack, inventory, capabilities) | `stages/03-discovery.md` plus `sources/<source>/inventory.md` (Spring kinds: `<spring>/sources/<source>/inventory.md`); read by the agent instead of ts-morph or Roslyn |
+| Run the original | `sources/<source>/oracle.md` (Spring kinds: `<spring>/sources/<source>/oracle.md`) (React serve and proxy, Node and .NET scratch services) |
 | Quality Agent: test assessment, baseline, mutation | `stages/04-oracle.md` (`test-assessment.md`) |
-| Capture behaviour or contract, stability, floor, oracle checkpoint | `sources/<source>/oracle.md`, `references/oracle-gates.md`, `gates/oracle.md` |
-| Decide (catalog, scoring, precedent, replacements) and decisions checkpoint | `stages/05-decide.md`, `sources/<source>/capabilities.md`, `gates/decisions.md` |
+| Capture behaviour or contract, stability, floor, oracle checkpoint | `sources/<source>/oracle.md` (Spring kinds: `<spring>/sources/<source>/oracle.md`), `references/oracle-gates.md`, `gates/oracle.md` |
+| Decide (catalog, scoring, precedent, replacements) and decisions checkpoint | `stages/05-decide.md`, `sources/<source>/capabilities.md` (Spring kinds: `<spring>/sources/<source>/capabilities.md`), `gates/decisions.md` |
 | Plan (units, order, rules) | `stages/06-plan.md`, `unit-order.mjs` |
 | Test plan (acceptance criteria) | `references/test-plan.md` |
-| Scaffold (Angular and Spring templates) | `targets/angular/overview.md`, `targets/spring/overview.md` |
+| Scaffold (Angular and Spring templates) | `targets/angular/overview.md`, `<spring>/targets/spring/overview.md` |
 | Convert (context pack, per-unit check, fix loop, arena) | `stages/08-convert.md`, `repair-discipline.md`; arena dropped |
 | Incremental route e2e, Verify, triage, contract replay | `stages/09-verify.md`, `contract-diff.mjs` |
 | Code quality, unit tests, coverage bands | `stages/10-quality.md`, `coverage-summary.mjs` |
@@ -27,9 +27,9 @@ For each part of the factory: where its logic lives in the kit, or why it is not
 | Final verify, combined check | `stages/12-final-verify.md` |
 | Report (metrics, summary, numbers rule) | `stages/13-report.md`, `references/report-format.md`, `check-report-numbers.mjs` |
 | Final checkpoint, redo | `gates/final.md`, `conv-state.mjs reset` |
-| Appian: export reader, SAIL, BPMN generation, schema, rule cases | `sources/appian-logic/` (procedures by hand) |
+| Appian: export reader, SAIL, BPMN generation, schema, rule cases | `<spring>/sources/appian-logic/` (procedures by hand) |
 | Appian UI: manifest from inventory, upstream OpenAPI | `sources/appian-ui/overview.md` |
-| .NET: Roslyn inventory, facade, Mongo to Postgres | `sources/dotnet/overview.md` |
+| .NET: Roslyn inventory, facade, Mongo to Postgres | `<spring>/sources/dotnet/overview.md`, `<spring>/sources/dotnet/mongo-to-postgres.md` |
 
 ## LLM roles
 

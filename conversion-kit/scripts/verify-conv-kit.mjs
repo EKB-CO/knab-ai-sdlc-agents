@@ -3,10 +3,10 @@
 //
 //   node conversion-kit/scripts/verify-conv-kit.mjs [library root]
 //
-// Scope: the convert skill, the conv- agents and instructions under .github, and everything under conversion-kit/.
+// Scope: the convert and java-spring-conversion skills, the conv- agents and instructions under .github, and everything under conversion-kit/.
 // Other library assets are never checked or changed, only read to detect name collisions.
-// Checks: Copilot format of the skill and agents; one SKILL.md, no conv- skills next to it; every Markdown file of the
-// skill is linked from SKILL.md; every stage of stages.json has its file; size budgets; relative links and skill paths
+// Checks: Copilot format of the skills and agents; one SKILL.md each, no conv- skills next to them; every Markdown file of a
+// skill is linked from its SKILL.md; every stage of stages.json has its file; size budgets; relative links and skill paths
 // resolve; JSON files parse; every script has a test; every conv- agent that is mentioned exists; nothing that only
 // works in another assistant; no obvious secrets. Exit code 0 when clean, 1 when there are problems.
 import fs from 'node:fs'
@@ -15,6 +15,8 @@ import { fileURLToPath } from 'node:url'
 
 const PREFIX = 'conv-'
 const SKILL = 'convert'
+// The Spring side of the kit, owned by the Java team. Installed next to the convert skill.
+const SPRING_SKILL = 'java-spring-conversion'
 // Limits of the Copilot formats: skill description 1024 characters, agent file 30,000 characters.
 const MAX_DESCRIPTION = 1024
 const MAX_AGENT_CHARS = 30000
@@ -109,35 +111,44 @@ export function verifyConvKit(root) {
   }
 
   for (const name of list(skillsDir).filter((n) => n.startsWith(PREFIX))) {
-    add(path.join(skillsDir, name), `the kit is one skill: move this into ${SKILL}/`)
+    add(path.join(skillsDir, name), `the kit has no conv- skills: move this into ${SKILL}/ or ${SPRING_SKILL}/`)
   }
 
   const skillDir = path.join(skillsDir, SKILL)
-  const skillFile = path.join(skillDir, 'SKILL.md')
-  if (!fs.existsSync(skillFile)) add(skillFile, 'SKILL.md is missing')
-  else {
-    const files = walk(skillDir)
-    scope.push(...files)
-    const text = fs.readFileSync(skillFile, 'utf8')
-    const meta = frontmatter(text)
-    if (!meta) add(skillFile, 'frontmatter is missing')
+  const springDir = path.join(skillsDir, SPRING_SKILL)
+  const checkSkill = (skillName) => {
+    const skillDir = path.join(skillsDir, skillName)
+    const skillFile = path.join(skillDir, 'SKILL.md')
+    if (!fs.existsSync(skillFile)) add(skillFile, 'SKILL.md is missing')
     else {
-      if (meta.name !== SKILL) add(skillFile, `name must be ${SKILL}`)
-      if (!meta.description) add(skillFile, 'description is missing')
-      else if (meta.description.length > MAX_DESCRIPTION) add(skillFile, `description is longer than ${MAX_DESCRIPTION} characters`)
-      if (/:\s/.test(meta.description ?? '') && !/^["']/.test(meta.description)) add(skillFile, 'description has an unquoted ": ", which is invalid YAML')
+      const files = walk(skillDir)
+      scope.push(...files)
+      const text = fs.readFileSync(skillFile, 'utf8')
+      const meta = frontmatter(text)
+      if (!meta) add(skillFile, 'frontmatter is missing')
+      else {
+        if (meta.name !== skillName) add(skillFile, `name must be ${skillName}`)
+        if (!meta.description) add(skillFile, 'description is missing')
+        else if (meta.description.length > MAX_DESCRIPTION) add(skillFile, `description is longer than ${MAX_DESCRIPTION} characters`)
+        if (/:\s/.test(meta.description ?? '') && !/^["']/.test(meta.description)) add(skillFile, 'description has an unquoted ": ", which is invalid YAML')
+      }
+      if (lineCount(text) > MAX_SKILL_LINES) add(skillFile, `SKILL.md is longer than ${MAX_SKILL_LINES} lines: move detail to references/`)
+      const linked = new Set(markdownLinks(text).map((link) => path.resolve(skillDir, link.split('#')[0])))
+      for (const file of files) {
+        const base = path.basename(file)
+        if (base === 'SKILL.md' && file !== skillFile) add(file, 'only one SKILL.md is allowed: name it overview.md')
+        else if (base.endsWith('.md') && file !== skillFile && !linked.has(file)) add(file, 'is not linked from SKILL.md')
+        if (path.dirname(file) !== path.join(skillDir, 'scripts') || base.startsWith('_')) continue
+        const testName = base.endsWith('.mjs') && !base.endsWith('.test.mjs') ? base.replace(/\.mjs$/, '.test.mjs')
+          : base.endsWith('.py') && !base.startsWith('test_') ? `test_${base}` : null
+        if (testName && !fs.existsSync(path.join(path.dirname(file), testName))) add(file, 'script has no test next to it')
+      }
     }
-    if (lineCount(text) > MAX_SKILL_LINES) add(skillFile, `SKILL.md is longer than ${MAX_SKILL_LINES} lines: move detail to references/`)
-    const linked = new Set(markdownLinks(text).map((link) => path.resolve(skillDir, link.split('#')[0])))
-    for (const file of files) {
-      const base = path.basename(file)
-      if (base === 'SKILL.md' && file !== skillFile) add(file, 'only one SKILL.md is allowed: name it overview.md')
-      else if (base.endsWith('.md') && file !== skillFile && !linked.has(file)) add(file, 'is not linked from SKILL.md')
-      if (path.dirname(file) !== path.join(skillDir, 'scripts') || base.startsWith('_')) continue
-      const testName = base.endsWith('.mjs') && !base.endsWith('.test.mjs') ? base.replace(/\.mjs$/, '.test.mjs')
-        : base.endsWith('.py') && !base.startsWith('test_') ? `test_${base}` : null
-      if (testName && !fs.existsSync(path.join(path.dirname(file), testName))) add(file, 'script has no test next to it')
-    }
+  }
+  checkSkill(SKILL)
+  checkSkill(SPRING_SKILL)
+
+  if (fs.existsSync(path.join(skillDir, 'SKILL.md'))) {
     const contract = path.join(skillDir, 'references', 'stages.json')
     if (!fs.existsSync(contract)) add(contract, 'stage contract is missing')
     else {
@@ -181,9 +192,12 @@ export function verifyConvKit(root) {
     for (const pattern of SECRET) if (pattern.test(text)) add(file, `looks like a secret (${pattern})`)
     if (/\.(md|json|ya?ml|mjs|py)$/.test(rel) && !path.basename(file).startsWith('verify-conv-kit') && FOREIGN.test(text)) add(file, `works only in another assistant: ${FOREIGN.exec(text)[0]}`)
     if (rel.endsWith('.md')) {
-      // `stages/x.md` and `<skill>/scripts/x` written as code are paths inside the skill.
-      for (const match of text.matchAll(/(?:<skill>\/|(?<=`))((?:stages|sources|targets|references|scripts)\/[\w./-]+\.\w+)/g)) {
-        if (![skillDir, root].some((base) => fs.existsSync(path.join(base, match[1])))) add(file, `skill path ${match[1]} does not exist`)
+      // `stages/x.md` written as code is a path inside the file's own skill (convert for kit files);
+      // `<skill>/x` is always inside convert and `<spring>/x` inside java-spring-conversion.
+      const ownDir = file.startsWith(springDir + path.sep) ? springDir : skillDir
+      for (const match of text.matchAll(/(?:<(skill|spring)>\/|(?<=`))((?:stages|sources|targets|references|scripts)\/[\w./-]+\.\w+)/g)) {
+        const bases = match[1] === 'spring' ? [springDir] : match[1] === 'skill' ? [skillDir] : [ownDir, root]
+        if (!bases.some((base) => fs.existsSync(path.join(base, match[2])))) add(file, `skill path ${match[2]} does not exist`)
       }
       for (const link of markdownLinks(text)) {
         if (/^(https?:|mailto:|#)/.test(link)) continue
