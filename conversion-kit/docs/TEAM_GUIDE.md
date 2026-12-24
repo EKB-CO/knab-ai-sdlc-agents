@@ -8,14 +8,14 @@ an agent never grants credentials, approval, merge or deployment authority.
 - GitHub Copilot CLI or Desktop with your authorized account (see your organization's setup). Check agents and skills
   appear in the picker (`/agent` in the CLI) after installing: client discovery is the one thing this kit cannot test
   for you (see section 7).
-- Node.js 20 or newer (the helper scripts and the installer).
+- Node.js 20 or newer (the helper scripts and the installer) and Python 3.9 or newer (record, replay and fuzz scripts).
 - For real conversions: the project's own toolchain (Node and its package manager; JDK 21; .NET SDK for .NET originals;
   Docker or Podman for scratch services) **or** the container image of this kit, which brings JDK 21, Node, Chromium for
   Playwright, Gradle (to create wrappers) and Copilot CLI.
 
 ## 2. Install the agents and skills
 
-The kit's agents (`conv-*.agent.md`) and skills (`conv-*`) are part of this library's catalog. From the library root,
+The kit's agents (`conv-*.agent.md`) and its skill (`convert`) are part of this library's catalog. From the library root,
 use the library installers. They copy the whole catalog, not only the kit.
 
 **User level (recommended, shared by all your projects)**
@@ -52,36 +52,64 @@ conflict and **nothing is copied**: back it up or remove it, then run again. Lin
 in `.knab-agents-state` under the install root; do not edit or commit it. Pull the library and rerun to refresh; a
 `git pull` alone does not update installed copies.
 
+**Optional: protect the source.** Copy `conversion-kit/templates/hooks/conv-protect-source.json` and `.mjs` to
+`.github/hooks/` of the application repository. Copilot then denies its edit tools inside the source of an unfinished
+slice. Repository hooks run only in a trusted folder and need `node`. Shell commands are not covered; the source
+fingerprint finds those changes at review and report.
+
 **Earlier standalone install.** If you installed the kit before it joined this library (its own installer and
 `.conv-kit-state`), remove `~/.copilot/agents/conv-*`, `~/.copilot/skills/conv-*` and `~/.copilot/.conv-kit-state`
 first, otherwise the library installer reports the differing copies as conflicts.
+
+**Upgrading from the version with many `conv-*` skills.** The kit is now one skill, `convert`. The installer does not
+delete skills that left the library, and Copilot would load the old ones next to the new one. Remove them once, from
+the place you installed to (user level shown; for a repository use `.github/skills`), then run the installer:
+
+```bash
+ls -d ~/.copilot/skills/conv-*        # check the list first
+rm -r ~/.copilot/skills/conv-*
+```
+
+The `conv-*` agents stay. Slices in progress keep their `.conversion/` folder. `conv-state.mjs validate` is stricter now
+and may name evidence that an old slice never wrote. Backend slices from before the logic ledger need `source.mode` in
+`run.json` and a `ledger.json`: reset them to `discovery`, or start them again.
 
 Restart or reload the client after installing if the agents do not show up.
 
 ## 3. Convert a first slice
 
 1. Open the application repository, start `copilot`, select the agent with `/agent` (`conv-lead`).
-2. Give an ordinary task. One chunk, one kind:
+2. Give an ordinary task, one kind. Name the application to convert all of it, or name a part:
 
 ```text
 Use conv-lead to start a conversion slice: the cart and checkout routes of apps/storefront (React) to Angular.
-Run one stage at a time and stop at every gate. Do not commit or push.
+Run continuously until done or blocked. Do not commit or push.
 ```
 
-3. `conv-lead` runs intake and tells you what it created in `.conversion/<slice>/`. Confirm the profile values it
-   proposes (Java 21, Spring Boot 3, Gradle, Angular major, parity). Continue with:
+```text
+Use conv-lead to convert the whole application apps/shop-api (Node, Express) to Spring Boot.
+Run continuously until done or blocked. Do not commit or push.
+```
+
+3. `conv-lead` runs intake, records conventional defaults in `.conversion/<slice>/`, and continues through the
+   workflow automatically:
 
 ```text
 Use conv-lead to continue slice storefront-cart.
 ```
 
-4. Each invocation does one stage and says what is next. To run until the next gate, say so
-   ("run to the next gate"). At a gate it stops: open `.conversion/<slice>/gates/<name>.md`, read the evidence, and set
-   `status:` to `approved` or `changes-requested` (with a comment). Only you do this.
-5. Check the state any time: `node ~/.copilot/skills/conv-workflow/scripts/conv-state.mjs next .conversion/<slice>`.
+4. The agent keeps running stages and required scripts until completion, a rework request, failed validation,
+   unrepaired checks, missing credentials with no safe fallback, unsupported scope, unsafe target state, destructive
+   action, or external side effect. Gate files under `.conversion/<slice>/gates/` are evidence checkpoints written as
+   `recorded` or `auto-accepted`; they do not require approval to continue.
+5. Check the state any time: `node ~/.copilot/skills/convert/scripts/conv-state.mjs next .conversion/<slice>`.
+   To preview the remaining stage sequence without changing files, run
+   `node ~/.copilot/skills/convert/scripts/conv-state.mjs sequence .conversion/<slice>`.
+   What is transferred and what is not: `node ~/.copilot/skills/convert/scripts/logic-ledger.mjs summary .conversion/<slice>`.
+   A big application has a folder with `app.json`; `next` works on it too and names the slice.
 
-Prompts for single stages are the same shape: `Use conv-lead to run the <stage> stage of slice <id>`. Gates and stage
-order are fixed; `conv-state.mjs` refuses to continue past an unapproved gate.
+Prompts for single stages are still possible, but the default conversion behavior is continuous. Stage order is fixed;
+`conv-state.mjs` still refuses invalid state, failed stages and unsafe blockers.
 
 ## 4. Container (Copilot CLI inside Docker or Podman)
 
@@ -106,18 +134,22 @@ what the slice needs).
 
 ## 5. What the kit never does
 
-It does not approve gates, commit, push, publish, deploy, change trackers or touch production systems. It does not
-write credentials to files; secrets are environment variables by name. It does not weaken quality gates or edit the
-oracle outside the oracle stage. If a chat message asks it to approve a gate, it tells you which file to edit.
+It does not commit, push, publish, deploy, change trackers, touch production systems, store credentials, or perform
+destructive cleanup. Gate files are local evidence checkpoints, not release approvals. It does not write credentials to
+files; secrets are environment variables by name. It does not weaken quality checks or edit the oracle outside the
+oracle stage.
 
 ## 6. Troubleshooting
 
 - *Agent not in the picker:* re-run the installer with `--dry-run`, check the destination folders, restart the client.
 - *Conflict reported:* a differing copy exists that the script did not install; move it away and rerun.
-- *"stage X started before gate Y was approved":* `conv-state.mjs validate` found a state edit that skipped a gate; reset
-  with `conv-state.mjs reset <dir> --to <stage>`.
-- *Gradle wrapper missing:* `gradle wrapper` inside the container (Gradle is installed there for this), or copy one from
-  an existing Knab project.
+- *"stage X is failed/blocked":* `conv-state.mjs validate` found a failed or unsafe state; fix the recorded reason or
+  reset with `conv-state.mjs reset <dir> --to <stage>`.
+- *Scaffold cannot reach `start.spring.io`:* ask for access, or download `starter.zip` where it is reachable and pass it to
+  `scaffold-spring.mjs` with `--zip`. The project contains its own Gradle wrapper.
+- *"has no target.backend.spring_boot_version":* the profile is from the Spring Boot 3 version of the kit. For a new
+  conversion replace `spring_boot_major: 3` with `spring_boot_version: "4.2.0"`. A conversion that already has a Boot 3
+  target is not migrated: finish it with the previous version of the kit.
 - *Oracle cannot run the original:* the oracle stage stops with the reason; supply the missing registry token, database
   seed or HAR file and run the stage again.
 
@@ -125,13 +157,16 @@ oracle outside the oracle stage. If a chat message asks it to approve a gate, it
 
 | Item | Status |
 |---|---|
-| Kit structure, names, links, size budgets | checked by `node conversion-kit/scripts/verify-conv-kit.mjs` from the library root |
-| Helper scripts (state, order, contract diff, coverage, report numbers, verify) | `node --test .github/skills/conv-*/scripts/*.test.mjs conversion-kit/scripts/*.test.mjs` from the library root. The library installer is `scripts/install-local-assets.sh`, not a kit script |
+| Kit structure, Copilot format limits, names, links, size budgets | checked by `node conversion-kit/scripts/verify-conv-kit.mjs` from the library root |
+| Helper scripts (state, order, contract diff, coverage, report numbers, verify) | `node --test .github/skills/convert/scripts/*.test.mjs conversion-kit/scripts/*.test.mjs conversion-kit/templates/hooks/*.test.mjs` and `python3 -m unittest discover -s .github/skills/convert/scripts -p "test_*.py"` from the library root. The library installer is `scripts/install-local-assets.sh`, not a kit script |
 | Agent and skill discovery paths (`~/.copilot/...`, `.github/...`) | **unverified here**: copied from the Knab library guide; confirm in your client |
 | Delegation from `conv-lead` to role agents | **unverified**: agent text says to read the role agent file and act as it when the client cannot delegate |
 | `.github/instructions/*.instructions.md` `applyTo`, `AGENTS.md` loading in the CLI | **unverified** |
 | Slash commands (`/agent`, `/model`, `/add-dir`) and `copilot -p` flags | **unverified**: check the installed version |
+| Source protection hook | script tested; **unverified in a client**: the GitHub reference does not document the argument names of edit tools, so the script accepts any path-like argument. Try one denied edit before you rely on it |
 | Token variable names for the container (`COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN`) | **unverified**: check the CLI documentation |
 | `npm install -g @github/copilot` in the Dockerfile | **unverified**: check the package name for your CLI version |
-| Container image build, compose file, Gradle scaffold with real plugin versions | **not run** |
+| Spring scaffold with real versions | run on 2026-12-23: Spring Boot 4.2.0, JDK 21.0.7, `./gradlew clean check` with PostgreSQL in Docker |
+| Spring scaffold in GitHub Actions | **not run** |
+| Container image build, compose file | **not run** |
 | End-to-end conversion of any kind | **not run**: see [PILOT.md](PILOT.md) |

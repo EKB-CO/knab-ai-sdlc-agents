@@ -1,0 +1,120 @@
+# conversion.profile.yaml
+# Copy to the root of the consumer repository (or to `.conversion/conversion.profile.yaml`).
+# The profile is the only place stack versions, limits and thresholds are chosen.
+# Intake records conventional defaults; after that, agents never change this file unless a later stage records why.
+# Defaults: Knab library values for the Java side, AI Factory defaults for limits and decisions.
+name: knab
+
+target:
+  backend:
+    language: java
+    java_version: "21"
+    framework: spring-boot
+    # Exact version. scaffold-spring.mjs asks Spring Initializr for it; Initializr accepts 4.0.0 and newer.
+    spring_boot_version: "4.2.0"
+    build: gradle                # committed Gradle Wrapper only. Never Maven.
+    persistence: spring-data-jpa # JdbcClient for SQL that does not fit JPA
+    database: postgresql
+    tests: [junit5, spring-boot-test, testcontainers]
+    package_root: null           # for example com.knab.<app>; default to com.example.<app> when null
+    output_dir_template: "services/{app}-java"
+  frontend:
+    framework: angular
+    version: latest              # pin the exact major at intake
+    style: tailwind
+    patterns: [standalone-components, signals]
+    output_dir_template: "apps/{app}-angular"
+
+scope:                           # whole application in one run up to both limits, above them a queue of slices
+  whole_app_max_endpoints: 60
+  whole_app_max_source_lines: 8000
+
+architecture:                    # expensive to reverse: set these BEFORE the run. Agents never choose them.
+                                 # Needed by the slice but null: the decide stage is blocked. Not needed: leave null.
+  bpm_engine: null               # operaton | flowable | camunda8 | temporal | none (Appian process models)
+  mongodb_target: null           # postgresql | mongodb (.NET services that store data in MongoDB)
+  group_mapping: null            # path of a file that maps each Appian or directory group to an application role
+
+quality:
+  parity: strict                 # strict: keep original stylesheets and markup. restyle: rebuild in Tailwind.
+  viewports: [1440, 768, 375]
+  incremental_e2e: true          # run a route's behaviour tests as soon as its units are converted
+
+policy:
+  licences_denied: [GPL-3.0, AGPL-3.0]
+  packages_allowed: []           # when non-empty, only these packages may be pinned
+  packages_denied: []
+  preferred: {}                  # capability -> option name the policy prefers
+
+decisions:
+  escalation_margin: 0.03        # top two options closer than this are recorded as a risk
+  weights:                       # must sum to 1.0
+    compatibility: 0.25
+    maintenance: 0.15
+    adoption: 0.10
+    security: 0.20
+    licence: 0.10
+    footprint: 0.05
+    convention_fit: 0.10
+    precedent: 0.05
+
+steps:                           # bounded repair rounds; after the limit a unit is needs_human
+  convert:
+    fix_rounds: 5                # compile and lint repairs of one unit
+    lint_fix_rounds: 2
+  verify:
+    fix_rounds: 3                # contract replay rounds (backends)
+    compile_fix_rounds: 2
+    e2e_fix_rounds: 2            # behaviour failures routed back to units (frontends)
+  unit_tests:
+    author_rounds: 3
+    per_round: 4                 # units or classes authored per round
+    repair_base_rounds: 5
+  code_quality:
+    repair_rounds: 3
+  review:
+    redo_rounds: 3               # re-dos a reviewer may order at the final review
+  repair:
+    attempts_per_rung: 2         # tries with one approach or model before escalating
+    same_error_moves_up: true
+
+gates:                           # mode: blocking | warn | off
+  coverage:
+    mode: blocking
+    min: 0.90                    # lines and branches judged separately, the worse counts
+    reject: 0.85                 # below this the coverage is soft-rejected
+  crap:
+    mode: warn                   # blocking only with a project-recorded measurement
+    max_per_method: 8
+  visual:
+    mode: blocking
+    tolerance: 0.01              # share of differing pixels: pass up to this
+    warn: 0.05
+    fail: 0.10
+    repair: true
+  code_quality:
+    mode: blocking
+    disabled_rules: []           # every exemption is listed in the report
+  original_tests:
+    mode: warn
+    stability_runs: 3
+  behaviour:
+    mode: blocking
+    stability_runs: 3
+  contract:
+    mode: blocking
+  differential:                  # random sessions on original and target (backends that both start here)
+    mode: warn
+    seeds: 40
+    steps: 1000
+  api_review:
+    mode: warn
+  mutation:
+    mode: warn
+    mutants_per_file: 6
+  final_verify:
+    mode: warn
+
+git:
+  commit_units: false            # true: one commit per converted unit on the conv/<slice> branch only
+  branch_prefix: conv/

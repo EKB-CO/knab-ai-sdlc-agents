@@ -6,15 +6,20 @@ is no runtime, no database and no orchestrator. Read [README.md](README.md) firs
 
 ## Rules for changing the kit
 
-- Every agent and skill name starts with `conv-` and is unique. Never reuse a name of the `knab-ai-sdlc-agents`
+- There is one skill, `.github/skills/convert`, with exactly one `SKILL.md`. Its name equals the folder name and every
+  Markdown file in it is linked from `SKILL.md`. Do not add a second skill for a stage, source or target.
+- Every agent name starts with `conv-` and is unique. Never reuse a name of the `knab-ai-sdlc-agents`
   library (`net-to-java-migration`, `appian-*`, `java-best-practices`).
-- Agents stay lean (about 25 lines). Procedures live in skills; long knowledge lives in a skill's
-  `references/` and is loaded on demand. Do not copy a skill body into an agent, an instruction or a prompt.
-- A skill folder is self-contained: scripts, templates and assets it needs are inside it, and links are relative.
+- Agents stay lean (about 25 lines). Procedures live in `stages/`, knowledge per source in
+  `sources/`, per target in `targets/`, detail in `references/`; all are loaded on demand. Do not copy a skill body into an agent, an instruction or a prompt.
+- Follow GitHub Copilot formats only: nothing may depend on another assistant.
+- The skill folder is self-contained: scripts, templates and assets it needs are inside it, and links are relative.
   A user-level install copies only `.github/agents` and `.github/skills`.
-- Stack: Java 21, Spring Boot 3, Gradle wrapper (never Maven), PostgreSQL, Angular with signals. Do not leak
-  Spring Boot 4, Jackson 3 or Maven specifics from the AI Factory into this kit.
-- Helper scripts are dependency-free Node (ES modules, `node:test`). No network access, no secrets.
+- Stack: Java 21, Spring Boot 4, Jackson 3, Gradle wrapper (never Maven), PostgreSQL, Angular with signals. Do not leak
+  Spring Boot 3, Jackson 2 or Maven specifics into this kit. The exact Spring Boot version is only in
+  `templates/conversion.profile.yaml`; the quality tools are a tested set in `targets/spring/versions.json`.
+- Helper scripts are dependency-free Node (ES modules, `node:test`). No secrets, and no network access except
+  `scaffold-spring.mjs`, which calls Spring Initializr.
 - Never put credentials, tokens or customer data in any file.
 - Mark Copilot behaviour you could not check in a real client as unverified in `docs/TEAM_GUIDE.md`.
 

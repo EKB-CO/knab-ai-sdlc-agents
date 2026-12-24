@@ -7,8 +7,8 @@ not days; stop and write down what failed.
 ## Rules for every pilot
 
 - Copy the example app into a throwaway repository (git initialised) so the original and the workspace are disposable.
-- Start with one agent session per stage; do not use "run to the next gate" until a stage has worked by itself.
-- Record for each stage: did the agent follow the skill, what did it skip or invent, how many repair rounds, how long.
+- Start with continuous `conv-lead` execution; use a single-stage prompt only to isolate a pilot failure.
+- Record for each stage: did the agent follow the stage file, what did it skip or invent, how many repair rounds, how long.
   Put it in `PILOT-NOTES.md` in the throwaway repository.
 - Treat every gap as a skill fix: change the reference, not the prompt.
 
@@ -17,29 +17,31 @@ not days; stop and write down what failed.
 One package with `client/` and `server/`: webpack React client, Express server, `records` and `mock-documents`.
 
 1. Intake with the whole app named: expect **two slices** (`client` as `react-angular`, `server` as `node-spring`), not
-   one. Check that the router asks about paths and orders the backend first.
-2. `node-spring` slice, one resource (for example `records`): oracle against a scratch Postgres, probe set, two
-   recordings, volatile fields, gate. Then convert, verify with `contract-diff.mjs`, quality, review, report.
-3. `react-angular` slice, one route group: oracle (Playwright flows, screenshots, network contract), gate, convert with
+   one. Check that the router chooses safe defaults and orders the backend first.
+2. `node-spring`, the whole server: expect `source.mode: app` and every route in `ledger.json`. Oracle against a scratch Postgres, probe set, two
+   recordings, volatile fields, checkpoint. Then convert, verify with `contract-diff.mjs`, quality, review, report.
+   Read the Java: controllers have typed parameters and no servlet types, and every exclusion in the ledger is justified.
+3. `react-angular` slice, one route group: oracle (Playwright flows, screenshots, network contract), checkpoint, convert with
    strict parity, verify, final verify.
-4. Success: both slices reach `final` gate with a report whose numbers pass `check-report-numbers.mjs`; the contract
+4. Success: both slices reach the final checkpoint with a report whose numbers pass `check-report-numbers.mjs`; the contract
    replays without differences except documented ones; the Angular suite passes at the visual bands.
 
 Note: the example needs a registry token for some packages (see the factory's live-run notes); the prerequisites stage
-should ask for the variable **name** and stop without it.
+should record the variable **name** and block only when no safe mock/skip path exists.
 
 ## Pilot 2: Appian logic then UI (`05-appian`)
 
 Small KYC periodic review export, with a HAR recording and BA requirements.
 
-1. `appian-spring`: expect the decisions gate (workflow engine, security groups). Check that rule cases are generated
+1. `appian-spring`: set `architecture.bpm_engine` and `architecture.group_mapping` in the profile first; without them expect
+   `decide` to be `blocked`. Check that rule cases are generated
    from the export (`KYC_calculateRisk`, `KYC_isHighRisk`, `KYC_nextReviewDate`), that the BPMN for `KYC_periodicReview`
    passes the structure checks and that the web API contract comes from the HAR.
-2. `appian-angular` with the approved first slice as upstream: manifest from the inventory, typed client from the
+2. `appian-angular` with the completed first slice as upstream: manifest from the inventory, typed client from the
    upstream OpenAPI, `openapi-subset` check.
 3. Success: rule cases pass; contract replay matches; no Angular call outside the OpenAPI; limits are stated in the
    report (no process-instance oracle, assumed UI stability).
-4. Compare the real export layout of your customer with the layout in `conv-appian-logic-to-spring` and record every difference.
+4. Compare the real export layout of your customer with the layout in `sources/appian-logic/overview.md` and record every difference.
 
 ## Pilot 3: .NET (`06-dotnet`)
 
@@ -50,11 +52,11 @@ Small KYC periodic review export, with a HAR recording and BA requirements.
 2. `Facade`: check the byte-identical rule for `/mobile` routes and the repointing of Appian calls (needs pilot 2's
    endpoint map, or an open dependency recorded in the report).
 3. Mongo to Postgres: review `data-migration.md` and the reconciliation script (scratch databases only).
-4. Success: contract replay matches; facade routes identical; MongoDB decision escalated and recorded.
+4. Success: contract replay matches; facade routes identical; the MongoDB target comes from the profile and is recorded.
 
 ## What to decide after the pilots
 
-- Which agents and skills need to be shorter or split (a skill the model ignored is too long or too vague).
+- Which agents and stage files need to be shorter or split (a file the model ignored is too long or too vague).
 - Whether Copilot delegation works, or `conv-lead` must always act as the role.
 - Which scripts earned their place and which checks should become scripts (for example a unit-test-to-criteria mapping).
 - Whether vendoring the factory's analyzers for large slices is worth it (the main open question of the tooling depth).

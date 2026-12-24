@@ -1,13 +1,13 @@
 # Appian UI to Angular
 
 Converts the UI of an Appian application (sites, pages, SAIL interfaces, record views, task forms) to Angular
-standalone components that call only the converted Spring API. Kind `appian-angular`, skill `conv-appian-ui-to-angular`,
-target `conv-target-angular`. For the Knab Appian Style Library workflow of the `knab-ai-sdlc-agents` library
+standalone components that call only the converted Spring API. Kind `appian-angular`, source `sources/appian-ui/`,
+target `targets/angular/`. For the Knab Appian Style Library workflow of the `knab-ai-sdlc-agents` library
 (`appian-interface-converter`) see its own guide; this kit follows the factory's workflow with oracle and gates.
 
 ## Prerequisites
 
-- An approved `appian-spring` slice for the same application (its OpenAPI is the only API the app may call).
+- A completed `appian-spring` slice for the same application (its OpenAPI is the only API the app may call).
 - The Appian export; optional screen recordings under `recordings/screens/`; optional user-provided sign-in for
   evidence from a non-production site (credentials only in your environment).
 
@@ -15,7 +15,7 @@ target `conv-target-angular`. For the Knab Appian Style Library workflow of the 
 
 ```text
 Use conv-lead to start a conversion slice: the KYC site pages and the review task form of export/ (Appian UI) to Angular.
-The upstream slice is kyc-logic. Run one stage at a time and stop at every gate. Do not commit or push.
+The upstream slice is kyc-logic. Run continuously until done or blocked. Do not commit or push.
 ```
 
 The decisions gate will ask for the component library and the group-to-route-guard mapping.
