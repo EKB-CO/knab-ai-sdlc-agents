@@ -15,7 +15,7 @@ ARG GID=1000
 RUN test -n "${GRADLE_VERSION}" || (echo "GRADLE_VERSION build argument is required" >&2; exit 1)
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git curl unzip ca-certificates jq ripgrep postgresql-client \
+ && apt-get install -y --no-install-recommends git curl unzip ca-certificates jq ripgrep postgresql-client python3 \
  && rm -rf /var/lib/apt/lists/*
 
 # Node from the official image (newer glibc here than there, so the binary runs).

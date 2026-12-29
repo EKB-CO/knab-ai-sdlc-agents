@@ -17,7 +17,7 @@ and SDLC frame*. Stage ids 00-10 are stable; Appian steps nest inside them.
 | 04 Architecture | solutions-architect | 2b Architect, reframed as mapping Appian onto the approved target architecture (+ testability requirements) | architecture | none | human approval |
 | 05 Test strategy | qa-engineer | 2a Test strategy | test-generation (strategy mode) | none | - |
 | 06 Plan | technical-lead (+ `appian-migration-reviewer` validation) | 1 Plan, 2 Validate plan | plan, plan-validation | none | human approval |
-| 07 Implementation (loop) | task owner | 3 Baseline, 4 Analyse (incl. library-coverage check), 4b Contract, 5 RED, 6 GREEN + tiered visual, 6a Close gaps, 6b Java, 7 Integrate, 8 per-object Review | analyse, interface-capture (capture Tier B only / verify), test-generation, angular-generation, java-generation, review | analyse + capture tasks only | - |
+| 07 Implementation (loop) | task owner | 3 Baseline, 4 Analyse (incl. library-coverage check), 4b Contract, 5 RED, 6 GREEN + tiered visual, 6a Close gaps, 6b Java, 7 Integrate, 8 per-object Review | analyse, interface-capture (capture Tier B only / verify), test-generation, angular-generation, java-generation (the `java-appian-generation` skill), review | analyse + capture tasks only | - |
 | 08 Format | software-developer | new | - | none | - |
 | 09 Quality | qa-engineer | new gates | - | none | - |
 | 10 Handover | technical-lead | 9 Document (SSOT), final review | documentation, review | none | - |

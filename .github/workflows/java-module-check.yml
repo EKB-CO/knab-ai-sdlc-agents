@@ -1,0 +1,43 @@
+# Checks this library on pull requests: the installers combine .github/ and java/, and the offline tests pass.
+# Not a knab-* workflow: it is never copied to client repositories.
+name: Java module check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install both roots together and test the result
+        run: python3 scripts/check_library.py
+      - name: Installer tests
+        if: ${{ !cancelled() }}
+        run: |
+          python3 scripts/test_install_local_assets.py
+          python3 scripts/test_install_pipeline.py
+
+  powershell-installer:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: PowerShell installer tests
+        env:
+          KNAB_TEST_RUNTIMES: powershell
+        run: python scripts/test_install_local_assets.py

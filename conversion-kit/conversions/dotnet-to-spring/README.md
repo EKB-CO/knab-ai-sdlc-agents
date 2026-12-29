@@ -1,22 +1,24 @@
 # ASP.NET Core to Spring Boot
 
 Converts a chunk of an ASP.NET Core service (controllers or Minimal APIs, workflow engine, applications API, mobile
-facade) to Spring Boot 3 on Java 21 with the Gradle wrapper. Kind `dotnet-spring`, skill `conv-dotnet-to-spring`, target
-`conv-target-spring-gradle`.
+facade) to Spring Boot 4 on Java 21 with the Gradle wrapper. Kind `dotnet-spring`, source `sources/dotnet/` and target
+`targets/spring/`, both in the `java-spring-conversion` skill.
 
 ## Prerequisites
 
-- .NET SDK in the container (to run the original) or a HAR recording or a non-production service to record from.
-- Scratch MongoDB and PostgreSQL from `conversion-kit/docker/compose.scratch.yaml`.
-- For calls to Appian web APIs: the approved `appian-spring` slice (endpoint map), or accept an open dependency.
-- NuGet tokens as environment variables if the project needs a private feed.
+- The .NET original is never started, so no .NET SDK is needed. A HAR recording or a non-production service to record from is
+  strongly recommended; without one the expected answers are derived from the C# code and the report says so.
+- For the converted app: scratch MongoDB and PostgreSQL from `conversion-kit/docker/compose.scratch.yaml`.
+- For calls to Appian web APIs: the completed `appian-spring` slice (endpoint map), or accept an open dependency.
 
 ## Example
 
 ```text
-Use conv-lead to start a conversion slice: the Applications API (src/Applications.Api, ASP.NET Core) to Spring Boot.
-The contract comes from recordings/applications.har. Run one stage at a time and stop at every gate. Do not commit or push.
+Use conv-lead to convert the whole Applications API (src/Applications.Api, ASP.NET Core) to Spring Boot.
+The contract comes from recordings/applications.har. Run continuously until done or blocked. Do not commit or push.
 ```
+
+Without a recording leave out the sentence about the contract.
 
 At the oracle gate read the contract source and its limits, the facade routes (must stay identical) and the data notes.
 Decisions about MongoDB (keep for cut-over or move to PostgreSQL) and the facade are always escalated to you.
@@ -29,5 +31,5 @@ PostgreSQL as the target data store also Flyway migrations, ETL and a reconcilia
 
 ## Limits
 
-The contract covers only recorded or probed requests. Background workers and hosted services are not probed. Parity of
-the facade is judged on recorded calls. Production data is never touched by the workflow.
+The contract covers only recorded or derived requests. A derived answer is our reading of the code, not observed behaviour. Background workers and hosted services are not probed. Parity of
+the facade is judged on the contract; record these routes when you can. Production data is never touched by the workflow.

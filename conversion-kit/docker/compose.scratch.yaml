@@ -3,7 +3,7 @@
 #
 #   docker network create conv-net          (once; conversion-kit/scripts/conv-container.sh up does it)
 #   docker compose -f conversion-kit/docker/compose.scratch.yaml up -d                      postgres only
-#   docker compose -f conversion-kit/docker/compose.scratch.yaml --profile dotnet up -d     adds mongo
+#   docker compose -f conversion-kit/docker/compose.scratch.yaml --profile dotnet up -d     adds mongo for a converted .NET service
 #   docker compose -f conversion-kit/docker/compose.scratch.yaml --profile mocks up -d      adds minio, azurite, mailpit, stub
 #
 # Inside the conv-kit container the services are reachable by name: postgres:5432, mongo:27017, ...

@@ -1,0 +1,19 @@
+{
+  "note": "Tested together on JDK 21 by a full `./gradlew clean check` of the scaffold. NullAway 0.14.2 and newer need JDK 21.0.8. Change them as a set and repeat that check. Spring Boot is chosen in conversion.profile.yaml; Gradle, the dependency management plugin and all other libraries come from Spring Initializr and the Spring Boot BOM.",
+  "tested_with": {
+    "spring_boot": "4.2.0",
+    "java": "21"
+  },
+  "versions": {
+    "SPOTLESS_PLUGIN_VERSION": "8.9.0",
+    "SPOTBUGS_PLUGIN_VERSION": "6.5.15",
+    "ERRORPRONE_PLUGIN_VERSION": "5.2.0",
+    "ERRORPRONE_VERSION": "2.54.0",
+    "NULLAWAY_VERSION": "0.14.1",
+    "ARCHUNIT_VERSION": "1.5.1",
+    "FINDSECBUGS_VERSION": "1.14.0",
+    "CHECKSTYLE_VERSION": "14.5.0",
+    "PMD_VERSION": "7.30.0",
+    "JACOCO_VERSION": "0.8.16"
+  }
+}

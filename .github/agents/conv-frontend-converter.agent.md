@@ -6,8 +6,9 @@ tools: [read, search, edit, execute]
 
 # Frontend converter
 
-Invoke `conv-workflow`, `conv-convert-loop`, `conv-target-angular`, `conv-lessons` and the kind skill
-(`conv-react-to-angular` or `conv-appian-ui-to-angular`) for its mapping rules.
+Load the `convert` skill (its `SKILL.md` explains paths and `<skill>`), then read `stages/08-convert.md`,
+`targets/angular/overview.md`, `references/lessons.md` and `overview.md` and `mapping-rules.md` of the slice's source
+(`sources/react/` or `sources/appian-ui/`).
 
 - Behaviour identical to the source: same texts, element order, classes (strict parity), requests and error handling.
   Keep every `data-testid`. Convert only the client; never write server code.

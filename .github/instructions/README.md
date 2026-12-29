@@ -1,5 +1,7 @@
 # Shared native instructions and supporting guides
 
+In the library, the Java and testing files are in `java/instructions/`; headless mode installs them here.
+
 `common.instructions.md`, `java.instructions.md`, `testing.instructions.md`, `iac.instructions.md` and
 `native-assets.instructions.md` are short native path-scoped instructions.
 Preserve consumer-owned instructions and resolve conflicts before integration.

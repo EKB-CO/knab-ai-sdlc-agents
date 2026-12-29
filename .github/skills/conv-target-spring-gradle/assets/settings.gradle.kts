@@ -1,1 +1,0 @@
-rootProject.name = "__ARTIFACT_ID__"

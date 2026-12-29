@@ -149,17 +149,21 @@ def library_copy(values: dict):
     for p in sorted((LIB / "scripts/pipeline").rglob("*")):
         if p.is_file():
             yield f"{base}/scripts/pipeline/{p.relative_to(LIB / 'scripts/pipeline').as_posix()}", p.read_bytes(), "managed"
-    cat = LIB / ".github"
-    for sub in ("agents", "skills", "instructions"):
-        for p in sorted((cat / sub).rglob("*")):
-            if not p.is_file():
-                continue
-            rel = p.relative_to(cat).as_posix()
-            parts = rel.split("/")
-            stem = parts[1].removesuffix(".agent.md") if sub == "agents" else parts[1]
-            if stem in skip or rel in skip:
-                continue
-            yield f"{base}/.github/{rel}", p.read_bytes(), "managed"
+    seen = set()
+    for cat in (LIB / ".github", LIB / "java"):  # the Java team's assets are vendored into the same .github/ copy
+        for sub in ("agents", "skills", "instructions"):
+            for p in sorted((cat / sub).rglob("*")):
+                if not p.is_file():
+                    continue
+                rel = p.relative_to(cat).as_posix()
+                parts = rel.split("/")
+                stem = parts[1].removesuffix(".agent.md") if sub == "agents" else parts[1]
+                if stem in skip or rel in skip:
+                    continue
+                if rel in seen:
+                    sys.exit(f"Asset exists in both .github/ and java/: {rel}. Keep only one.")
+                seen.add(rel)
+                yield f"{base}/.github/{rel}", p.read_bytes(), "managed"
 
 
 def checklist(values: dict) -> str:

@@ -6,7 +6,7 @@ application skill and folder scope READMEs are present.
 Windows/PowerShell and macOS/Bash local copy scripts now support both scopes,
 dry runs, identical-copy skips, ownership-checked updates and conflict refusal.
 The native .NET-to-Java migration capability and its
-[owned headless stage adapter](../.github/skills/net-to-java-migration/references/headless.md)
+[owned headless stage adapter](../java/skills/net-to-java-migration/references/headless.md)
 are also present, with mock invocation/receipt/source-guard tests. Real runtime
 and CI route acceptance remain unverified.
 Runtime fixes, remaining
@@ -131,8 +131,8 @@ knab-ai-sdlc-agents\
 ```
 
 The former root `skills\java\java-best-practices` is now native
-`.github\skills\java-best-practices`; root common/Java instruction files moved to
-`.github\instructions`. Short `.instructions.md` entrypoints provide scoped rules;
+`java\skills\java-best-practices`; root common/Java instruction files moved to
+`.github\instructions` and `java\instructions`. Short `.instructions.md` entrypoints provide scoped rules;
 long plain `.md` guides remain on demand rather than eagerly loaded checklists.
 Legacy consumer references to removed root paths need a deliberate integration
 update; this repository change does not patch external runners.

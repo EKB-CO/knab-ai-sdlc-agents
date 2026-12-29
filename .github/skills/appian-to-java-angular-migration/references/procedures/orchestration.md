@@ -56,7 +56,7 @@ CAPTURE    appian-interface-capture   appian/assessment/captures/<slug>/ (interf
 CONTRACT   qa-engineer / angular-dev  abstract service contract + mock (interfaces only)
 RED        qa-engineer                tests in <javaTarget>/src/test, <angularTarget> *.spec.ts, e2e; they must FAIL
 GREEN      angular-developer          <angularTarget>/; iterate until Angular tests pass; tiered visual verify; close library gaps
-BUILD      java-developer             <javaTarget>/; only after Angular is GREEN
+BUILD      java-developer             <javaTarget>/, with the java-appian-generation skill; only after Angular is GREEN
 SWAP       integrate                  Real<Feature>Service via HttpClient, swap in app.config.ts; run Angular tests, Playwright, ./gradlew test
 REVIEW     appian-migration-reviewer  appian/reviews/<Name>-review.md + -verdict.json (only when ALL tests pass)
 ```

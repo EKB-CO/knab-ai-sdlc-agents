@@ -20,6 +20,21 @@ if ($Scope -eq 'User') {
     $target = Join-Path (Get-Item -LiteralPath $RepositoryPath).FullName '.github'
 }
 
+# The catalog is .github plus the Java team's java folder (absent in a vendored library). Both install to the same places.
+$roots = @(Join-Path $library '.github')
+if (Test-Path -LiteralPath (Join-Path $library 'java') -PathType Container) { $roots += Join-Path $library 'java' }
+if ([System.IO.Path]::GetFullPath($target) -eq [System.IO.Path]::GetFullPath($roots[0])) {
+    throw "The library itself cannot be the target project: $library"
+}
+
+# Source path of a catalog unit such as skills/convert. A unit exists in one root only.
+function Get-AssetSource([string]$Rel) {
+    $found = @($roots | ForEach-Object { Join-Path $_ ($Rel -replace '/', '\') } | Where-Object { Test-Path -LiteralPath $_ })
+    if ($found.Count -gt 1) { throw "Asset exists in both .github/ and java/: $Rel. Keep only one." }
+    if (-not $found.Count) { throw "Missing source asset: $Rel" }
+    return $found[0]
+}
+
 function Assert-NoLinks([string]$Path) {
     $fullPath = [System.IO.Path]::GetFullPath($Path)
     $ancestor = $fullPath
@@ -81,8 +96,10 @@ if ($Scope -eq 'Headless') {
     $null = Invoke-Git rev-parse --git-dir 2>$null
     $ErrorActionPreference = $savedPreference
     if ($LASTEXITCODE -ne 0) { throw "Not a git work tree: $project" }
-    foreach ($d in 'agents', 'skills', 'instructions') {
-        if (Test-Path -LiteralPath (Join-Path $src $d)) { Assert-NoLinks (Join-Path $src $d) }
+    foreach ($root in $roots) {
+        foreach ($d in 'agents', 'skills', 'instructions') {
+            if (Test-Path -LiteralPath (Join-Path $root $d)) { Assert-NoLinks (Join-Path $root $d) }
+        }
     }
     if ((Test-Path -LiteralPath $target) -and ((Get-Item -LiteralPath $target -Force).Attributes -band [System.IO.FileAttributes]::ReparsePoint)) {
         throw "Linked paths are not supported: $target"
@@ -103,23 +120,29 @@ if ($Scope -eq 'Headless') {
     }
 
     $units = New-Object System.Collections.Generic.List[string]
-    $agentFiles = @(Get-ChildItem -LiteralPath (Join-Path $src 'agents') -Filter '*.agent.md' -File | Sort-Object { $_.Name } -CaseSensitive)
-    if (-not $agentFiles.Count) { throw 'The source catalog must contain native agents.' }
-    foreach ($a in $agentFiles) { $units.Add("agents/$($a.Name)") }
-    $skillDirs = @(Get-ChildItem -LiteralPath (Join-Path $src 'skills') -Directory | Sort-Object { $_.Name } -CaseSensitive)
-    if (-not $skillDirs.Count) { throw 'The source catalog must contain skills.' }
-    foreach ($sk in $skillDirs) {
-        if (-not (Test-Path -LiteralPath (Join-Path $sk.FullName 'SKILL.md') -PathType Leaf)) { throw "Missing SKILL.md: $($sk.FullName)" }
-        $units.Add("skills/$($sk.Name)")
+    foreach ($root in $roots) {
+        $agentRoot = Join-Path $root 'agents'
+        $skillRoot = Join-Path $root 'skills'
+        $agentFiles = @(); $skillDirs = @()
+        if (Test-Path -LiteralPath $agentRoot) { $agentFiles = @(Get-ChildItem -LiteralPath $agentRoot -Filter '*.agent.md' -File | Sort-Object { $_.Name } -CaseSensitive) }
+        if (Test-Path -LiteralPath $skillRoot) { $skillDirs = @(Get-ChildItem -LiteralPath $skillRoot -Directory | Sort-Object { $_.Name } -CaseSensitive) }
+        if ($root -eq $src -and -not $agentFiles.Count) { throw 'The source catalog must contain native agents.' }
+        if ($root -eq $src -and -not $skillDirs.Count) { throw 'The source catalog must contain skills.' }
+        foreach ($a in $agentFiles) { $units.Add("agents/$($a.Name)") }
+        foreach ($sk in $skillDirs) {
+            if (-not (Test-Path -LiteralPath (Join-Path $sk.FullName 'SKILL.md') -PathType Leaf)) { throw "Missing SKILL.md: $($sk.FullName)" }
+            $units.Add("skills/$($sk.Name)")
+        }
+        $instrRoot = Join-Path $root 'instructions'
+        if (Test-Path -LiteralPath $instrRoot) {
+            $instrFiles = [string[]]@(Get-ChildItem -LiteralPath $instrRoot -Recurse -File | ForEach-Object {
+                'instructions/' + $_.FullName.Substring($instrRoot.Length).TrimStart('\').Replace('\', '/')
+            })
+            [System.Array]::Sort($instrFiles, [System.StringComparer]::Ordinal)
+            foreach ($f in $instrFiles) { $units.Add($f) }
+        }
     }
-    $instrRoot = Join-Path $src 'instructions'
-    if (Test-Path -LiteralPath $instrRoot) {
-        $instrFiles = @(Get-ChildItem -LiteralPath $instrRoot -Recurse -File | ForEach-Object {
-            'instructions/' + $_.FullName.Substring($instrRoot.Length).TrimStart('\').Replace('\', '/')
-        })
-        [System.Array]::Sort($instrFiles, [System.StringComparer]::Ordinal)
-        foreach ($f in $instrFiles) { $units.Add($f) }
-    }
+    foreach ($rel in $units) { $null = Get-AssetSource $rel }
 
     $prev = @()
     if (Test-Path -LiteralPath $manifest) {
@@ -196,7 +219,7 @@ if ($Scope -eq 'Headless') {
         Assert-NoLinks $dest
         if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
         New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dest) | Out-Null
-        $from = Join-Path $src ($rel -replace '/', '\')
+        $from = Get-AssetSource $rel
         Copy-Item -LiteralPath $from -Destination $dest -Recurse
         if ((Get-Fingerprint $dest) -cne (Get-Fingerprint $from)) { throw "Copy verification failed: $dest" }
         $copied += $rel
@@ -243,13 +266,18 @@ if ($Scope -eq 'Headless') {
 
 $state = Join-Path $target '.knab-agents-state'
 Assert-NoLinks $state
-$agentSource = Join-Path $library '.github\agents'
-$skillSource = Join-Path $library '.github\skills'
-Assert-NoLinks $agentSource
-Assert-NoLinks $skillSource
-$agents = @(Get-ChildItem -LiteralPath $agentSource -Filter '*.agent.md' -File)
-$skills = @(Get-ChildItem -LiteralPath $skillSource -Directory)
-if (-not $agents.Count -or -not $skills.Count) { throw 'The source catalog must contain agents and skills.' }
+$agents = @(); $skills = @()
+foreach ($root in $roots) {
+    $agentSource = Join-Path $root 'agents'
+    $skillSource = Join-Path $root 'skills'
+    Assert-NoLinks $agentSource
+    Assert-NoLinks $skillSource
+    if (Test-Path -LiteralPath $agentSource) { $agents += @(Get-ChildItem -LiteralPath $agentSource -Filter '*.agent.md' -File) }
+    if (Test-Path -LiteralPath $skillSource) { $skills += @(Get-ChildItem -LiteralPath $skillSource -Directory) }
+    if (-not $agents.Count -or -not $skills.Count) { throw 'The source catalog must contain agents and skills.' }
+}
+foreach ($agent in $agents) { $null = Get-AssetSource "agents/$($agent.Name)" }
+foreach ($skill in $skills) { $null = Get-AssetSource "skills/$($skill.Name)" }
 
 $copies = @(
     foreach ($agent in $agents) {

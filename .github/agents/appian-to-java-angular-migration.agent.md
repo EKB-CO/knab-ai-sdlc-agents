@@ -19,7 +19,7 @@ code, `appian-migration-reviewer` for independent review.
 
 Appian is read-only and reached only by the three evidence agents; you work on saved artifacts.
 Preserve behaviour (lift-and-shift), log quirks and approved deviations, use the Gradle Wrapper
-for Java and `java-best-practices` for Java code, and never weaken a quality gate.
+for Java, `java-appian-generation` for the Java step and `java-best-practices` for Java code, and never weaken a quality gate.
 Stages 00, 04 and 06 end `awaiting-approval`; a worker cannot approve its own output. Missing
 decisions, tools or evidence are a blocker or `Q-###`, never a guess.
 
