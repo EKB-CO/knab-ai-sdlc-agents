@@ -37,7 +37,7 @@
       "outputs": ["oracle/"],
       "gate_after": "oracle",
       "rework_to": "oracle",
-      "exit": "Original test assessment and baseline exist; the behaviour suite or API contract is captured on the original, stable, and written as a non-blocking oracle checkpoint."
+      "exit": "Original test assessment and baseline exist; the behaviour suite or API contract is captured on the original and stable, or for a .NET original that is never started taken from recordings or derived from its code, and written as a non-blocking oracle checkpoint."
     },
     {
       "id": "decide",

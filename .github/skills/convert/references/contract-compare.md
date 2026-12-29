@@ -23,7 +23,21 @@
 (names whose value may differ); without recorded headers they are not compared, which the report must say. Header values that carry credentials are stored as
 `${REDACTED}` and never compared.
 
+### Evidence (`dotnet-spring`)
+
+A .NET original is never started, so every exchange also says where its answer comes from:
+
+```json
+{ "id": "orders-create-valid", "evidence": { "from": "code", "refs": ["Controllers/OrdersController.cs:42"] }, "request": {}, "response": {} }
+```
+
+`from` is `har`, `live` or `code`; `code` needs `refs`, the files and lines that decide the answer. `conv-state.mjs` refuses a
+contract without this, and an oracle stage that is `passed` with derived exchanges: it is `warned` (`derived-contract`).
+The comparison ignores the field. How to derive: `<spring>/sources/dotnet/oracle.md`.
+
 ## Recording
+
+For originals that are started here (Node).
 
 1. Start the original on a **fresh scratch database** (template copy), with every env var it reads at its literal
    default or a probe value. The Java app later gets the same environment.
@@ -48,4 +62,5 @@ unit; error shapes to the global unit.
 ## Limits to state in the report
 
 File uploads and downloads (non-JSON bodies) are recorded as text; WebSockets and background jobs are not probed.
-Parity is measured only for the requests the contract covers.
+Parity is measured only for the requests the contract covers. A match with an exchange derived from code shows that the
+Java code agrees with our reading of the C# code, not that the original was observed to answer this way.

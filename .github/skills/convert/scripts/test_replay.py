@@ -10,7 +10,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
 import replay
-from _testing import make_slice
+from _testing import make_slice, set_kind
 
 PY = f'"{sys.executable}"'
 
@@ -79,6 +79,23 @@ class ReplayTest(unittest.TestCase):
         text = (self.slice / "verify" / "with.json").read_text()
         self.assertNotIn("t0ken", text)
         self.assertNotIn("s3cret", text)
+
+    def test_a_dotnet_original_is_never_started(self):
+        root = self.slice.parents[1]
+        touch = f"{PY} -c \"open('started', 'w')\""
+        (self.slice / "oracle" / "contract.json").write_text(json.dumps(
+            {"exchanges": [{"id": "list", "request": {"method": "GET", "path": "/items"}}]}))
+        set_kind(self.slice, "dotnet-spring")
+        for mode in ("record", "contract"):
+            with self.assertRaisesRegex(SystemExit, "sources/dotnet/oracle.md"):
+                run(mode, self.slice, "--of", "source", "--cmd", touch, "--reset", touch, "--out", f"oracle/{mode}")
+            self.assertFalse((self.slice / "oracle" / mode).exists())
+        self.assertFalse((root / "started").exists())
+        self.assertEqual(0, run("contract", self.slice, "--of", "target", "--cmd", f"{PY} out/server.py",
+                                "--out", "verify/replay.json")[0])
+        set_kind(self.slice, "node-spring")
+        self.assertEqual(0, run("record", self.slice, "--of", "source", "--cmd", f"{PY} src/server.py",
+                                "--out", "oracle/node")[0])
 
     def test_reset_runs_before_every_start(self):
         reset = f"{PY} -c \"open('resets', 'a').write('x')\""

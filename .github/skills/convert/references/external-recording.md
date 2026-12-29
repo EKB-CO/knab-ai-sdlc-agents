@@ -2,7 +2,8 @@
 
 Used by `dotnet-spring` and `appian-spring` slices when the original runs in an environment you only reach over the
 network (a non-production Appian site, a shared .NET service) or when you only have recordings. Two sources, usable
-together.
+together. A .NET original is never started here; what no recording covers is derived from its code
+(`<spring>/sources/dotnet/oracle.md`). Mark each .NET exchange with its `evidence` ([contract-compare](contract-compare.md)).
 
 ## Configuration: `.conversion/<slice>/external.yaml`
 

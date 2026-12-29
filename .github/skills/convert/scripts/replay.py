@@ -13,6 +13,7 @@ record starts a fresh server per scenario, from the repository root, with a free
 is replaced too. --reset "<command>" runs before every start and must restore the scratch database.
 contract sends the requests of a contract.json, in order, to one fresh server and writes a file that
 contract-diff.mjs compares (or, with --of source, a recording). Use it when the contract came from a HAR.
+A .NET original (kind dotnet-spring) is never started: --of source is refused for it.
 --out and --candidate are relative to the slice folder; --out must be new or empty. compare saves
 <into>/replay-<source|target>.json, unless --only is used.
 
@@ -289,6 +290,8 @@ def build(sl, args):
 
 
 def record(sl, args):
+    if args.of == "source":
+        sl.check_source_may_start()
     files = scenario_files(sl, args.scenario)
     if not files:
         sys.exit(f"no such scenario in {sl.oracle / 'scenarios'}")
@@ -362,6 +365,8 @@ def contract_step(request, extra):
 
 
 def contract(sl, args):
+    if args.of == "source":
+        sl.check_source_may_start()
     out = new_output(sl, args.out)
     data = read_json(sl.dir / args.contract)
     if not data or not data.get("exchanges"):

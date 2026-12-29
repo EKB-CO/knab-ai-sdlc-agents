@@ -12,7 +12,7 @@ How equivalence is defined for this system and the order of preference for metho
 | Smoke | whole app | | | |
 
 ## 3. Test data
-Sources, synthetic data approach, golden-master capture procedure and storage.
+Sources, synthetic data approach, supplied recordings (golden masters) and their storage. The .NET app is never run.
 
 ## 4. Feature test matrix
 | Feature | Method | Levels | Key scenarios | Ported .NET tests |

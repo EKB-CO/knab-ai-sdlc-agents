@@ -78,8 +78,8 @@ flowchart LR
     N1["scratch Postgres from SQL"] --> N2["probe set"] --> N3["record twice"] --> N4["volatile fields"] --> N5["contract.json"]
   end
   subgraph dotnetSpring [dotnet-spring]
-    D1{"contract source"} -->|started here| D2["probe like node"]
-    D1 -->|HAR or live| D3["external-recording"]
+    D1{"HAR or live service?"} -->|no, or not covered| D2["derive from C# code, warned"]
+    D1 -->|yes| D3["external-recording"]
     D2 --> D4["contract.json"]
     D3 --> D4
   end

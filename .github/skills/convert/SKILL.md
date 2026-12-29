@@ -64,6 +64,8 @@ Targets: [spring](../java-spring-conversion/targets/spring/overview.md) with [la
   framework decides about HTTP is Spring's normal behaviour, listed in the report, never imitated in code.
 - **Oracle first.** No conversion before the oracle (the tests that decide correctness) exists and its checkpoint is
   written. Converters never edit oracle files; only the oracle stage does, and each change is logged with a reason.
+- **A .NET original is never started, built or tested**, here or in a container: no `dotnet` command. Its contract comes
+  from recordings or the code (`<spring>/sources/dotnet/oracle.md`).
 - **Source is read-only evidence.** Work in the target folder on branch `conv/<slice>` (or a worktree). Test ids
   may be added only in the working copy that the oracle runs on, never in the original tree. The prerequisites stage
   writes a source fingerprint with `scripts/source-integrity.mjs write`; review/report check it. Source drift after

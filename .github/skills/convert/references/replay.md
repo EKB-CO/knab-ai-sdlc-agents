@@ -5,9 +5,9 @@ free port in `$PORT`; `{port}` in a command is replaced too. `<slice>` below is 
 
 | Original | Record | Compare |
 |---|---|---|
-| can be started here (Node, most .NET) | `replay.py record`: scenarios, a fresh server for each | `replay.py compare` |
+| can be started here (Node) | `replay.py record`: scenarios, a fresh server for each | `replay.py compare` |
 | can be started, but you already have a probe list | `replay.py contract --of source` | `contract-diff.mjs compare` |
-| HAR or live recording only (Appian, some .NET) | [external recording](external-recording.md) | `replay.py contract --of target`, then `contract-diff.mjs compare` |
+| never started here (Appian, .NET) | [external recording](external-recording.md); .NET without one: `<spring>/sources/dotnet/oracle.md` | `replay.py contract --of target`, then `contract-diff.mjs compare` |
 
 ## Scenarios
 

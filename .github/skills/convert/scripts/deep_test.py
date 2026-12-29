@@ -8,7 +8,7 @@ Oracle stage, is the oracle good enough? Both replay all scenarios on the origin
       plants one bug at a time in a temporary copy of the source ({source}) and lists
       the bugs that no scenario notices
 
-Verify stage, does the converted app behave the same beyond the scenarios? Any original that starts here:
+Verify stage, does the converted app behave the same beyond the scenarios? Any original that starts here (never .NET):
   deep_test.py probe <slice dir> --source-cmd ... --target-cmd ... --get /items --post /items --json '{"name":"a"}'
       sends what real clients and proxies send. Differences in what the application decides are failures; differences
       in what the framework decides (compression, charsets, header limits, path case) are listed as "transport"
@@ -368,6 +368,7 @@ def main(argv=None):
             p.add_argument("--steps", type=int, default=1000)
     args = ap.parse_args(argv)
     sl = Slice(args.slice)
+    sl.check_source_may_start()  # every command here starts the original
     replay.configure(sl)
     return {"coverage": coverage, "mutants": mutants, "probe": probe, "fuzz": fuzz}[args.mode](sl, args)
 

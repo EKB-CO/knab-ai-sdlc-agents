@@ -9,7 +9,7 @@ an agent never grants credentials, approval, merge or deployment authority.
   appear in the picker (`/agent` in the CLI) after installing: client discovery is the one thing this kit cannot test
   for you (see section 7).
 - Node.js 20 or newer (the helper scripts and the installer) and Python 3.9 or newer (record, replay and fuzz scripts).
-- For real conversions: the project's own toolchain (Node and its package manager; JDK 21; .NET SDK for .NET originals;
+- For real conversions: the project's own toolchain (Node and its package manager; JDK 21; no .NET SDK, .NET originals are never started;
   Docker or Podman for scratch services) **or** the container image of this kit, which brings JDK 21, Node, Chromium for
   Playwright, Gradle (to create wrappers) and Copilot CLI.
 
@@ -119,7 +119,7 @@ Prompts for single stages are still possible, but the default conversion behavio
 
 ```bash
 bash conversion-kit/scripts/conv-container.sh build
-bash conversion-kit/scripts/conv-container.sh up        # scratch Postgres; add --profile dotnet or --profile mocks
+bash conversion-kit/scripts/conv-container.sh up        # scratch Postgres; add --profile dotnet (MongoDB) or --profile mocks
 export COPILOT_GITHUB_TOKEN=...                         # your own token, from your shell, never in a file
 bash conversion-kit/scripts/conv-container.sh run --repo ~/work/acme-shop --env NPM_TOKEN
 bash conversion-kit/scripts/conv-container.sh down
@@ -154,7 +154,9 @@ oracle stage.
 - *"has no target.backend.spring_boot_version":* the profile is from the Spring Boot 3 version of the kit. For a new
   conversion replace `spring_boot_major: 3` with `spring_boot_version: "4.2.0"`. A conversion that already has a Boot 3
   target is not migrated: finish it with the previous version of the kit.
-- *Oracle cannot run the original:* the oracle stage stops with the reason; supply the missing registry token, database
+- *.NET original:* it is never started. Supply a HAR file or a non-production URL for observed answers; otherwise they are
+  derived from the code and the oracle is `warned` (`derived-contract`).
+- *Oracle cannot run the original (Node, React):* the oracle stage stops with the reason; supply the missing registry token, database
   seed or HAR file and run the stage again.
 
 ## 7. What is verified and what is not

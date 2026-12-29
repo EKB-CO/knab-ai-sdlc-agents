@@ -3,6 +3,9 @@
 Stage `oracle`. The oracle is the set of tests that decides whether the conversion is correct. It exists before the
 first converter runs. You own it; converters may not change it.
 
+**`dotnet-spring`:** the original is never started. Skip steps 1 and 3 and the runs of step 4, never run `dotnet`, and follow
+`<spring>/sources/dotnet/oracle.md`: recordings first, then the C# code. Steps 2, 5 and 6 and the ledger check apply.
+
 1. **Prepare a working copy of the original** that the oracle can run against (a copy or worktree; the original tree
    stays untouched). Record the path, versions and commands in `oracle/README.md`. Install dependencies with the
    project's own tool and frozen lockfile. Use the container and scratch services from

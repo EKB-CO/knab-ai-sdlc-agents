@@ -1,5 +1,6 @@
 # .conversion/<slice>/external.yaml
-# How to record the contract of an original that cannot be started here. No secrets in this file:
+# How to record the contract of the .NET original, which is never started here. Without a recording or a service, leave
+# this file out: the contract is then derived from the code (oracle.md). No secrets in this file:
 # header values and logins reference environment variables with ${NAME}.
 base_url: https://nonprod.example.org        # non-production only
 headers:

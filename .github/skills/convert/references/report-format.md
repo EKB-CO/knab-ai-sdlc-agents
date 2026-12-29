@@ -26,6 +26,9 @@ Collect values from the stage evidence, never from memory. Unmeasured values are
 }
 ```
 
+`dotnet-spring` also has `"contract": { "exchanges_har": 0, "exchanges_live": 0, "exchanges_code": 0 }` in `sections`, counted
+from `evidence` in `oracle/contract.json`.
+
 Also record, where measured: bundle size, dependency count and advisories, code complexity and duplication,
 Lighthouse scores. Do not add a section for something you did not measure.
 
@@ -42,7 +45,8 @@ Lighthouse scores. Do not add a section for something you did not measure.
    `probe` as a short table (request, original, Spring).
 6. **Source integrity**: baseline file, last check status (`clean`, `drift`, `missing` or `skipped`) and any
    changed/added/removed paths. A drifted source cannot support an unqualified equivalence claim.
-7. **Limits**: what the oracle does not cover.
+7. **Limits**: what the oracle does not cover. .NET: the original was never started. With derived exchanges, say here and in
+   the Summary how many, and call their result "matches the contract derived from code", never "same behaviour as the original".
 8. **Reproduce**: the commands that rebuild, test, replay the oracle and check source integrity.
 
 Run `check-report-numbers.mjs`; fix the text, not the metrics, until it passes. Then write `gates/final.md` listing the

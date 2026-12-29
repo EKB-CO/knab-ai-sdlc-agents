@@ -1,21 +1,22 @@
 # ASP.NET Core to Spring Boot (`dotnet-spring`)
 
-Backend slice with the same shape as `node-spring`: a recorded HTTP contract is the acceptance test. Target:
+Backend slice with the same shape as `node-spring`: an HTTP contract is the acceptance test. The original is read, **never
+started, built or tested**. Target:
 `<spring>/targets/spring/overview.md`. Differences from `sources/node/overview.md`:
 
 | Stage | What is specific | Where |
 |---|---|---|
-| prerequisites | NuGet sources and tokens, `global.json`, `TargetFramework`, appsettings keys, MongoDB and Postgres versions | `<skill>/stages/02-prerequisites.md` |
+| prerequisites | contract source (HAR, live service or none), NuGet packages, `global.json`, `TargetFramework`, appsettings keys, MongoDB and Postgres versions | `<skill>/stages/02-prerequisites.md` |
 | discovery | routes, models, services, DI registrations, Mongo collections, config keys, outbound HTTP (Appian calls tagged) | [inventory](inventory.md) |
-| oracle | contract from a HAR, a live non-production service, or the original started in a .NET container on scratch services | [oracle](oracle.md) |
+| oracle | contract from a HAR or a live non-production service; what they do not cover is derived from the C# code | [oracle](oracle.md) |
 | decide | NuGet package to capability; MongoDB target comes from the profile; the facade contract never changes | [capabilities](capabilities.md) |
 | plan | units: `controller dto service repository client facade middleware security` | [mapping rules](mapping-rules.md) |
 | data | MongoDB to PostgreSQL is a slice-level artifact | [mongo-to-postgres](mongo-to-postgres.md) |
 
 ## Slice and pairing rules
 
-- The **mobile facade contract must stay identical**: paths under `/mobile`, payload fields and status codes. Recorded
-  calls are the acceptance test. Only the downstream base URL changes when calls used Appian web APIs.
+- The **mobile facade contract must stay identical**: paths under `/mobile`, payload fields and status codes. The
+  contract is the acceptance test. Only the downstream base URL changes when calls used Appian web APIs.
 - Calls tagged as Appian web APIs are repointed with the endpoint map of the completed `appian-spring` slice
   (`run.json` `upstream`). Without that slice, keep the path and make the base URL a property, and record the open
   dependency.

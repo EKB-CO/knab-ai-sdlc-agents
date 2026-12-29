@@ -1,6 +1,6 @@
 # .NET inventory (discovery)
 
-Read the C# of the slice with `rg` and by reading; `dotnet build` is not needed to inventory. Record in `inventory.json`:
+Read the C# of the slice with `rg` and by reading; Never run `dotnet`: project files are read as text. Record in `inventory.json`:
 
 - **Projects**: name, path, `TargetFramework`, package references (NuGet).
 - **Routes**: method, full path (controller `[Route]` plus action attributes, or Minimal API `MapGet`/`MapPost`

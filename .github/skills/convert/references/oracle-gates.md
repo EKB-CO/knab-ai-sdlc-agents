@@ -14,9 +14,10 @@ Backend (Node, .NET, Appian logic):
 - the recorded request and response pairs, grouped, with the **volatile** fields (value differs between two
   recordings, so replays compare their type only);
 - the scratch database setup (schema source, seed), the environment the original ran with, side effects expected;
+- .NET: exchanges per evidence source (`har`, `live`, `code`), and the routes that nobody observed;
 - floor gaps; open questions.
 
-Also always: the working copy path and the exact commands to run the oracle, versions, and the test assessment summary.
+Also always (what does not exist for an original that is never started is `n/a`): the working copy path and the exact commands to run the oracle, versions, and the test assessment summary.
 
 ## Suite floor
 

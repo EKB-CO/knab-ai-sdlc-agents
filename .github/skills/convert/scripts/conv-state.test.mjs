@@ -401,3 +401,33 @@ test('a backend slice says whether it is the whole application or a part', () =>
   })
   assert.equal(validate(dir).ok, true)
 })
+
+test('the contract of a .NET slice says where each exchange comes from, and a derived one is never passed', () => {
+  const dir = springSlice()
+  edit(dir, (run) => {
+    run.kind = 'dotnet-spring'
+  })
+  const problems = (status, exchanges) => {
+    if (exchanges) put(path.join(dir, 'oracle/contract.json'), JSON.stringify({ exchanges }))
+    edit(dir, (run) => {
+      run.stages.oracle = { status, reason: status === 'warned' ? 'derived-contract' : null, updated: null }
+    })
+    return validate(dir).errors.filter((e) => /contract\.json/.test(e)).join('\n')
+  }
+  passUpTo(dir, 'oracle')
+  const har = { id: 'a', evidence: { from: 'har' } }
+  const code = { id: 'b', evidence: { from: 'code', refs: ['Controllers/ItemsController.cs:42'] } }
+
+  assert.match(problems('passed'), /contract\.json is missing/)
+  assert.match(problems('warned', []), /has no exchanges/)
+  assert.equal(problems('passed', [har, { id: 'c', evidence: { from: 'live' } }]), '')
+  assert.match(problems('passed', [har, code]), /1 of 2 exchanges .*derived from code.*warned/)
+  assert.equal(problems('warned', [har, code]), '')
+  assert.match(problems('warned', [{ id: 'd' }]), /d: evidence\.from must be har, live or code/)
+  assert.match(problems('warned', [{ id: 'e', evidence: { from: 'code', refs: [] } }]), /e: evidence\.refs/)
+
+  edit(dir, (run) => {
+    run.kind = 'node-spring'
+  })
+  assert.equal(problems('passed', [{ id: 'd' }]), '')
+})

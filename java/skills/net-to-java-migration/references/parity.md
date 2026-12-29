@@ -2,9 +2,10 @@
 
 Build a feature-to-source-to-test matrix before porting. Expected behaviour comes
 from observed contracts and approved requirements, not the worker's preferences.
-Use sanitized fixtures and isolated dependencies; do not execute the source
-against production systems. A source build/run requires explicit consumer
-permission and writes to isolated scratch directories, never the protected tree.
+Use sanitized fixtures and isolated dependencies; never run,
+build or test the .NET source. Observed behaviour comes from recordings the consumer
+supplies; otherwise derive the expected result from the code with file and line, and
+say in the parity report that it was derived, not observed.
 
 | Boundary | Evidence to preserve |
 |---|---|
@@ -19,8 +20,8 @@ permission and writes to isolated scratch directories, never the protected tree.
 Spring MVC/Security, Jackson, JPA/JDBC and JUnit are candidates, not automatic
 equivalents. Keep useful existing SQL and explicit behaviour. Do not introduce
 microservices, cloud migration, new databases or IaC tools without scope approval.
-Compare source and target using contract tests, golden fixtures or replay in an
-isolated environment. Coverage alone does not demonstrate equivalence.
+Compare the Java target with contract tests, golden fixtures from supplied recordings
+or replay in an isolated environment. Coverage alone does not demonstrate equivalence.
 
 For each deviation record source evidence, target behaviour, affected features,
 tests, rationale and human decision. Missing parity evidence blocks handover.

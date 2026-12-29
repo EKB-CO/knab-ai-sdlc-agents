@@ -128,6 +128,29 @@ function replayProblems(dir, run, folder) {
   return errors
 }
 
+/** A .NET original is never started, so its contract says where each exchange comes from. Derived ones are only a warning. */
+function contractProblems(dir, status) {
+  const file = path.join(dir, 'oracle', 'contract.json')
+  if (!fs.existsSync(file)) return ['oracle/contract.json is missing']
+  let exchanges
+  try {
+    exchanges = readJson(file)?.exchanges
+  } catch {
+    return ['oracle/contract.json is not valid JSON']
+  }
+  if (!Array.isArray(exchanges) || exchanges.length === 0) return ['oracle/contract.json has no exchanges']
+  const errors = []
+  for (const { id, evidence } of exchanges) {
+    if (!['har', 'live', 'code'].includes(evidence?.from)) errors.push(`oracle/contract.json ${id}: evidence.from must be har, live or code`)
+    else if (evidence.from === 'code' && !(evidence.refs?.length > 0)) errors.push(`oracle/contract.json ${id}: evidence.refs must name the code it was derived from`)
+  }
+  const derived = exchanges.filter((one) => one.evidence?.from === 'code').length
+  if (derived > 0 && status === 'passed') {
+    errors.push(`oracle/contract.json: ${derived} of ${exchanges.length} exchanges are derived from code, not observed: close the stage as warned (derived-contract)`)
+  }
+  return firstOf(errors, 'conv-state.mjs validate after repairing these')
+}
+
 const firstOf = (problems, command) => (problems.length > 10 ? [...problems.slice(0, 10), `and ${problems.length - 10} more: run ${command}`] : problems)
 
 /** Structure and style of a Spring target. */
@@ -166,6 +189,7 @@ export function evidenceProblems(dir, run, stage, { current = new Set() } = {}) 
       else if (!targetDigest(target)) errors.push(`target folder ${run.target.path} is missing or empty`)
     } else if (!hasContent(path.join(dir, output))) errors.push(`output ${output} is missing or empty`)
   }
+  if (stage.id === 'oracle' && run.kind === 'dotnet-spring') errors.push(...contractProblems(dir, status))
   const name = stage.gate_after
   if (name && !(stage.gate_optional && run.gates?.[name]?.required !== true)) {
     const gate = gateStatus(dir, run, name)

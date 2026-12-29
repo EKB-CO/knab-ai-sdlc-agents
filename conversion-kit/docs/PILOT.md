@@ -47,8 +47,8 @@ Small KYC periodic review export, with a HAR recording and BA requirements.
 
 `ApplicationsApi`, `WorkflowEngine`, `Facade` on MongoDB.
 
-1. `dotnet-spring` for `ApplicationsApi`: contract from the original started in a container on scratch MongoDB, or from a
-   HAR you record yourself.
+1. `dotnet-spring` for `ApplicationsApi`: contract from a HAR you record yourself where the service runs, or derived from the C#
+   code. The original is never started; check that a derived contract closes the oracle stage as `warned`.
 2. `Facade`: check the byte-identical rule for `/mobile` routes and the repointing of Appian calls (needs pilot 2's
    endpoint map, or an open dependency recorded in the report).
 3. Mongo to Postgres: review `data-migration.md` and the reconciliation script (scratch databases only).

@@ -16,7 +16,7 @@ skills, `convert` and `java-spring-conversion`, and ten agents and two instructi
 |---|---|---|---|
 | `react-angular` | React app | Angular (standalone, signals, Tailwind) | Playwright suite, screenshots, network contract |
 | `node-spring` | Node API (Express, Fastify, NestJS) | Spring Boot 4 on Java 21, Gradle | Recorded HTTP contract on a scratch Postgres |
-| `dotnet-spring` | ASP.NET Core service | Spring Boot 4 on Java 21, Gradle | Recorded HTTP contract, mobile facade identical |
+| `dotnet-spring` | ASP.NET Core service | Spring Boot 4 on Java 21, Gradle | HTTP contract from recordings, else derived from the C# code; mobile facade identical |
 | `appian-spring` | Appian logic (rules, process models, web APIs, data) | Spring Boot 4 on Java 21, Gradle | Recorded web API calls plus rule test cases |
 | `appian-angular` | Appian UI (SAIL interfaces, sites, task forms) | Angular | Suite from the inventory, calls limited to the Java OpenAPI |
 

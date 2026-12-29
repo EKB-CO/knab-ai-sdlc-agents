@@ -26,7 +26,8 @@ installed together. Paths that start with `targets/`, `sources/` or `scripts/` a
 | `appian-spring` | [overview](sources/appian-logic/overview.md), [inventory](sources/appian-logic/inventory.md), [oracle](sources/appian-logic/oracle.md) | [capabilities](sources/appian-logic/capabilities.md) | [rules](sources/appian-logic/mapping-rules.md) | [schema](sources/appian-logic/schema-from-datatypes.md), [processes](sources/appian-logic/process-to-bpmn.md), [rule cases](sources/appian-logic/rule-cases.md) |
 
 `overview.md` is the start of a kind; `inventory.md` and `oracle.md` say how to read the original and record its behaviour.
-The stages that use them are in `convert`. Copy `external.yaml` (Appian, .NET) when the original cannot be started.
+The stages that use them are in `convert`. Appian and .NET originals are never started:
+copy `external.yaml` when there is a recording or a non-production service.
 
 ## Scripts (Node 20+, no dependencies)
 

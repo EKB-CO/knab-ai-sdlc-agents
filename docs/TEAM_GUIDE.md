@@ -373,6 +373,9 @@ Use conv-lead to convert the whole application apps/shop-api (Node, Express) to 
 Run continuously until done or blocked. Do not commit or push.
 ```
 
+A .NET original is never started. Add `Contract from recordings/<name>.har.` when you have a recording; without one the
+expected answers are derived from the C# code and the report says so.
+
 Continue later with `Use conv-lead to continue slice <name>`; the state is in `.conversion/<name>/`. Choose the process
 engine, MongoDB target and group mapping first, in the `architecture` block of `conversion.profile.yaml` in the root of
 your application repository (copy it from `templates/` of the installed `convert` skill). A slice that needs an empty one is `blocked`. Setup and prerequisites: [conversion kit guide](../conversion-kit/docs/TEAM_GUIDE.md).

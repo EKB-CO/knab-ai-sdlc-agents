@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
 import deep_test
 import replay
-from _testing import make_slice
+from _testing import make_slice, set_kind
 
 PY = f'"{sys.executable}"'
 GENERATOR = '''
@@ -71,6 +71,15 @@ class DifferentialTest(unittest.TestCase):
         code, evidence = self.compare("probe", "transport500", "--get", "/items")
         self.assertEqual(2, code)
         self.assertEqual(["probe/upper case path"], [f["id"] for f in evidence["failures"]])
+
+    def test_a_dotnet_original_is_never_started(self):
+        set_kind(self.slice, "dotnet-spring")
+        touch = f"{PY} -c \"open('started', 'w')\" {{source}}"
+        target = ("--target-cmd", f"{PY} out/server.py")
+        for mode, more in (("coverage", ()), ("mutants", ()), ("probe", (*target, "--get", "/items")), ("fuzz", target)):
+            with self.assertRaisesRegex(SystemExit, "sources/dotnet/oracle.md"):
+                run(mode, self.slice, "--source-cmd", touch, *more)
+        self.assertFalse((self.slice.parents[1] / "started").exists())
 
     def test_probe_kinds(self):
         def answer(status=200, **headers):

@@ -31,7 +31,7 @@ Raw logs are large: keep the failing part and the command that produced it, not 
 ## Stage statuses
 
 `pending`, `in_progress`, `passed`, `warned`, `failed`, `skipped`, `blocked`. Each non-pending status carries a
-short `reason` code (`missing-input`, `tool-missing`, `below-target`, `needs-human`, `not-applicable`,
+short `reason` code (`missing-input`, `tool-missing`, `below-target`, `needs-human`, `not-applicable`, `derived-contract`,
 `oracle-unstable`, `gate-changes-requested`). `warned` means the stage finished with findings that stay visible in
 the report; `failed` means a blocking check still fails; `skipped` needs a reason that a reader can verify.
 A stage that recorded nothing is `skipped`, never `passed`. `oracle`, `convert`, `verify`, `final-verify` and `report`

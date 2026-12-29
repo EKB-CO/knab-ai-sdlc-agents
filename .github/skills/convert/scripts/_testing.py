@@ -43,6 +43,11 @@ STEPS = [{"tag": "core", "method": "POST", "path": "/items", "json": {"name": "p
          {"tag": "edge", "method": "GET", "path": "/nope"}]
 
 
+def set_kind(folder, kind):
+    file = folder / "run.json"
+    file.write_text(json.dumps({**json.loads(file.read_text()), "kind": kind}))
+
+
 def make_slice():
     root = Path(tempfile.mkdtemp()).resolve()
     folder = root / ".conversion" / "demo"

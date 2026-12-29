@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+NEVER_STARTED = {"dotnet-spring"}  # kinds whose original is only read; their contract comes from recordings or the code
 
 
 def read_json(path):
@@ -51,10 +52,17 @@ class Slice:
         if run is None:
             sys.exit(f"error: {self.dir / 'run.json'} is missing or not JSON")
         self.root = self.dir.parents[1]  # the repository that holds .conversion/
+        self.kind = run.get("kind")
         source, target = run.get("source", {}), run.get("target", {})
         self.source = self.root / source.get("repo_root", ".") / source.get("path", "")
         self.target = self.root / target["path"] if target.get("path") else None
         self.oracle = self.dir / "oracle"
+
+    def check_source_may_start(self):
+        """Stop before anything runs when the original of this kind is never started."""
+        if self.kind in NEVER_STARTED:
+            sys.exit(f"error: the original of a {self.kind} slice is never started. Take the contract from recordings or "
+                     "from the code: sources/dotnet/oracle.md of the java-spring-conversion skill.")
 
     def target_digest(self):
         found = self.target and digest(self.target)

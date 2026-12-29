@@ -3,7 +3,7 @@
 Templates: [parity report](../../templates/artifacts/10-parity-report.md). Output: `10-handover/parity-report.md`, `10-handover/runbook.md`.
 
 Precondition: implementation, format and quality are complete at project scope; all tasks done.
-1. Parity report: per feature the component, task(s), proving tests (names), method and status (`proven`, `proven-with-deviation`, `unproven`).
+1. Parity report: per feature the component, task(s), proving tests (names), method, whether the expected values were observed or derived from code, and status (`proven`, `proven-with-deviation`, `unproven`).
 2. Summarise deviations with reason and approver; unapproved deviations are findings.
 3. Open items: unresolved questions, accepted risks, approved quality exceptions, known gaps, follow-ups (outside migration scope).
 4. Reconcile the built system with `04-architecture`; update documents to describe what exists.

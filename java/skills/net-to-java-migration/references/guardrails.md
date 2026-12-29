@@ -17,9 +17,9 @@ The .NET code is the specification until a human says otherwise.
 
 ## Source immutability
 - Never edit, move, reformat, delete or commit files under the configured source path.
-- No build/restore that writes into the source tree; if the .NET system must be
-  built or run, do it in a scratch copy and only with explicit consumer permission.
-- Never run the .NET application against production or shared environments.
+- Never run, build, restore or test the .NET system, here, in a scratch copy or in a
+  container: no `dotnet` command. It does not run on macOS or Linux; read it as text.
+  Observed behaviour comes only from recordings the consumer supplies.
 - Do not paste source files verbatim into Java comments or docs beyond short
   identifying snippets.
 
