@@ -58,14 +58,25 @@ function Assert-NoLinks([string]$Path) {
     }
 }
 
+# Not Get-FileHash: Windows PowerShell 5.1 cannot load it when a process started by PowerShell 7 starts this script,
+# because it then inherits the module path of PowerShell 7. The Windows runners of GitHub Actions do that.
+function Get-FileSha256([string]$FullName) {
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $stream = [System.IO.File]::OpenRead($FullName)
+        try { return [System.BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '').ToLowerInvariant() }
+        finally { $stream.Dispose() }
+    } finally { $sha.Dispose() }
+}
+
 function Get-Signature([string]$Path) {
     $root = Get-Item -LiteralPath $Path -Force
-    if (-not $root.PSIsContainer) { return 'F:' + (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
+    if (-not $root.PSIsContainer) { return 'F:' + (Get-FileSha256 $root.FullName) }
     $entries = [string[]]@(foreach ($item in Get-ChildItem -LiteralPath $Path -Recurse -Force) {
         $relative = $item.FullName.Substring($root.FullName.Length).TrimStart('\').Replace('\', '/')
         if ($relative -match '[\r\n\t]') { throw "Unsupported asset filename: $($item.FullName)" }
         if ($item.PSIsContainer) { 'D:' + $relative } else {
-            'F:' + $relative + ':' + (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            'F:' + $relative + ':' + (Get-FileSha256 $item.FullName)
         }
     })
     [System.Array]::Sort($entries, [System.StringComparer]::Ordinal)
