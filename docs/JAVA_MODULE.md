@@ -8,6 +8,7 @@ The Java team owns these assets. They live only in [`java/`](../java/README.md);
 |---|---|
 | agents `java-developer`, `java-reviewer` | everyday Java work and pull request review |
 | skill `java-best-practices` | coding, testing and infrastructure standards |
+| skill `java-lint` | Spotless, Checkstyle and Error Prone on the changed files of a Gradle project |
 | skill `java-spring-conversion` | Spring side of the conversion kit: scaffold, layout, code style, checks, and per source (Node, .NET, Appian logic) how to read it and map it to Spring |
 | skill `java-appian-generation` | the Java step of the Appian to Java + Angular migration |
 | agent `conv-backend-converter` | writes the Spring code of a conversion; started by `conv-lead` |

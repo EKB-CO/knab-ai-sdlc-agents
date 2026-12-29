@@ -359,6 +359,17 @@ Add validation for a negative amount to the refund endpoint. Return the existing
 Write the test first and run the Gradle checks. Do not commit or push.
 ```
 
+**Lint changed Java files** (skill `java-lint`, no agent needed): the first command only reports, the second also formats and
+fixes the code.
+
+```text
+/java-lint
+/java-lint fix
+```
+
+It needs Python 3, JDK 21 or newer, a project with the Gradle Wrapper, and access to the Gradle plugin portal and Maven
+Central. The project does not need linters of its own.
+
 **Appian logic to Spring Boot** (`conv-lead`; needs an Appian export, and a HAR recording to compare the web APIs):
 
 ```text
