@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<siteHaul xmlns:a="http://www.appian.com/ae/types/2009" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <versionUuid>c5743bf2-a4c3-4a4e-a663-f69b4396bb07</versionUuid>
+  <site a:uuid="f2fa7157-3c3b-4388-afa9-8f3d264bce05" name="FFIP Landing Page">
+    <description>This site is exposed to intermediairs as a landing page to access customer accounts</description>
+    <urlStub>knab-intermediair-portaal</urlStub>
+    <page a:uuid="7f09a60f-9e78-3c7d-bab0-624c18c2c4b6">
+      <staticName>Home</staticName>
+      <description/>
+      <urlStub>home-page</urlStub>
+      <uiObject a:uuid="_a-0000e9fa-bb30-8000-9bf9-011c48011c48_611921" xsi:type="a:ContentFreeformRule"/>
+      <iconId>f039</iconId>
+      <visibilityExpr>fn!true()</visibilityExpr>
+      <pageWidth>WIDE</pageWidth>
+      <areUrlParamsEncrypted>true</areUrlParamsEncrypted>
+      <autoContextUpdateEnabled>false</autoContextUpdateEnabled>
+      <siteBrandingEnabled>true</siteBrandingEnabled>
+      <darkThemeEnabled>false</darkThemeEnabled>
+    </page>
+    <page a:uuid="3f4b91cd-31e8-3c05-a44a-27c898b8b34d">
+      <staticName>Rekeningoverzicht</staticName>
+      <description/>
+      <urlStub>rekeningoverzicht</urlStub>
+      <uiObject a:uuid="_a-0000e9fa-bb30-8000-9bf9-011c48011c48_611988" xsi:type="a:ContentFreeformRule"/>
+      <iconId>f501</iconId>
+      <visibilityExpr>fn!true()</visibilityExpr>
+      <pageWidth>WIDE</pageWidth>
+      <areUrlParamsEncrypted>true</areUrlParamsEncrypted>
+      <autoContextUpdateEnabled>false</autoContextUpdateEnabled>
+      <siteBrandingEnabled>true</siteBrandingEnabled>
+      <darkThemeEnabled>false</darkThemeEnabled>
+    </page>
+    <visibility>268435456</visibility>
+    <headerBackgroundColor>#0c3757</headerBackgroundColor>
+    <selectedTabBackgroundColor>#00A4A7</selectedTabBackgroundColor>
+    <faviconRef a:uuid="_a-0000e982-d055-8000-9bf3-011c48011c48_515715" xsi:type="a:CollaborationDocument"/>
+    <logoRef a:uuid="_a-0000e982-d055-8000-9bf3-011c48011c48_533961" xsi:type="a:CollaborationDocument"/>
+    <accentColor>#00A4A7</accentColor>
+    <showName>false</showName>
+    <tempoLinkVisibility>HIDDEN</tempoLinkVisibility>
+    <showRecordNews>true</showRecordNews>
+    <tasksInSitesVisibility>HIDDEN</tasksInSitesVisibility>
+    <buttonShape>ROUNDED</buttonShape>
+    <loadingBarColor>#00A4A7</loadingBarColor>
+    <navigationBarStyle>STYLE2</navigationBarStyle>
+    <inputShape>SEMI_ROUNDED</inputShape>
+    <isSystem>false</isSystem>
+    <displayName>Knab Intermediair Portaal</displayName>
+    <isStaticDisplayName>true</isStaticDisplayName>
+    <nameExprIsEvaluable>true</nameExprIsEvaluable>
+    <primaryNavLayoutType>TOPBAR</primaryNavLayoutType>
+    <buttonLabelCase>UPPERCASE</buttonLabelCase>
+    <dialogShape>SQUARED</dialogShape>
+    <pageNameCase>UPPERCASE</pageNameCase>
+    <showUserProfile>true</showUserProfile>
+    <showUserSettings>true</showUserSettings>
+    <showUserMenu>true</showUserMenu>
+    <showNavigationMenu>ALWAYS</showNavigationMenu>
+    <ewhEnabled>false</ewhEnabled>
+  </site>
+  <roleMap>
+    <role name="site_administrator">
+      <users/>
+      <groups>
+        <groupUuid>98cb6580-b5e5-48ba-8c1b-9a78c83cf5d6</groupUuid>
+      </groups>
+    </role>
+    <role name="site_viewer">
+      <users/>
+      <groups>
+        <groupUuid>1d050d62-76aa-4e5a-b55e-fa92b17de216</groupUuid>
+      </groups>
+    </role>
+  </roleMap>
+  <history>
+    <historyInfo versionUuid="5546fcf0-53b1-4fc5-9bb1-7efeb0fa7907"/>
+    <historyInfo versionUuid="41ec07da-50da-482a-aeba-9d14c7016da4"/>
+    <historyInfo versionUuid="c5743bf2-a4c3-4a4e-a663-f69b4396bb07"/>
+  </history>
+</siteHaul>

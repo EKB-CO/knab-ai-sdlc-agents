@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<portalHaul xmlns:a="http://www.appian.com/ae/types/2009">
+  <versionUuid>b5140d86-4ab7-4232-a20f-baab2338caa4</versionUuid>
+  <portal a:uuid="1b43b733-f954-49d9-b2a6-4f4da254a118" name="FFIP Account Creation">
+    <description>Portal for creation of the intermediary user</description>
+    <published>true</published>
+    <displayName>Account aanmaken</displayName>
+    <urlStub>account-aanmaken</urlStub>
+    <serviceAccountUser a:uuid="ffip_enterprise_portal_user"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="a:User"/>
+    <buttonShape>SEMI_ROUNDED</buttonShape>
+    <inputShape>SEMI_ROUNDED</inputShape>
+    <accentColor>#00A4A7</accentColor>
+    <favicon a:uuid="_a-0000e982-d055-8000-9bf3-011c48011c48_515715"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="a:CollaborationDocument"/>
+    <pwaEnabled>false</pwaEnabled>
+    <showNavigation>false</showNavigation>
+    <primaryNavLayoutType>TOPBAR</primaryNavLayoutType>
+    <primaryNavStyle>MERCURY</primaryNavStyle>
+    <primaryNavLogoLinkTargetSource>default</primaryNavLogoLinkTargetSource>
+    <primaryNavShowDisplayName>false</primaryNavShowDisplayName>
+    <primaryNavPageNameCase>UPPERCASE</primaryNavPageNameCase>
+    <navigationNode a:uuid="d3141b11-b376-332f-94b8-20a47e9cf4a5">
+      <staticName>Account aanmaken</staticName>
+      <urlStub>account-aanmaken</urlStub>
+      <uiObject a:uuid="_a-0000e982-d055-8000-9bf3-011c48011c48_514507"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="a:ContentFreeformRule"/>
+      <iconId>f016</iconId>
+      <visibilityExpr>true</visibilityExpr>
+      <pageWidth>FULL</pageWidth>
+      <areUrlParamsEncrypted>true</areUrlParamsEncrypted>
+      <autoContextUpdateEnabled>false</autoContextUpdateEnabled>
+    </navigationNode>
+    <buttonLabelCase>UPPERCASE</buttonLabelCase>
+    <dialogShape>SQUARED</dialogShape>
+    <hostname>knabstage.appianportals.com</hostname>
+    <ewhEnabled>false</ewhEnabled>
+  </portal>
+  <roleMap>
+    <role name="portal_viewer">
+      <users/>
+      <groups>
+        <groupUuid>1d050d62-76aa-4e5a-b55e-fa92b17de216</groupUuid>
+        <groupUuid>_e-0000e982-d056-8000-9b40-01075c01075c_897</groupUuid>
+      </groups>
+    </role>
+    <role name="portal_administrator">
+      <users/>
+      <groups>
+        <groupUuid>98cb6580-b5e5-48ba-8c1b-9a78c83cf5d6</groupUuid>
+      </groups>
+    </role>
+  </roleMap>
+  <history>
+    <historyInfo versionUuid="f45a19fc-0b20-4c9e-b615-dbd3f6e490df"/>
+    <historyInfo versionUuid="caf76b79-1e7d-4ac3-833d-cb2682d3383d"/>
+    <historyInfo versionUuid="f2b06547-ce43-4678-835f-861f38948ba1"/>
+    <historyInfo versionUuid="9f209fdc-714f-413e-a612-3d6d0883178e"/>
+    <historyInfo versionUuid="2cfd3b1a-0a34-4e68-9277-315b260aadcd"/>
+    <historyInfo versionUuid="ea655e1c-1120-4ff4-9910-5ab1aebb2fda"/>
+    <historyInfo versionUuid="96f24ed7-586e-42ce-a0a6-94dd63e2ca86"/>
+    <historyInfo versionUuid="fa5d7194-af6f-4278-a492-793b4f2946dd"/>
+    <historyInfo versionUuid="d1322464-02b9-4015-997f-1fcf64e0a00b"/>
+    <historyInfo versionUuid="44e33c41-703e-4acf-a0b7-b68f6eb5c80a"/>
+    <historyInfo versionUuid="81dc5399-89ad-4cbd-bec7-e2deb35d2e6c"/>
+    <historyInfo versionUuid="b68f5376-8e0e-49eb-a4f2-c509f7f5bb67"/>
+    <historyInfo versionUuid="462dbaeb-b536-4efa-8deb-4f3db1dce878"/>
+    <historyInfo versionUuid="c61dc199-7ce1-4dfd-85d5-788b9c55e864"/>
+    <historyInfo versionUuid="b47e2296-e1ea-41a1-a607-45f170c50ab7"/>
+    <historyInfo versionUuid="b5140d86-4ab7-4232-a20f-baab2338caa4"/>
+  </history>
+</portalHaul>

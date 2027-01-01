@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<connectedSystemHaul xmlns:a="http://www.appian.com/ae/types/2009">
+    <versionUuid>_a-0000eb23-6b8d-8000-9c0b-011c48011c48_844027</versionUuid>
+    <connectedSystem>
+        <name>FFIP_Post_Integration_Layer</name>
+        <uuid>_a-0000eb23-6b8d-8000-9c0b-011c48011c48_844021</uuid>
+        <description>Connected system for the use of the FFIP API</description>
+        <visibility>
+            <advertise>false</advertise>
+            <hierarchy>true</hierarchy>
+            <indexable>true</indexable>
+            <quota>false</quota>
+            <searchable>true</searchable>
+            <system>false</system>
+            <unlogged>false</unlogged>
+        </visibility>
+        <sharedConfigParameters>
+            <a:Dictionary xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+                <configurationDescriptor xsi:type="xsd:string"/>
+                <url xsi:type="xsd:string"/>
+                <isInheritedUrlOptionSelected xsi:type="xsd:boolean">false</isInheritedUrlOptionSelected>
+                <baseUrl xsi:type="xsd:string">https://knabstage.wealth-acc.aws.knab-internal.com/suite/webapi/</baseUrl>
+                <authType xsi:type="xsd:string">API Key</authType>
+                <authDetails xsi:type="a:Dictionary">
+                    <apiKeyName xsi:type="xsd:string">Appian-API-Key</apiKeyName>
+                    <apiKeyValue xsi:type="a:EncryptedText"/>
+                    <sendAsHeader xsi:type="xsd:boolean">true</sendAsHeader>
+                </authDetails>
+            </a:Dictionary>
+        </sharedConfigParameters>
+        <logoChoice></logoChoice>
+        <integrationType>system.http</integrationType>
+        <vaultFieldMetadata>
+            <a:Dictionary xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"/>
+        </vaultFieldMetadata>
+    </connectedSystem>
+    <roleMap public="true">
+        <role inherit="false" allowForAll="false" name="readers">
+            <users/>
+            <groups>
+                <groupUuid>1d050d62-76aa-4e5a-b55e-fa92b17de216</groupUuid>
+            </groups>
+        </role>
+        <role inherit="false" allowForAll="false" name="authors">
+            <users/>
+            <groups/>
+        </role>
+        <role inherit="false" allowForAll="false" name="administrators">
+            <users/>
+            <groups>
+                <groupUuid>98cb6580-b5e5-48ba-8c1b-9a78c83cf5d6</groupUuid>
+            </groups>
+        </role>
+        <role inherit="false" allowForAll="false" name="denyReaders">
+            <users/>
+            <groups/>
+        </role>
+        <role inherit="false" allowForAll="false" name="denyAuthors">
+            <users/>
+            <groups/>
+        </role>
+        <role inherit="false" allowForAll="false" name="denyAdministrators">
+            <users/>
+            <groups/>
+        </role>
+    </roleMap>
+    <history>
+        <historyInfo versionUuid="_a-0000eb23-6b8d-8000-9c0b-011c48011c48_844027"/>
+    </history>
+</connectedSystemHaul>

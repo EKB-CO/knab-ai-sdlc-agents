@@ -1,0 +1,8 @@
+com.appiancorp.plugins.regexfunctions
+Appian Regular Expression Functions
+2.2.36
+
+PersonalizationUtilities
+PersonalizationUtilities
+3.9.2
+

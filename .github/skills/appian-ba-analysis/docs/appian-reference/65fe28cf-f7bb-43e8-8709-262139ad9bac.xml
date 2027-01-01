@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<recordTypeHaul xmlns:a="http://www.appian.com/ae/types/2009" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <versionUuid>13045f0f-96e4-4cce-8e04-e262aa09dbeb</versionUuid>
+  <bodyVersionUuid>13045f0f-96e4-4cce-8e04-e262aa09dbeb</bodyVersionUuid>
+  <recordType a:uuid="65fe28cf-f7bb-43e8-8709-262139ad9bac" name="FFIP Intermediary">
+    <a:pluralName>Intermediaries</a:pluralName>
+    <a:description>Record type for the individual intermediair connected to a specific office</a:description>
+    <a:urlStub>w9cHWA</a:urlStub>
+    <a:source xsi:type="a:RecordsReplica"/>
+    <a:listViewTemplateExpr>#"SYSTEM_SYSRULES_recordGridField"(
+  columns: {
+    #"SYSTEM_SYSRULES_gridColumn"(
+      label: "Id",
+      sortField: #"urn:appian:record-field:v1:65fe28cf-f7bb-43e8-8709-262139ad9bac/fdba284d-c870-43a0-8dee-f7f30c766bcd",
+      value: fv!row[#"urn:appian:record-field:v1:65fe28cf-f7bb-43e8-8709-262139ad9bac/fdba284d-c870-43a0-8dee-f7f30c766bcd"]
+    ),
+    #"SYSTEM_SYSRULES_gridColumn"(
+      label: "Naam",
+      sortField: #"urn:appian:record-field:v1:65fe28cf-f7bb-43e8-8709-262139ad9bac/b9a90b9c-f0a1-4625-a35a-66b5d10049c9",
+      value: #"SYSTEM_SYSRULES_linkField"(
+        links: {
+          #"SYSTEM_SYSRULES_recordLink"(
+            label: fv!row[#"urn:appian:record-field:v1:65fe28cf-f7bb-43e8-8709-262139ad9bac/b9a90b9c-f0a1-4625-a35a-66b5d10049c9"],
+            recordType: #"urn:appian:record-type:v1:65fe28cf-f7bb-43e8-8709-262139ad9bac",
+            identifier: fv!identifier
+          )
+        }
+      )
+    ),
+    #"SYSTEM_SYSRULES_gridColumn"(
+      label: "Email Address",
+      sortField: #"urn:appian:record-field:v1:65fe28cf-f7bb-43e8-8709-262139ad9bac/d1533eff-6ab8-4d08-a6ff-b865dabe94b1",
+      value: fv!row[#"urn:appian:record-field:v1:65fe28cf-f7bb-43e8-8709-262139ad9bac/d1533eff-6ab8-4d08-a6ff-b865dabe94b1"]
+    ),
+    #"SYSTEM_SYSRULES_gridColumn"(
+      label: "Aetas Nummer",
+      sortField: #"urn:appian:record-field:v1:65fe28cf-f7bb-43e8-8709-262139ad9bac/3bcf0514-9b8e-4b0c-9c97-5e9b6e524dec",
+      value: fv!row[#"urn:appian:record-field:v1:65fe28cf-f7bb-43e8-8709-262139ad9bac/3bcf0514-9b8e-4b0c-9c97-5e9b6e524dec"]
+    ),
+    #"SYSTEM_SYSRULES_gridColumn"(
+      label: "Crm Id",
+      sortField: #"urn:appian:record-field:v1:65fe28cf-f7bb-43e8-8709-262139ad9bac/cb26e971-8bfd-4b5b-b21a-dd54fa8e77c1",
+      value: fv!row[#"urn:appian:record-field:v1:65fe28cf-f7bb-43e8-8709-262139ad9bac/cb26e971-8bfd-4b5b-b21a-dd54fa8e77c1"],
+      align: "START"
+    )
+  },
+  pageSize: 50,
+  shadeAlternateRows: true
+)</a:listViewTemplateExpr>
+    <a:detailViewCfg>
+      <a:nameExpr>#"SYSTEM_SYSRULES_rtd_getDefaultSummaryViewName"()</a:nameExpr>
+      <a:uiExpr/>
+      <a:visibilityExpr>=true()</a:visibilityExpr>
+      <a:urlStub>summary</a:urlStub>
+      <a:headerExpr/>
+      <a:recordActionLaunchType>DIALOG</a:recordActionLaunchType>
+      <a:recordUiSecurityType>EXPRESSION</a:recordUiSecurityType>
+    </a:detailViewCfg>
+    <a:relatedActionCfg a:uuid="75df7d3c-65ef-44b5-94cc-26b59bd3b6b7">
+      <a:target a:uuid="0002e9e0-fc5e-8000-3493-7f0000014e7a" xsi:type="a:ProcessModel"/>
+      <a:contextExpr>{
+  emailAddress: rv!record[#"urn:appian:record-field:v1:65fe28cf-f7bb-43e8-8709-262139ad9bac/d1533eff-6ab8-4d08-a6ff-b865dabe94b1"]
+}</a:contextExpr>
+      <a:visibilityExpr>=true()</a:visibilityExpr>
+      <a:iconId>f139</a:iconId>
+      <a:refId>refId-75df7d3c-65ef-44b5-94cc-26b59bd3b6b7</a:refId>
+      <a:staticTitleString>Activeer</a:staticTitleString>
+      <a:staticDescriptionString/>
+      <a:referenceKey>activateUser</a:referenceKey>
+      <a:showInRecordList>false</a:showInRecordList>
+      <a:recordUiSecurityType>EXPRESSION</a:recordUiSecurityType>
+      <a:dialogWidth>FIT</a:dialogWidth>
+      <a:dialogHeight>FIT</a:dialogHeight>
+    </a:relatedActionCfg>
+    <a:relatedActionCfg a:uuid="c97637ed-e6c4-4e22-b23d-f018f3a7edc1">
+      <a:target a:uuid="0002e9e1-23c8-8000-349f-7f0000014e7a" xsi:type="a:ProcessModel"/>
+      <a:contextExpr>{
+  emailAddress: rv!record[#"urn:appian:record-field:v1:65fe28cf-f7bb-43e8-8709-262139ad9bac/d1533eff-6ab8-4d08-a6ff-b865dabe94b1"]
+}</a:contextExpr>
+      <a:visibilityExpr>=true()</a:visibilityExpr>
+      <a:iconId>f13a</a:iconId>
+      <a:refId>refId-c97637ed-e6c4-4e22-b23d-f018f3a7edc1</a:refId>
+      <a:staticTitleString>Deactiveer</a:staticTitleString>
+      <a:staticDescriptionString/>
+      <a:referenceKey>deactivateUser</a:referenceKey>
+      <a:showInRecordList>false</a:showInRecordList>
+      <a:recordUiSecurityType>EXPRESSION</a:recordUiSecurityType>
+      <a:dialogWidth>FIT</a:dialogWidth>
+      <a:dialogHeight>FIT</a:dialogHeight>
+    </a:relatedActionCfg>
+    <a:isSystem>false</a:isSystem>
+    <a:dataSrcExpr/>
+    <a:facetsListExpr/>
+    <a:titleExpr>rv!record[#"urn:appian:record-field:v1:65fe28cf-f7bb-43e8-8709-262139ad9bac/fdba284d-c870-43a0-8dee-f7f30c766bcd"]</a:titleExpr>
+    <a:defaultFiltersExpr/>
+    <a:layoutType>GRID</a:layoutType>
+    <a:security>16383</a:security>
+    <a:hideLatestNews>false</a:hideLatestNews>
+    <a:hideNewsView>false</a:hideNewsView>
+    <a:hideRelatedActionsView>false</a:hideRelatedActionsView>
+    <a:isExportable>true</a:isExportable>
+    <a:listViewSrcExpr/>
+    <a:recordViewSrcExpr/>
+    <a:recordTypeSearchCfg>
+      <searchFieldsSrc>DEFAULT</searchFieldsSrc>
+      <placeholderSrc>DEFAULT</placeholderSrc>
+      <placeholder/>
+    </a:recordTypeSearchCfg>
+    <a:iconId/>
+    <a:listAutoRefreshInterval>0.0</a:listAutoRefreshInterval>
+    <a:sourceConfiguration>
+      <sourceUuid>ffip_intermediary@jdbc/Appian</sourceUuid>
+      <sourceType>RDBMS_TABLE</sourceType>
+      <sourceSubType>NONE</sourceSubType>
+      <sourceContextExpr/>
+      <friendlyName>ffip_intermediary</friendlyName>
+      <sourceFilterExpr/>
+      <field>
+        <uuid>fdba284d-c870-43a0-8dee-f7f30c766bcd</uuid>
+        <type>{http://www.appian.com/ae/types/2009}Integer</type>
+        <sourceFieldName>ID</sourceFieldName>
+        <sourceFieldType>INTEGER</sourceFieldType>
+        <fieldName>Id</fieldName>
+        <isRecordId>true</isRecordId>
+        <isUnique>true</isUnique>
+        <isCustomField>false</isCustomField>
+        <customFieldExpr/>
+        <customFieldDefaultValueStr>null</customFieldDefaultValueStr>
+        <fieldCalculationType>NA</fieldCalculationType>
+        <fieldTemplateType>NA</fieldTemplateType>
+        <recordFieldSecurityMembershipFilter/>
+        <fieldFormat/>
+        <isIndexable>false</isIndexable>
+        <subType>NA</subType>
+        <displayNameSource>STATIC</displayNameSource>
+        <descriptionSource>STATIC</descriptionSource>
+        <compositePkPrecedence>-1</compositePkPrecedence>
+        <isHidden>false</isHidden>
+      </field>
+      <field>
+        <uuid>b9a90b9c-f0a1-4625-a35a-66b5d10049c9</uuid>
+        <type>{http://www.appian.com/ae/types/2009}Text</type>
+        <sourceFieldName>FIRST_NAME</sourceFieldName>
+        <sourceFieldType>VARCHAR(255)</sourceFieldType>
+        <fieldName>firstName</fieldName>
+        <isRecordId>false</isRecordId>
+        <isUnique>false</isUnique>
+        <isCustomField>false</isCustomField>
+        <customFieldExpr/>
+        <customFieldDefaultValueStr>null</customFieldDefaultValueStr>
+        <fieldCalculationType>NA</fieldCalculationType>
+        <fieldTemplateType>NA</fieldTemplateType>
+        <recordFieldSecurityMembershipFilter/>
+        <fieldFormat/>
+        <isIndexable>false</isIndexable>
+        <subType>NA</subType>
+        <displayNameSource>STATIC</displayNameSource>
+        <descriptionSource>STATIC</descriptionSource>
+        <compositePkPrecedence>-1</compositePkPrecedence>
+        <isHidden>false</isHidden>
+      </field>
+      <field>
+        <uuid>a8cf37e9-60d3-4aab-b9b4-3c6ff5d6b740</uuid>
+        <type>{http://www.appian.com/ae/types/2009}Text</type>
+        <sourceFieldName>LAST_NAME</sourceFieldName>
+        <sourceFieldType>VARCHAR(255)</sourceFieldType>
+        <fieldName>lastName</fieldName>
+        <isRecordId>false</isRecordId>
+        <isUnique>false</isUnique>
+        <isCustomField>false</isCustomField>
+        <customFieldExpr/>
+        <customFieldDefaultValueStr>null</customFieldDefaultValueStr>
+        <fieldCalculationType>NA</fieldCalculationType>
+        <fieldTemplateType>NA</fieldTemplateType>
+        <recordFieldSecurityMembershipFilter/>
+        <fieldFormat/>
+        <isIndexable>false</isIndexable>
+        <subType>NA</subType>
+        <displayNameSource>STATIC</displayNameSource>
+        <descriptionSource>STATIC</descriptionSource>
+        <compositePkPrecedence>-1</compositePkPrecedence>
+        <isHidden>false</isHidden>
+      </field>
+      <field>
+        <uuid>d1533eff-6ab8-4d08-a6ff-b865dabe94b1</uuid>
+        <type>{http://www.appian.com/ae/types/2009}Text</type>
+        <sourceFieldName>EMAIL_ADDRESS</sourceFieldName>
+        <sourceFieldType>VARCHAR(255)</sourceFieldType>
+        <fieldName>emailAddress</fieldName>
+        <isRecordId>false</isRecordId>
+        <isUnique>false</isUnique>
+        <isCustomField>false</isCustomField>
+        <customFieldExpr/>
+        <customFieldDefaultValueStr>null</customFieldDefaultValueStr>
+        <fieldCalculationType>NA</fieldCalculationType>
+        <fieldTemplateType>NA</fieldTemplateType>
+        <recordFieldSecurityMembershipFilter/>
+        <fieldFormat/>
+        <isIndexable>false</isIndexable>
+        <subType>NA</subType>
+        <displayNameSource>STATIC</displayNameSource>
+        <descriptionSource>STATIC</descriptionSource>
+        <compositePkPrecedence>-1</compositePkPrecedence>
+        <isHidden>false</isHidden>
+      </field>
+      <field>
+        <uuid>3bcf0514-9b8e-4b0c-9c97-5e9b6e524dec</uuid>
+        <type>{http://www.appian.com/ae/types/2009}Text</type>
+        <sourceFieldName>AETAS_NUMBER</sourceFieldName>
+        <sourceFieldType>VARCHAR(255)</sourceFieldType>
+        <fieldName>aetasNumber</fieldName>
+        <isRecordId>false</isRecordId>
+        <isUnique>false</isUnique>
+        <isCustomField>false</isCustomField>
+        <customFieldExpr/>
+        <customFieldDefaultValueStr>null</customFieldDefaultValueStr>
+        <fieldCalculationType>NA</fieldCalculationType>
+        <fieldTemplateType>NA</fieldTemplateType>
+        <recordFieldSecurityMembershipFilter/>
+        <fieldFormat/>
+        <isIndexable>false</isIndexable>
+        <subType>NA</subType>
+        <displayNameSource>STATIC</displayNameSource>
+        <descriptionSource>STATIC</descriptionSource>
+        <compositePkPrecedence>-1</compositePkPrecedence>
+        <isHidden>false</isHidden>
+      </field>
+      <field>
+        <uuid>cb26e971-8bfd-4b5b-b21a-dd54fa8e77c1</uuid>
+        <type>{http://www.appian.com/ae/types/2009}Text</type>
+        <sourceFieldName>crm_id</sourceFieldName>
+        <sourceFieldType>VARCHAR(255)</sourceFieldType>
+        <fieldName>crmId</fieldName>
+        <isRecordId>false</isRecordId>
+        <isUnique>false</isUnique>
+        <isCustomField>false</isCustomField>
+        <customFieldExpr/>
+        <fieldCalculationType>NA</fieldCalculationType>
+        <fieldTemplateType>NA</fieldTemplateType>
+        <recordFieldSecurityMembershipFilter/>
+        <fieldFormat/>
+        <isIndexable>false</isIndexable>
+        <subType>NA</subType>
+        <displayNameSource>STATIC</displayNameSource>
+        <descriptionSource>STATIC</descriptionSource>
+        <compositePkPrecedence>-1</compositePkPrecedence>
+        <isHidden>false</isHidden>
+      </field>
+      <uuid>5ae533cc-8237-4324-bf67-320a3f74799c</uuid>
+      <refreshSchedule>
+        <value>{"hour":3,"minute":"00","amPM":"AM","timeZone":"Europe/Amsterdam","version":"v1"}</value>
+        <activated>false</activated>
+      </refreshSchedule>
+      <skipFailureEnabled>true</skipFailureEnabled>
+      <recordIdGeneratorUuid/>
+    </a:sourceConfiguration>
+    <a:enabledFeatures>63</a:enabledFeatures>
+    <a:isVisibleInRecordTypeList>false</a:isVisibleInRecordTypeList>
+    <a:recordActionLaunchType>DIALOG</a:recordActionLaunchType>
+    <a:showSearchBox>true</a:showSearchBox>
+    <a:isVisibleInDataFabric>false</a:isVisibleInDataFabric>
+    <a:usesRollingSyncLimit>false</a:usesRollingSyncLimit>
+    <a:usesRecoverySync>false</a:usesRecoverySync>
+    <a:isScheduledIndexingEnabled>false</a:isScheduledIndexingEnabled>
+    <a:smartSearchAcceptableFailureRate>0.0</a:smartSearchAcceptableFailureRate>
+    <a:skipFailedSmartServicesSync>false</a:skipFailedSmartServicesSync>
+    <a:creationSource>UNKNOWN</a:creationSource>
+    <a:sqlName>intermediaries</a:sqlName>
+  </recordType>
+  <roleMap>
+    <role name="record_type_administrator">
+      <users/>
+      <groups>
+        <groupUuid>98cb6580-b5e5-48ba-8c1b-9a78c83cf5d6</groupUuid>
+      </groups>
+    </role>
+    <role name="record_type_viewer">
+      <users/>
+      <groups>
+        <groupUuid>1d050d62-76aa-4e5a-b55e-fa92b17de216</groupUuid>
+      </groups>
+    </role>
+  </roleMap>
+  <history>
+    <historyInfo versionUuid="7076312e-065a-4c17-8854-d412da20fd8e"/>
+    <historyInfo versionUuid="a2d3ba4d-03f5-4662-91a5-513c0636c79c"/>
+    <historyInfo versionUuid="6d8d15ef-2f01-401e-9031-3956b25a8a19"/>
+    <historyInfo versionUuid="965aa374-ab40-49da-9e8c-931ec291479b"/>
+    <historyInfo versionUuid="31e8c56c-edb6-4c02-96b2-a3f117d6f715"/>
+    <historyInfo versionUuid="7479cf75-2218-467d-947c-a85f4372dd9e"/>
+    <historyInfo versionUuid="48970262-0cd7-4538-be4a-48a168978cdb"/>
+    <historyInfo versionUuid="6d09c72f-c257-4b1f-b35b-e3a9b6f07b14"/>
+    <historyInfo versionUuid="6821f154-7851-438e-a659-5cd520e92a8a"/>
+    <historyInfo versionUuid="278319b3-85b9-44a8-bbea-78cb98f39919"/>
+    <historyInfo versionUuid="44d0b701-90d0-4676-8322-d6fff922178c"/>
+    <historyInfo versionUuid="62861b97-6326-48f2-85d4-ea98aa9de285"/>
+    <historyInfo versionUuid="b396e00b-c7cf-4187-9d51-2002206df4d8"/>
+    <historyInfo versionUuid="b0723c44-d58e-40a0-ae81-0a8b317cf82c"/>
+    <historyInfo versionUuid="0b5e93ad-5402-4ddd-a89c-f64ac9211c50"/>
+    <historyInfo versionUuid="f2e6c20d-f0e7-4e63-8861-aaa981451867"/>
+    <historyInfo versionUuid="66741bd6-f000-42b9-a63f-5a40cf51e6f2"/>
+    <historyInfo versionUuid="63679196-1c74-4bd8-8d96-26c83a217009"/>
+    <historyInfo versionUuid="13045f0f-96e4-4cce-8e04-e262aa09dbeb"/>
+  </history>
+  <migrationVersion>1</migrationVersion>
+</recordTypeHaul>
